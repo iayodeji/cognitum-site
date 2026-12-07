@@ -7,7 +7,7 @@
 <meta name="description" content="Who Cognitum sells to first, and how: students, everyday people, developers, teams and the API, one scene at a time.">
 <meta name="claude:search" content="Cognitum go-to-market plan by segment: students, everyday people, developers, teams and API, with sequencing, pricing, channels and metrics.">
 <meta name="theme-color" content="#211B21">
-<link rel="icon" href="data:image/png;base64,__BRAIN__">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Schibsted+Grotesk:wght@400..800&family=Silkscreen&display=swap">
@@ -106,6 +106,7 @@ html[data-room=students] .mark img,html[data-room=api] .mark img{filter:drop-sha
 h1,h2,h3{font-family:var(--disp);font-weight:var(--wght);font-variation-settings:"wdth" var(--wdth),"opsz" 96;letter-spacing:var(--track);line-height:.98;margin:0;text-wrap:balance;transition:font-variation-settings .7s ease}
 h1{font-size:clamp(48px,8.6vw,124px);max-width:13ch}
 h2{font-size:clamp(38px,5.8vw,80px);max-width:15ch}
+h2.sm{font-size:clamp(34px,4.2vw,60px);max-width:22ch}
 h3{font-size:clamp(24px,2.4vw,32px);line-height:1.08;letter-spacing:-.02em;font-weight:calc(var(--wght) - 60)}
 .kick{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--soft);margin:0 0 22px}
 .kick::before{content:"";width:8px;height:8px;background:var(--mem);flex:none}
@@ -137,7 +138,7 @@ h3{font-size:clamp(24px,2.4vw,32px);line-height:1.08;letter-spacing:-.02em;font-
 
 /* Compositions */
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,110px);align-items:center}
-.split.top{align-items:start}
+.split.start{align-items:start}
 .split.wide-l{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 
 /* Rows: a quiet ledger, no rules */
@@ -156,9 +157,9 @@ h3{font-size:clamp(24px,2.4vw,32px);line-height:1.08;letter-spacing:-.02em;font-
 
 /* Big numbers */
 .nums{display:flex;flex-wrap:wrap;gap:36px clamp(36px,5vw,80px);margin-top:44px}
-.num{display:grid;gap:8px;max-width:20ch}
+.num{display:grid;gap:8px;align-content:start}
 .num b{font:var(--wght) clamp(50px,6.6vw,96px)/.9 var(--disp);font-variation-settings:"wdth" var(--wdth),"opsz" 96;letter-spacing:var(--track);color:var(--mem);text-shadow:var(--glow)}
-.num span{font-size:15.5px;color:var(--soft)}
+.num span{font-size:15.5px;color:var(--soft);max-width:22ch}
 
 /* Pixel meter */
 .meter{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 0}
@@ -169,8 +170,7 @@ h3{font-size:clamp(24px,2.4vw,32px);line-height:1.08;letter-spacing:-.02em;font-
 /* Picker: one sub-segment at a time */
 .pick{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:clamp(28px,5vw,90px);align-items:start;margin-top:40px}
 .pick-names{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.pick-names button{width:100%;min-height:52px;display:flex;align-items:center;gap:14px;background:none;border:0;padding:6px 0;text-align:left;cursor:pointer;font:var(--wght) clamp(22px,2.4vw,32px)/1.1 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.025em;color:var(--faded);transition:color .2s ease,transform .14s var(--out)}
-html[data-room=everyday] .pick-names button,html[data-room=teams] .pick-names button{color:color-mix(in srgb,var(--ink) 42%,var(--bg))}
+.pick-names button{width:100%;min-height:52px;display:flex;align-items:center;gap:14px;background:none;border:0;padding:6px 0;text-align:left;cursor:pointer;font:var(--wght) clamp(22px,2.4vw,32px)/1.1 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.025em;color:color-mix(in srgb,var(--ink) 46%,var(--bg));transition:color .2s ease,transform .14s var(--out)}
 .pick-names button::before{content:"";width:10px;height:10px;flex:none;background:currentColor;opacity:0;transition:opacity .2s ease}
 .pick-names button:hover{color:var(--ink)}
 .pick-names button[aria-pressed=true]{color:var(--ink)}
@@ -184,9 +184,9 @@ html[data-room=everyday] .pick-names button,html[data-room=teams] .pick-names bu
 @keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* Doors: the order we open rooms */
-.doors{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.4vw,36px);align-items:end}
+.doors{list-style:none;margin:40px 0 26px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.4vw,36px);align-items:end}
 .door a{display:grid;gap:14px;text-decoration:none;color:var(--ink)}
-.door .d{position:relative;width:100%;aspect-ratio:3/4.4;background:var(--dc);clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% 100%,0 100%,0 8px,8px 8px);transition:transform .25s var(--out)}
+.door .d{position:relative;width:100%;aspect-ratio:3/3.5;max-height:34vh;background:var(--dc);clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% 100%,0 100%,0 8px,8px 8px);transition:transform .25s var(--out)}
 .door .d::after{content:"";position:absolute;right:16%;top:54%;width:10px;height:10px;background:var(--dk)}
 .door .d b{position:absolute;left:14px;top:12px;font:400 14px/1 var(--pix);color:var(--dk)}
 .door a:hover .d{transform:translateY(-6px)}
@@ -194,13 +194,41 @@ html[data-room=everyday] .pick-names button,html[data-room=teams] .pick-names bu
 .door .w2{font-size:14.5px;color:var(--soft);margin-top:-8px}
 
 /* Weeks: a pixel calendar */
-.weeks{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:40px}
+.weeks{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:30px}
 .weeks .lane{display:contents}
-.weeks .lab{grid-column:1/-1;font-size:14.5px;color:var(--soft);margin:14px 0 2px}
-.weeks i{height:22px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.weeks .lab{grid-column:1/-1;font-size:14.5px;color:var(--soft);margin:10px 0 1px}
+.weeks i{height:16px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .weeks i.on{background:var(--c,var(--mem))}
 .weeks .axis{display:contents}
 .weeks .axis span{font:500 12px/1 var(--mono);color:var(--soft);padding-top:8px}
+
+/* Ledger tables: bands of tint, never ruled lines */
+.vs{width:100%;border-collapse:separate;border-spacing:0 5px;margin-top:26px;font-size:16px}
+.vs th,.vs td{text-align:left;vertical-align:baseline;padding:10px 18px 10px 0}
+.vs thead th{font:560 14px/1.3 var(--sans);color:var(--soft);padding:0 18px 2px 0}
+.vs thead th:first-child,.vs tbody th{padding-left:18px}
+.vs tbody tr{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.vs tbody th{font:var(--wght) clamp(18px,1.6vw,22px)/1.15 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.02em;width:22%}
+.vs td{color:var(--soft)}
+.vs td:last-child{color:var(--ink);font-weight:560}
+.vs.score{font-size:15px;margin-top:20px}
+.vs.score th,.vs.score td{padding-top:8px;padding-bottom:8px}
+.vs.score td:last-child{font-weight:450}
+.vs.score td:nth-child(3){color:var(--ink);font-weight:600}
+
+/* Steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+.steps li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:baseline;font-size:17.5px;color:var(--soft)}
+.steps b{font:var(--wght) 36px/1 var(--disp);font-variation-settings:"wdth" var(--wdth);color:var(--mem);text-shadow:var(--glow)}
+.steps strong{color:var(--ink);font-weight:650}
+
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;margin-top:24px}
+.legend .sw{width:14px;height:14px;background:var(--mem);display:inline-block;margin-left:10px}
+.legend .sw:first-child{margin-left:0}
+.legend .sw.hot{background:var(--lost)}
+.num{margin:0}
+.weeks.months{grid-template-columns:repeat(6,minmax(0,1fr))}
+.door .d{box-shadow:inset 0 0 0 2px color-mix(in srgb,#F2EBDD 16%,transparent)}
 
 /* Map dialog */
 dialog.map{width:min(980px,100vw - 24px);max-height:min(860px,100dvh - 24px);border:0;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 0 0 4px var(--mem)}
@@ -245,8 +273,34 @@ dialog.map::backdrop{background:rgba(17,16,18,.72)}
  .pick-names button{min-height:46px}
  .nums{gap:26px 34px;margin-top:30px}
  .weeks i{height:16px}
+ .vs thead{display:none}
+ .vs,.vs tbody,.vs tr,.vs th,.vs td{display:block;width:auto}
+ .vs tbody tr{padding:14px 16px;margin-bottom:8px}
+ .vs tbody th{padding:0 0 6px;width:auto}
+ .vs td{padding:2px 0}
+ .vs td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-weight:450}
+ .steps li{grid-template-columns:34px minmax(0,1fr);gap:12px;font-size:16.5px}
+ .steps b{font-size:28px}
  .weeks .axis span{font-size:10px}
  .weeks .axis span:not(:nth-child(4n+1)){visibility:hidden}
+}
+@media (max-height:820px) and (min-width:701px){
+ .scene{padding:78px var(--edge) 100px}
+ h2{font-size:clamp(34px,5vw,64px)}
+ h1{font-size:clamp(46px,7.6vw,104px)}
+ .nums{margin-top:26px}
+ .num b{font-size:clamp(44px,5.6vw,80px)}
+ .lede{margin-top:16px}
+ .kick{margin-bottom:14px}
+ .rows{gap:14px}
+ .steps{gap:16px}
+ .vs th,.vs td{padding-top:7px;padding-bottom:7px}
+ .weeks i{height:12px}
+ .weeks .lab{margin:6px 0 1px;font-size:13.5px}
+ .src{margin-top:18px}
+ .lines{margin-top:18px;gap:10px}
+ .door .d{max-height:28vh}
+ .floor{height:52px}
 }
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{transition-duration:0s!important;animation:none!important}
@@ -265,7 +319,7 @@ dialog.map::backdrop{background:rgba(17,16,18,.72)}
 <a class="skip" href="#stage">Skip to the plan</a>
 
 <header class="top">
- <a class="mark" href="#cover" data-jump="cover"><img src="data:image/png;base64,__BRAIN__" alt="">Cognitum</a>
+ <a class="mark" href="#cover" data-jump="cover"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=" alt="">Cognitum</a>
  <div class="where">
   <span class="room" id="roomName">Overview</span>
   <span class="n" id="count" aria-live="polite">01 / 01</span>
@@ -275,11 +329,247 @@ dialog.map::backdrop{background:rgba(17,16,18,.72)}
 
 <main class="stage" id="stage" tabindex="-1">
 <!-- scenes -->
+<section class="scene" id="cover" data-room="home" data-title="Five ways into one memory" data-say="hi jack. i remember all 24 of these.">
+ <div class="col">
+  <p class="kick">Go-to-market plan, 7 December 2026</p>
+  <h1>Five ways into <span class="w" data-forget>one memory</span>.</h1>
+  <p class="lede">Students, everyday people, developers, teams and the API. Who Cognitum sells to first, what each one hears, what it costs them, and the number that tells us to stop.</p>
+  <p class="hint">Scroll, swipe or press <kbd>↓</kbd>. Press <kbd>M</kbd> for the map.</p>
+ </div>
+</section>
+<section class="scene" id="bet" data-room="home" data-title="Start where the pain is double" data-say="two tools. one brain.">
+ <div class="col">
+  <p class="kick">The bet</p>
+  <h2>Start where the pain is double.</h2>
+  <p class="lede">Cognitum's first users run a chat AI and a coding agent on the same work, and re-explain it to both. Developers bring the budget. Students who build bring the reach.</p>
+  <div class="nums"><p class="num"><b>40%+</b><span>of pull requests were started by agents in September 2026, up from 17% in March</span></p><p class="num"><b>2.9%</b><span>of US consumers paid a frontier AI lab directly in April 2026</span></p><p class="num"><b>20%</b><span>Claude’s share among CS and engineering students, against 2 to 8% elsewhere</span></p></div>
+  <p class="src">GitHub Octoverse 2026; NBER working paper w35953; DemandSage education statistics. Most figures come from search summaries of the cited pages.</p>
+ </div>
+</section>
+<section class="scene" id="order" data-room="home" data-title="The order we open rooms" data-say="one door at a time.">
+ <div class="col">
+  <p class="kick">The order</p>
+  <h2>Open one room at a time.</h2>
+  <ol class="doors"><li class="door" style="--dc:#111012;--dk:#C9B6FF"><a href="#dev-who" data-jump="dev-who"><span class="d"><b>1a</b></span><span class="t">Developers</span><span class="w2">Now · 40% of effort</span></a></li><li class="door" style="--dc:#C9B6FF;--dk:#211B21"><a href="#students-who" data-jump="students-who"><span class="d"><b>1b</b></span><span class="t">Students</span><span class="w2">Now, Lagos first · 25%</span></a></li><li class="door" style="--dc:#6E5E6E;--dk:#F2EBDD"><a href="#teams-who" data-jump="teams-who"><span class="d"><b>2</b></span><span class="t">Teams</span><span class="w2">Partners from day 31 · 20%</span></a></li><li class="door" style="--dc:#F2EBDD;--dk:#211B21"><a href="#every-verdict" data-jump="every-verdict"><span class="d"><b>3</b></span><span class="t">Everyday people</span><span class="w2">Content now · 10%</span></a></li><li class="door" style="--dc:#FF8A3D;--dk:#211B21"><a href="#api-what" data-jump="api-what"><span class="d"><b>4</b></span><span class="t">API</span><span class="w2">Waitlist now · 5%</span></a></li>
+  </ol>
+  <p class="say">Day 1 is mid-December. The effort shares are judgment, not a law, and they move when a gate opens.</p>
+ </div>
+</section>
+<section class="scene" id="keys" data-room="home" data-title="What opens each door" data-say="no key, no door.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">The keys</p><h2>Each door has a key.</h2>
+   <p class="lede">Gates are signals, not dates, so the order can reverse. A room whose key doesn't turn waits behind a waitlist page, and nobody staffs it.</p></div>
+   <ul class="rows"><li><span class="k">Developers</span><span class="v">Before any launch: <b>a recall in a second agent within 10 minutes</b> on Claude Code, Codex, Cursor and Gemini CLI.</span></li><li><span class="k">Students</span><span class="v"><b>Naira checkout live</b> before any student is asked to pay.</span></li><li><span class="k">Teams</span><span class="v"><b>Five companies with three or more active users</b> who arrived unprompted, or three paying design partners.</span></li><li><span class="k">Everyday people</span><span class="v">The context card shipped, and <b>20% of activated prosumers still active in week 4</b>.</span></li><li><span class="k">API</span><span class="v"><b>One use case arriving faster than one person can answer</b>, three partners paying a minimum, the security pack done.</span></li></ul>
+  </div>
+ </div>
+</section>
+<section class="scene" id="students-who" data-room="students" data-title="Students: who exactly" data-say="pick one. then the next.">
+ <div class="col">
+  <p class="kick">Students, who exactly</p>
+  <h2>Start with the ones who build.</h2>
+  <div class="pick"><ul class="pick-names"><li><button type="button">CS and engineering<small>1st</small></button></li><li><button type="button">Final-year and postgrad<small>2nd</small></button></li><li><button type="button">Medicine, law, humanities<small>3rd</small></button></li><li><button type="button">Exam prep<small>skip</small></button></li></ul><div><div class="pane"><span class="tag">UNILAG and LASU first</span><h3>One project, four tools.</h3><p class="say">Claude, ChatGPT, Cursor and Claude Code on the same final-year build. They use the same install path as developers. Reach them through GDG on Campus at UI, OAU, Babcock and UNIZIK, ALX learners, and two paid ambassadors per campus.</p></div><div class="pane"><span class="tag">From day 31</span><h3>A thesis lasts months. Chats don’t.</h3><p class="say">Topic, supervisor feedback, chapter decisions. UNIOSUN, McPherson and FU Dutsin-Ma now ask for an AI-use statement; a dated log of what the student approved makes an honest one quick to write. Never sold as a way past AI screening.</p></div><div class="pane"><span class="tag">Free tier only</span><h3>A study profile every chat already knows.</h3><p class="say">Level, courses, exam dates. Most of them live in ChatGPT and Meta AI, where the connector can’t go, so they get a copy-paste context card.</p></div><div class="pane"><span class="tag">Not targeted</span><h3>Free AI already does this job.</h3><p class="say">Question practice is what Gemini, ChatGPT and local tools give away. Chegg’s revenue fell 40% in a year selling answers. Cognitum sells continuity, not answers.</p></div></div></div>
+ </div>
+</section>
+<section class="scene" id="students-moment" data-room="students" data-title="Students: the December moment" data-say="free gemini? cool. i’ll remember it.">
+ <div class="col">
+  <div class="split">
+   <div><p class="kick">Students, the moment</p><h2>December is loud.</h2>
+   <p class="lede">Google is giving Nigerian students a free year of Google AI Plus, worth <b>₦7,700 a month</b>, if they claim by <b>31 December</b>. The student press wrote step-by-step claim guides for it.</p></div>
+   <div><ul class="lines"><li><span><b>The hook:</b> “You just got Gemini free. Cognitum makes every AI you use remember the same you.”</span></li><li><span><b>Earn the same coverage:</b> pitch our own student offer to the outlets that covered Google’s.</span></li><li><span><b>Check first:</b> if the Gemini app can’t take a connector, the hook runs on the context card.</span></li></ul></div>
+  </div>
+  <p class="src">Google Africa blog, 20 August 2026; Legit.ng and Technext claim guides.</p>
+ </div>
+</section>
+<section class="scene" id="students-offer" data-room="students" data-title="Students: price and pass" data-say="semester pass. no surprise renewals.">
+ <div class="col">
+  <p class="kick">Students, the offer</p>
+  <h2>Price it in naira, under ChatGPT Go.</h2>
+  <div class="nums"><p class="num"><b>₦4,500</b><span>Semester Pass, about four months, no auto-renew; tested against ₦7,000</span></p><p class="num"><b>₦7,000</b><span>Project Pass, valid to the defence date, with an exportable approval log</span></p><p class="num"><b>25</b><span>activated members unlock Pro for their whole department for a semester</span></p></div><ul class="lines"><li><span><b>Free forever</b> with unlimited recall. ChatGPT Go costs ₦6,900 to ₦7,000 a month.</span></li><li><span><b>Graduate year:</b> Pro at ₦2,500 a month for 12 months, through NYSC and a first job.</span></li><li><span><b>Ambassadors are paid</b> a disclosed commission on activated referrals, never on sign-ups.</span></li></ul>
+ </div>
+</section>
+<section class="scene" id="every-verdict" data-room="everyday" data-title="Everyday people: the verdict" data-say="most people? not yet.">
+ <div class="col">
+  <p class="kick">Everyday people</p>
+  <h2>Not a paid mass market. Yet.</h2>
+  <p class="lede">Most everyday people live in ChatGPT, where the free plan can’t add a custom connector. The ones who pay mostly pay for one assistant at a time.</p>
+  <div class="nums"><p class="num"><b>44%</b><span>of US adults use ChatGPT</span></p><p class="num"><b>6%</b><span>use Claude, which takes our connector on every plan</span></p><p class="num"><b>21%</b><span>of AI-app annual subscribers still pay a year later</span></p></div>
+  <p class="src">Pew Research, February 2026; RevenueCat State of Subscription Apps 2026.</p>
+ </div>
+</section>
+<section class="scene" id="every-who" data-room="everyday" data-title="Everyday people: who exactly" data-say="claude people first.">
+ <div class="col">
+  <p class="kick">Everyday people, who exactly</p>
+  <h2>Sell switching, not memory.</h2>
+  <div class="pick"><ul class="pick-names"><li><button type="button">Claude-first switchers<small>1st</small></button></li><li><button type="button">Freelancers and consultants<small>2nd</small></button></li><li><button type="button">Creators and marketers<small>channel</small></button></li><li><button type="button">Everyday Nigerians<small>audience</small></button></li></ul><div><div class="pane"><span class="tag">Paying $20 to $100+ a month</span><h3>Switch models without starting over.</h3><p class="say">7.3% of Claude’s consumer payers are on Max, against about 1% for ChatGPT and Google, and every Claude plan takes a custom connector. People move between assistants around model launches; Cognitum carries the approved context across.</p></div><div class="pane"><span class="tag">One project per client</span><h3>Their voice, their rules, in every AI.</h3><p class="say">Including Lagos freelancers with foreign clients. A Context Pack they can share is the first thing in Cognitum that someone else can see.</p></div><div class="pane"><span class="tag">A channel more than a market</span><h3>They explain the switch for us.</h3><p class="say">20 to 30 creators at about $5 to $20 a video, judged on cost per activated user against developer channels.</p></div><div class="pane"><span class="tag">Community now, revenue later</span><h3>WhatsApp is where they ask.</h3><p class="say">One secondary source puts 93% of Meta AI prompts in Sub-Saharan Africa through WhatsApp, which no connector reaches. They wait for a zero-install or WhatsApp-native product.</p></div></div></div>
+  <p class="src">a16z consumer AI report, 2026; Menlo Ventures, State of Consumer AI 2026.</p>
+ </div>
+</section>
+<section class="scene" id="every-loop" data-room="everyday" data-title="Everyday people: the loop" data-say="make me visible.">
+ <div class="col">
+  <div class="split">
+   <div><p class="kick">Everyday people, the loop</p><h2>Memory is invisible. Give it something to show.</h2>
+   <p class="lede">Consumer AI winners grew on things people pass around. Wispr Flow got about 90% of its growth from word of mouth; micro-creators brought Gamma 32% of its sign-ups.</p></div>
+   <div><ul class="lines"><li><span><b>A shareable Context Pack</b>, one per client or project.</span></li><li><span><b>The approval prompt as the demo:</b> “Save this?” in 15-second videos.</span></li><li><span><b>A copy-paste context card</b> and an import into the approval queue, for ChatGPT and Meta AI.</span></li><li><span><b>The trust line:</b> visible, deleted in one tap, never trained on, yours to export.</span></li></ul></div>
+  </div>
+  <p class="src">Forerunner Ventures on Wispr Flow; Gamma growth interviews. Both are company-reported.</p>
+ </div>
+</section>
+<section class="scene" id="dev-who" data-room="developers" data-title="Developers: who exactly" data-say="switching agents mid-task? same.">
+ <div class="col">
+  <p class="kick">Developers, who exactly</p>
+  <h2>Approve once. Every coding agent follows it.</h2>
+  <div class="pick"><ul class="pick-names"><li><button type="button">Teams of 2 to 50, 2+ agents<small>1st</small></button></li><li><button type="button">Solo power users<small>2nd</small></button></li><li><button type="button">Vibe coders<small>3rd</small></button></li><li><button type="button">Open-source maintainers<small>4th</small></button></li><li><button type="button">Nigerian developers<small>5th</small></button></li></ul><div><div class="pane"><span class="tag">The paying beachhead</span><h3>They switch agents mid-task.</h3><p class="say">When Claude Code hits its weekly limit they move to Codex or Cursor in the middle of a job. Cognitum hands the task over with every approved decision intact, and they already pay for agents.</p></div><div class="pane"><span class="tag">Distribution first</span><h3>They carry the launch.</h3><p class="say">Indie hackers and freelancers on Claude Code, Codex and Cursor. Free claude-mem anchors their price near zero, so their job is to spread the open client.</p></div><div class="pane"><span class="tag">At the move</span><h3>Meet them when they graduate.</h3><p class="say">Lovable, Bolt and Replit users feel the context loss only when they move into Cursor or Claude Code. That move is the moment to reach them.</p></div><div class="pane"><span class="tag">Free Pro</span><h3>Their READMEs carry the badge.</h3><p class="say">Free Pro for maintainers of active projects, plus a “Cognitum-ready” badge for template authors. Credibility first, revenue never.</p></div><div class="pane"><span class="tag">1.77M on GitHub</span><h3>Home ground, priced in naira.</h3><p class="say">Africa’s developer base grew about 21% a year to 2024 and DevFest Lagos drew 4,000+. Ambassadors now; revenue once naira Pro at ₦3,500 a month is live.</p></div></div></div>
+ </div>
+</section>
+<section class="scene" id="dev-why" data-room="developers" data-title="Developers: why now" data-say="git push --memory">
+ <div class="col">
+  <p class="kick">Developers, why now</p>
+  <h2>Agents open the pull requests now.</h2>
+  <p class="lede">Each agent learns the repo alone. Correct Claude Code today and Codex makes the same mistake tomorrow.</p>
+  <div class="nums"><p class="num"><b>40%+</b><span>of pull requests started by agents, September 2026</span></p><p class="num"><b>69%</b><span>of agent users say they ship faster</span></p><p class="num"><b>17%</b><span>say team collaboration got better</span></p></div>
+  <p class="src">GitHub Octoverse 2026; Stack Overflow Developer Survey 2025.</p>
+ </div>
+</section>
+<section class="scene" id="dev-play" data-room="developers" data-title="Developers: the play" data-say="open pipes. paid judgment.">
+ <div class="col">
+  <div class="split start wide-l">
+   <div><p class="kick">Developers, the play</p><h2>Open the pipes. Charge for judgment.</h2>
+   <p class="lede">Capture tools save everything. Cognitum keeps only what you approve, and works alongside them.</p></div>
+   <ul class="rows"><li><span class="k">Open source</span><span class="v">An MIT or Apache client: installer, hooks, MCP shim, file formats. <b>Sync, approvals and skill scoring stay hosted and paid.</b></span></li><li><span class="k">Price</span><span class="v">Pro $9.99 after 14 days. <b>Flat, no credits;</b> Cognitum never stops your agent mid-task.</span></li><li><span class="k">Install</span><span class="v"><b>“Paste this to your agent”</b>, <span class="mono">npx cognitum setup</span>, Add to Cursor links, the Claude and MCP directories.</span></li><li><span class="k">Launch</span><span class="v">One launch week, <b>only after 100+ weekly active developers</b> and a first-time install on all four agents.</span></li><li><span class="k">Trust</span><span class="v">Curl stays a readable two-step option with checksums and a one-command uninstall.</span></li></ul>
+  </div>
+ </div>
+</section>
+<section class="scene" id="teams-who" data-room="teams" data-title="Teams: who exactly" data-say="the cto has the card.">
+ <div class="col">
+  <p class="kick">Teams, who exactly</p>
+  <h2>AI-native startups of 5 to 50.</h2>
+  <p class="lede">Seed to Series A, on two or more AI vendors. The founder or CTO feels the pain, champions the tool and holds the card. Software teams of 20 to 200 inside smaller companies come second.</p>
+  <div class="nums"><p class="num"><b>$23</b><span>AI spend per employee a month at US firms with 1 to 24 people</span></p><p class="num"><b>$3</b><span>at firms with 100 or more</span></p><p class="num"><b>44.8%</b><span>of businesses on Ramp pay Anthropic; 40.6% pay OpenAI</span></p></div>
+  <p class="src">Ramp spending reports and AI Index, 2026.</p>
+ </div>
+</section>
+<section class="scene" id="teams-gap" data-room="teams" data-title="Teams: the gap Claude leaves" data-say="one vendor isn’t all of them.">
+ <div class="col">
+  <p class="kick">Teams, the gap</p>
+  <h2>Claude Team covers one vendor.</h2>
+  <p class="lede">From 2 seats, Claude Team now ships SSO and organisation-wide skills at $20 to $25 a seat. A Claude-only team has less reason to buy. A mixed team still has every reason.</p>
+  <table class="vs">
+   <thead><tr><th scope="col"><span class="vh">Need</span></th><th scope="col">Claude Team</th><th scope="col">Cognitum Teams</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Works across vendors</th><td>Claude only</td><td>Claude, ChatGPT, Cursor, Codex, Gemini CLI</td></tr>
+    <tr><th scope="row">Who approved what</th><td>Audit logs in Enterprise, 20-seat minimum</td><td>Included</td></tr>
+    <tr><th scope="row">25 people cost</th><td>$625 a month at $25 a seat</td><td>$199 a month, the ceiling</td></tr>
+   </tbody>
+  </table>
+  <p class="src">claude.com/pricing, read 7 December 2026.</p>
+ </div>
+</section>
+<section class="scene" id="teams-sell" data-room="teams" data-title="Teams: how we sell" data-say="first ten by hand.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">Teams, the motion</p><h2>Founders sell the first ten.</h2>
+   <p class="lede">At about $2,400 a year, Cognitum sits under most procurement limits. Card purchase is the default; a person steps in when usage says so.</p></div>
+   <ol class="steps">
+    <li><b>1</b><span><strong>Founder-led:</strong> a list of 30 multi-vendor teams from our own network, plus 5 to 10 agency discovery calls.</span></li>
+    <li><b>2</b><span><strong>5 to 8 design partners</strong> for 8 to 12 weeks at about half of list, with a set conversion date.</span></li>
+    <li><b>3</b><span><strong>Lead alerts:</strong> three teammates connected, a decision recalled in two tools, or the approval queue backing up.</span></li>
+    <li><b>4</b><span><strong>Perks</strong> through Google for Startups Africa alumni, Launch Africa and CcHUB.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
+<section class="scene" id="teams-price" data-room="teams" data-title="Teams: price and trust" data-say="per member. with a ceiling.">
+ <div class="col">
+  <p class="kick">Teams, price and trust</p>
+  <h2>Per member, with a ceiling.</h2>
+  <div class="nums"><p class="num"><b>$15</b><span>a member a month, three-member minimum</span></p><p class="num"><b>$199</b><span>the ceiling, for up to 25 members</span></p><p class="num"><b>$599</b><span>Business, flat up to 100, with SAML sign-on</span></p></div><ul class="lines"><li><span><b>Nigeria:</b> ₦10,000 a member, capped at ₦150,000, billed quarterly, invoice or bank transfer.</span></li><li><span><b>First 30 days:</b> trust page, security brief, DPA, sub-processor list, a named DPO and NDPC registration.</span></li><li><span><b>SOC 2 Type I</b> starts the day security review stalls a third of deals, not before.</span></li></ul>
+ </div>
+</section>
+<section class="scene" id="api-what" data-room="api" data-title="API: what we sell" data-say="approval is the product.">
+ <div class="col">
+  <div class="split">
+   <div><p class="kick">API</p><h2>Governed memory for your agents.</h2></div>
+   <div><p class="lede" style="margin-top:0">Only approved facts reach the agent, every memory has a source and an approver, and deletion is provable. Built for companies selling agents into enterprises, and for Lagos agent startups serving banks.</p>
+   <ul class="lines"><li><span><b>Not consumer personalisation:</b> Mem0, Supermemory and Zep own that.</span></li><li><span><b>Never arm a competitor</b> to Cognitum Teams.</span></li></ul></div>
+  </div>
+  <p class="src">The central bank’s March 2026 AML standard wants automated monitoring within 18 to 24 months.</p>
+ </div>
+</section>
+<section class="scene" id="api-price" data-room="api" data-title="API: price" data-say="never per memory.">
+ <div class="col">
+  <p class="kick">API, the price</p>
+  <h2>Charge for governance, not storage.</h2>
+  <p class="lede">AWS AgentCore stores 100,000 memories for about $75 a month. Raw memory is a commodity; the approval queue, audit export and reviewer seats are not.</p>
+  <div class="nums"><p class="num"><b>$0</b><span>developer tier, 1,000 approved memories and 10,000 retrievals a month</span></p><p class="num"><b>$29</b><span>Builder, flat</span></p><p class="num"><b>$199</b><span>Team API minimum, usage counted toward it</span></p><p class="num"><b>$500</b><span>Enterprise minimum, annual, negotiated DPA</span></p></div>
+  <p class="src">AWS AgentCore rates via secondary sources; the $75 figure is our arithmetic.</p>
+ </div>
+</section>
+<section class="scene" id="api-path" data-room="api" data-title="API: the first six months" data-say="pipes. slowly.">
+ <div class="col">
+  <p class="kick">API, the path</p>
+  <h2>No sales team until the gate opens.</h2>
+  <div class="weeks months"><span class="lab">A /api waitlist that asks for the use case; every inbound request tagged</span><span class="lane" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="lab">Docs, quickstart, free tier, framework adapters and a governance demo</span><span class="lane" aria-hidden="true"><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="lab">Three to five design partners: two Lagos agent startups, one fintech, one or two Teams customers</span><span class="lane" aria-hidden="true"><i></i><i></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i></span><span class="lab">Day 180 check: fewer than three paying, and the API goes back behind its waitlist</span><span class="lane" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on" style="--c:var(--lost)"></i></span><span class="axis" aria-hidden="true"><span>Month 1</span><span>Month 2</span><span>Month 3</span><span>Month 4</span><span>Month 5</span><span>Month 6</span></span>
+  </div>
+ </div>
+</section>
+<section class="scene" id="pricing" data-room="plan" data-title="One name, three price tabs" data-say="one name. three tabs.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">The pricing page</p><h2>One name. Three tabs.</h2>
+   <p class="lede">Every page keeps one promise: tell it once, and nothing is saved until you say yes. Nigerian visitors see naira and a local checkout. Nobody is ever charged for recall.</p></div>
+   <ul class="rows"><li><span class="k">For you</span><span class="v">Free; <b>Pro $9.99</b> or about $96 a year. Nigeria: Pro ₦3,500, Semester Pass ₦4,500, Project Pass ₦7,000, graduate year ₦2,500 a month.</span></li><li><span class="k">For teams</span><span class="v"><b>$15 a member, capped at $199</b> up to 25; Business $599 up to 100. Nigeria: ₦10,000 a member, capped at ₦150,000.</span></li><li><span class="k">API</span><span class="v">Free developer tier, <b>Builder $29</b>, Team API $199 minimum, Enterprise from $500.</span></li></ul>
+  </div>
+  <p class="src">Naira prices are tests: individuals pay no more than half of ChatGPT Go.</p>
+ </div>
+</section>
+<section class="scene" id="calendar" data-room="plan" data-title="The first 90 days" data-say="thirteen weeks. go.">
+ <div class="col">
+  <p class="kick">The first 90 days</p>
+  <h2>Week by week, to mid-March.</h2>
+  <div class="weeks"><span class="lab">Developers: install path and listings, open-source client, launch week once 100+ are weekly active</span><span class="lane" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on" style="--c:var(--lost)"></i><i class="on"></i><i class="on"></i></span><span class="lab">Student builders: the Gemini hook before 31 December, then naira passes and GDG chapters</span><span class="lane" aria-hidden="true"><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="lab">Final-year students: Project Pass pilot with two classes, disclosure guides</span><span class="lane" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="lab">Teams: trust page and champion kit, then 5 to 8 design partners</span><span class="lane" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="lab">Everyday people: content only, then a creator cohort</span><span class="lane" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="lab">API: waitlist, then docs and the free tier, then design partners</span><span class="lane" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i><i class="on" style="--c:var(--lost)"></i></span><span class="axis" aria-hidden="true"><span>14 Dec</span><span>21</span><span>28</span><span>4 Jan</span><span>11</span><span>18</span><span>25</span><span>1 Feb</span><span>8</span><span>15</span><span>22</span><span>1 Mar</span><span>8</span></span>
+  </div>
+  <p class="say legend"><span class="sw"></span>Steady work <span class="sw hot"></span>A launch, a test or a hard deadline</p>
+ </div>
+</section>
+<section class="scene" id="scoreboard" data-room="plan" data-title="The scoreboard" data-say="numbers or it didn’t happen.">
+ <div class="col">
+  <p class="kick">The scoreboard</p>
+  <h2 class="sm">What we watch, and when we stop.</h2>
+  <table class="vs score">
+   <thead><tr><th scope="col">Room</th><th scope="col">Watch</th><th scope="col">By day 90</th><th scope="col">Stop or shift if</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">Developers</th><td>Install to first cross-tool recall</td><td>400 activated, 40% on 2+ tools, 20 to 30 on Pro</td><td>Under half of installs reach a recall: freeze marketing, fix the installer</td></tr>
+    <tr><th scope="row">Students</th><td>Week-4 active share</td><td>5 campuses, 600 activated, 25% active in week 4</td><td>Under 1 in 5 active in week 4: weight moves to developers and teams</td></tr>
+    <tr><th scope="row">Teams</th><td>Companies with 3+ users</td><td>3 paying teams, 5 companies with 3+ users</td><td>Under half of partners convert: change the price before recruiting more</td></tr>
+    <tr><th scope="row">Everyday</th><td>Cross-tool share</td><td>200 activated, 35% on 2+ tools, 10 paying</td><td>Cross-tool under 20%: consumer spend stops</td></tr>
+    <tr><th scope="row">API</th><td>Inbound by use case</td><td>3 partners signed, 1 paying a minimum</td><td>Under 3 paying by day 180: back behind the waitlist</td></tr>
+   </tbody>
+  </table>
+  <p class="src">Activated: connected one tool, approved three memories, recalled one later. The north star is cross-tool use, the one thing native memory can’t offer.</p>
+ </div>
+</section>
+<section class="scene" id="calls" data-room="plan" data-title="Five calls for this week" data-say="tell me once.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">Decisions</p><h2>Five calls for this week.</h2>
+   <p class="lede">Reddit, X and Hacker News were blocked during the research, and most figures come from search summaries of the cited pages. Check a number before it goes public. Every naira price is a test.</p>
+   <div class="row"><a class="btn" href="https://github.com/iayodeji/cognitum-site/blob/ccr-9b066c0e-ort04l/reports/Cognitum%20segmented%20GTM%20plan.md" target="_blank" rel="noopener">Read the full report</a></div></div>
+   <ol class="steps">
+    <li><b>1</b><span><strong>Finish the rename to Cognitum</strong> before any directory listing goes up; listing slugs can’t change later.</span></li>
+    <li><b>2</b><span><strong>Agree the beachhead:</strong> developers and student builders, on one install path.</span></li>
+    <li><b>3</b><span><strong>Approve the test prices:</strong> ₦4,500 Semester Pass, ₦3,500 Pro, $15 a member capped at $199.</span></li>
+    <li><b>4</b><span><strong>Register with the NDPC</strong> and name a data protection officer before day 30.</span></li>
+    <li><b>5</b><span><strong>Check two facts:</strong> whether the Gemini app takes connectors, and which ChatGPT plans do.</span></li>
+   </ol>
+  </div>
+ </div>
+</section>
 <!-- /scenes -->
 </main>
 
 <div class="floor" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div class="brain" id="brain" aria-hidden="true"><div class="bubble" id="bubble"></div><img src="data:image/png;base64,__BRAIN__" alt=""></div>
+<div class="brain" id="brain" aria-hidden="true"><div class="bubble" id="bubble"></div><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=" alt=""></div>
 <nav class="pager" aria-label="Scenes"><button type="button" id="prev">Back</button><button type="button" id="next">Next</button></nav>
 <nav class="dots" id="dots" aria-label="Jump to a scene"></nav>
 
@@ -348,13 +638,18 @@ function go(n,{focus=true}={}){
  const c=s.querySelector('.col');if(c)c.scrollTop=0;const st=$('stage');st.scrollTop=0;st.scrollLeft=0;
  say(s.dataset.say);fillMeters(s);
  if(hooks[s.id])hooks[s.id](s);
- if(location.hash!=='#'+s.id)history.replaceState(null,'','#'+s.id);
+ if(location.hash!=='#'+s.id){try{history.replaceState(null,'','#'+s.id)}catch(e){}}
  if(focus)s.focus({preventScroll:true});
+ more();
 }
-$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
+$('prev').onclick=()=>go(i-1);
+$('next').onclick=()=>{const c=scenes[i].querySelector('.col');if(room(c,1)){c.scrollBy({top:c.clientHeight*.8,behavior:calm?'auto':'smooth'})}else go(i+1)};
+function more(){const c=scenes[i]&&scenes[i].querySelector('.col');const m=room(c,1);$('next').textContent=m?'More':'Next';$('next').disabled=!m&&i===scenes.length-1}
+scenes.forEach(x=>{const c=x.querySelector('.col');if(c)c.addEventListener('scroll',more,{passive:true})});
+addEventListener('resize',more);
 
 /* Wheel: scroll inside a tall scene first, then glide */
-const room=(c,dy)=>c&&c.scrollHeight>c.clientHeight+2&&(dy>0?c.scrollTop+c.clientHeight<c.scrollHeight-2:c.scrollTop>2);
+function room(c,dy){return !!c&&c.scrollHeight>c.clientHeight+2&&(dy>0?c.scrollTop+c.clientHeight<c.scrollHeight-2:c.scrollTop>2)}
 addEventListener('wheel',e=>{
  if(map.open)return;
  const c=scenes[i].querySelector('.col'),dy=e.deltaY;
@@ -385,6 +680,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('hashchange',()=>{const k=scenes.findIndex(s=>'#'+s.id===location.hash);if(k>-1)go(k)});
 $('stage').addEventListener('focus',()=>scenes[i].focus({preventScroll:true}));
+
+/* Tables: label each cell for the stacked phone layout */
+d.querySelectorAll('table.vs').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,j)=>{if(c.tagName==='TD'&&hs[j])c.dataset.l=hs[j]}))});
 
 /* Pickers: one sub-segment at a time */
 d.querySelectorAll('.pick').forEach(p=>{
