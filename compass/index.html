@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognitum compass</title>
+<meta name="claude:search" content="An internal reference page for the Cognitum team: what the product is, the promises it keeps, its identity, its users ranked from core to adjacent, the four kinds of product work, the design system, the PostHog events already tracked and the research plan. A plum night page with a pixel brain mascot standing inside rings of users. Also called a product compass, strategy one-pager or north star doc.">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<style>
+/* VOICE   personal and quiet; a desk reference read often, so every heading states its point
+   IDEA    the Cognitum signup site's own world: remembered things glow lilac, lost things turn tape orange
+   PICTURE the pixel brain standing on its dithered floor inside arches of users, core to adjacent
+   COLOUR  plum night by default, the everyday bone room in light mode; lilac remembered, tape orange lost, dusk not yet
+   TYPE    Bricolage Grotesque for display, Schibsted Grotesk for text, Silkscreen only for the brain's voice
+   LAYOUT  title across the top, arches with their legend beneath; one reading width below; stacks under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#F2EBDD,#211B21);--ink:light-dark(#2a2129,#F2EBDD);--soft:light-dark(#5d4f58,#bcafb6);--mem:light-dark(#6A4ED6,#C9B6FF);--lost:light-dark(#B24A0A,#FF8A3D);--faded:light-dark(#b9aa9d,#6E5E6E);--floor:light-dark(#ddd0ee,#3a2d47);--core:light-dark(#b3a3ea,#6f6189);--tint:color-mix(in srgb,var(--mem) 11%,transparent);--disp:"Bricolage Grotesque Variable","Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--sans:"Schibsted Grotesk Variable","Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--pix:"Silkscreen",ui-monospace,monospace;--notch:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--mem);text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--mem);outline-offset:3px}
+img{max-width:100%}
+code{font:500 .84em var(--mono);background:var(--tint);padding:1px 5px;overflow-wrap:anywhere;white-space:normal}
+.wrap{max-width:1180px;margin:0 auto}
+#top{padding-top:clamp(24px,3.4vw,52px)}
+.band{padding-block:clamp(44px,6vw,92px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:color-mix(in srgb,var(--mem) 6%,var(--bg))}
+h1,h2,h3{font-family:var(--disp);letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6.6vw,80px);font-weight:760}
+h2{font-size:clamp(30px,3.9vw,48px);font-weight:720;max-width:22ch}
+h3{font-size:clamp(21px,2.1vw,26px);font-weight:680;letter-spacing:-.02em;margin-top:44px}
+p{margin:14px 0 0;max-width:68ch}
+.lede{font-size:clamp(18px,1.7vw,21px);color:var(--soft);max-width:54ch;margin-top:18px}
+.soft{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.top{display:flex;align-items:center;gap:8px 28px;padding:14px max(5vw,16px);background:var(--bg);z-index:5}
+.mark{display:flex;align-items:center;gap:10px;font:780 20px/1 var(--disp);letter-spacing:-.03em;text-decoration:none;flex:none}
+.mark img{width:30px;image-rendering:pixelated}
+.mark span{color:var(--soft);font-weight:500}
+.nav{display:flex;gap:4px 18px;overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--soft);text-decoration:none}
+.nav a:hover{color:var(--mem)}
+@media(min-width:900px){.top{position:sticky;top:0}}
+@media(max-width:899px){.top{flex-wrap:wrap}.nav{width:100%}}
+.l{display:inline-block;color:var(--mem);transition:color .5s ease,opacity .6s ease,font-weight .6s ease}
+.l.gone{color:var(--lost);opacity:.35;font-weight:220}
+.now{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 56px;margin-top:48px;align-items:start}
+.now ol{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:n}
+.now li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);font-size:17px}
+.now li::before{content:counter(n);font:400 15px/1.7 var(--pix);color:var(--mem)}
+.star{padding:20px 22px;background:var(--tint);clip-path:var(--notch)}
+.star b{display:block;font:700 clamp(21px,2vw,25px)/1.2 var(--disp);letter-spacing:-.02em;margin-top:6px}
+.star p{font-size:14.5px;color:var(--soft);margin-top:10px}
+.tag{font:400 11px/1.6 var(--pix);color:var(--mem)}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 52px;margin-top:30px;align-items:center}
+.wd{display:inline-block;white-space:nowrap}
+.fig{position:relative;height:min(clamp(300px,34vw,420px),calc(50vw + 40px))}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke-width:4px;stroke-linejoin:round}
+.floor{position:absolute;left:0;right:0;bottom:0;height:30px;display:grid;grid-template-rows:10px 10px 1fr}
+.floor i:nth-child(1){background:conic-gradient(from 90deg at 4px 4px,transparent 75%,var(--floor) 0) 0 0/12px 12px}
+.floor i:nth-child(2){background:conic-gradient(var(--floor) 25%,transparent 0 50%,var(--floor) 0 75%,transparent 0) 0 0/8px 8px}
+.floor i:nth-child(3){background:var(--floor)}
+.rings{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.rings li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 14px}
+.sw{width:16px;height:16px;margin-top:5px;background:var(--c)}
+.sw.dith{background:conic-gradient(var(--faded) 25%,transparent 0 50%,var(--faded) 0 75%,transparent 0) 0 0/6px 6px}
+.rings b{font:700 18px/1.3 var(--disp);letter-spacing:-.015em}
+.rings em{font-style:normal;font-size:13.5px;margin-left:8px;color:var(--c)}
+.rings p{grid-column:2;margin:0;font-size:15px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;margin-top:30px;align-items:start}
+.lesson{padding:24px 24px 22px;background:var(--tint);clip-path:var(--notch)}
+.lesson q{display:block;font:700 clamp(24px,2.6vw,32px)/1.15 var(--disp);letter-spacing:-.025em;margin:10px 0 0;quotes:none}
+.lesson .from{font-size:15px;color:var(--soft);margin-top:10px}
+.lesson dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:20px 0 0;font-size:15px}
+.lesson dt{color:var(--soft)}
+.lesson dd{margin:0}
+.ok{color:var(--mem)}
+.bad{color:var(--lost)}
+.loop{list-style:none;margin:0;padding:0;display:grid;gap:20px;counter-reset:s}
+.loop li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr)}
+.loop li::before{content:counter(s);font:400 18px/1.4 var(--pix);color:var(--mem)}
+.loop b{font:700 20px/1.3 var(--disp);letter-spacing:-.015em}
+.loop p{margin:4px 0 0;font-size:15.5px}
+.loop .ev{font-size:13.5px;color:var(--soft);margin-top:6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:26px;font-size:15.5px}
+th{text-align:left;font:600 14px/1.4 var(--sans);color:var(--soft);padding:0 16px 10px 0;vertical-align:bottom}
+td{padding:14px 16px 14px 0;vertical-align:top}
+tbody tr:nth-child(odd) td{background:color-mix(in srgb,var(--mem) 5%,transparent)}
+td:first-child{padding-left:12px;font:700 17px/1.3 var(--disp);letter-spacing:-.015em}
+th:first-child{padding-left:12px}
+.state{font-size:14px;white-space:nowrap}
+.statement{font:650 clamp(22px,2.5vw,30px)/1.3 var(--disp);letter-spacing:-.02em;max-width:36ch;margin-top:26px;text-wrap:pretty}
+.statement b{color:var(--mem);font-weight:inherit}
+.facts{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}
+.facts li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 16px;font-size:15.5px}
+.facts li>span:first-child{color:var(--soft)}
+.path{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.path li{position:relative;padding-top:26px;font-size:14.5px}
+.path li::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;background:var(--c)}
+.path li::after{content:"";position:absolute;top:6px;left:22px;right:-12px;height:2px;background:repeating-linear-gradient(90deg,var(--faded) 0 4px,transparent 4px 8px)}
+.path li:last-child::after{display:none}
+.path b{display:block;font:700 16px/1.3 var(--disp);margin-bottom:4px}
+.path q{color:var(--c);quotes:none}
+.quote{font:600 clamp(20px,2.2vw,26px)/1.32 var(--disp);letter-spacing:-.015em;max-width:44ch;margin:26px 0 0;padding-left:20px;box-shadow:inset 4px 0 0 var(--mem)}
+.quote cite{display:block;font:400 14px/1.5 var(--sans);font-style:normal;color:var(--soft);margin-top:10px;letter-spacing:0}
+.two>div>.quote:first-child{margin-top:0}
+.points{margin:22px 0 0;padding-left:20px;display:grid;gap:10px;max-width:72ch}
+.points li::marker{color:var(--mem)}
+.split{display:flex;height:48px;margin-top:22px;clip-path:var(--notch)}
+.split div{display:flex;align-items:center;padding-left:10px;font:700 16px/1 var(--disp);color:var(--t);background:var(--c)}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:14.5px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{width:12px;height:12px;background:var(--c)}
+.week{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;max-width:74ch}
+.week li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 18px}
+.week b{font:700 17px/1.4 var(--disp)}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:28px}
+.chip{min-height:200px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--c);color:var(--on);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent)}
+.chip b{font:700 19px/1.2 var(--disp)}
+.chip code{background:none;padding:0;color:inherit;opacity:.8}
+.chip span{font-size:14px;margin-top:6px}
+.specimen{display:grid;grid-template-columns:200px minmax(0,1fr);gap:6px 28px;align-items:baseline;padding-block:18px}
+.specimen .name{font-size:15px;color:var(--soft)}
+.big{font:760 clamp(40px,6vw,72px)/1 var(--disp);letter-spacing:-.035em}
+.mid{font:450 19px/1.5 var(--sans);max-width:46ch}
+.pix{font:400 14px/1.6 var(--pix)}
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px}
+.room{padding:22px 18px 20px;background:var(--rb);color:var(--ri);min-height:190px}
+.room h4{margin:0;font:var(--rw) 34px/1 var(--disp);font-stretch:var(--rs);letter-spacing:var(--rt)}
+.room p{font-size:14px;margin-top:10px;opacity:.85}
+.room .b{display:inline-block;margin-top:14px;padding:8px 14px;background:var(--rbtn);color:var(--rbi);font:650 14px/1 var(--sans);border-radius:var(--rr);clip-path:var(--rc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;margin-top:30px}
+.dos ul{margin:10px 0 0;padding-left:20px;display:grid;gap:7px}
+.dos h4{margin:0;font:700 18px/1.3 var(--disp)}
+.gaps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px;max-width:76ch}
+.gaps li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:16px}
+.gaps li::before{content:"";width:12px;height:12px;margin-top:7px;background:var(--lost)}
+.qs{margin:20px 0 0;padding-left:26px;display:grid;gap:10px;max-width:76ch}
+.qs li::marker{font:400 13px var(--pix);color:var(--mem)}
+.ask{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:22px}
+.ask h4{margin:0;font:700 18px/1.3 var(--disp)}
+.ask ul{margin:10px 0 0;padding-left:18px;display:grid;gap:8px;font-size:15.5px}
+.dec{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:22px;max-width:78ch}
+.dec b{display:block;font:700 19px/1.3 var(--disp);letter-spacing:-.01em}
+.dec p{margin-top:4px}
+.src{margin:18px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14.5px;color:var(--soft);max-width:90ch}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:14px;color:var(--soft)}
+footer img{width:44px;image-rendering:pixelated}
+@media(max-width:860px){.now,.hero,.two,.dos{grid-template-columns:minmax(0,1fr)}.ask{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:minmax(0,1fr)}.path li{padding:0 0 0 30px}.path li::after{top:20px;left:6px;right:auto;width:2px;height:calc(100% - 4px);background:repeating-linear-gradient(180deg,var(--faded) 0 4px,transparent 4px 8px)}.chips{grid-template-columns:minmax(0,1fr)}.chip{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.chip span{flex-basis:100%;margin:0}.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14.5px}.stack thead{display:none}.stack tr{display:grid;padding:12px 12px 14px}.stack tbody tr:nth-child(odd){background:color-mix(in srgb,var(--mem) 5%,transparent)}.stack tbody tr td{background:none;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font:600 13px/1.4 var(--sans);color:var(--soft)}.stack td:first-child::before{display:none}.stack td:first-child{padding-left:0}.facts li,.week li,.specimen{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:minmax(0,1fr)}.room{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="mark" href="#top"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=" alt="">Cognitum <span>compass</span></a>
+ <nav class="nav" aria-label="Sections">
+  <a href="#product">Product</a><a href="#values">Promises</a><a href="#identity">Identity</a><a href="#users">Users</a><a href="#work">Work</a><a href="#design">Design</a><a href="#data">Data</a><a href="#research">Research</a><a href="#decisions">Decisions</a>
+ </nav>
+</header>
+
+<main>
+<section class="band" id="top"><div class="wrap">
+ <h1 id="h1">Cognitum is the <span id="word">memory</span> you approve.</h1>
+ <p class="lede">Tell it once. Nothing is saved until you say yes, and every AI you use starts from what you taught it. This page is what we hold ourselves to while we grow it.</p>
+ <div class="hero">
+  <div class="fig" role="img" aria-label="Arches of users around the Cognitum brain: power and core users inside, served; student developers next, where we likely lose people; chat-first students and everyday people further out, not yet served.">
+   <svg id="arch"></svg>
+   <div class="floor" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+  <ol class="rings" id="rings"></ol>
+ </div>
+ <div class="now">
+  <div>
+   <h3 style="margin-top:0">What we're doing now</h3>
+   <ol style="margin-top:16px">
+    <li><span>Make it stick for the core: developers who work across two or more coding agents and keep correcting the same things.</span></li>
+    <li><span>Move out one ring at a time. Student developers come before chat-only students, and chat-only students before everyday people.</span></li>
+    <li><span>Run product and growth as one loop: PostHog numbers and five user conversations, every week.</span></li>
+   </ol>
+  </div>
+  <div class="star">
+   <span class="tag">North star</span>
+   <b>Activated people whose approved memory is used from two or more tools</b>
+   <p>Activated: connected one tool, approved three memories, recalled one in a later session. PostHog also has an <code>activated</code> event; check that its definition matches this one.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band alt" id="product"><div class="wrap">
+ <h2>The product: correct once, approve it, and every tool starts with it</h2>
+ <p class="lede">The live product page sells one loop: "Correct your agent once, approve what gets saved, and every new session starts with it." The unit is a lesson, a short rule you approve, shown with where it came from.</p>
+ <div class="two">
+  <div>
+   <div class="lesson">
+    <span class="tag">Recalled lesson</span>
+    <q>Run the test suite before every commit.</q>
+    <div class="from">Taught yesterday in Claude Code, approved by you. Used in Codex today: 42 tests passed.</div>
+    <dl>
+     <dt>Scope</dt><dd>Personal, team or org</dd>
+     <dt>Freshness</dt><dd>Fresh, aging or stale. Stale lessons ask before they're used.</dd>
+     <dt>Results</dt><dd>Times it was used, and times it helped</dd>
+    </dl>
+   </div>
+   <p class="small">Example lesson, taken from the demo on lamlab.ai/cognition (read 7 December 2026).</p>
+   <ul class="facts">
+    <li><span>Coding agents</span><span>Claude Code, Cursor, Codex and Gemini CLI, through a one-line installer and a personal key, about 2 minutes</span></li>
+    <li><span>Chat apps</span><span>Claude and ChatGPT through a custom connector. ChatGPT Free can't add one; Claude Free allows one.</span></li>
+    <li><span>Free</span><span>$0 forever, 25 new lessons a month, recall always free</span></li>
+    <li><span>Pro</span><span>$9.99 a month after 14 free days, unlimited lessons, invite up to 5 people</span></li>
+    <li><span>Teams</span><span>$199 flat for 5 or more people: shared memory, approval and security controls, a managed pilot</span></li>
+   </ul>
+  </div>
+  <div>
+   <ol class="loop">
+    <li><div><b>Teach</b><p>Your agent asks for a correction you keep repeating, or you tell it once.</p><p class="ev">Measured by <code>memory_pending</code> <code>learning_signal_captured</code></p></div></li>
+    <li><div><b>Approve</b><p>You read the whole lesson before it's saved. Nothing is saved without a yes.</p><p class="ev">Measured by <code>memory_saved</code> <code>skill_saved</code> <code>first_memory_saved</code></p></div></li>
+    <li><div><b>Reuse</b><p>The next session, in any connected tool, starts with it.</p><p class="ev">Measured by <code>recall_used</code> <code>skill_loaded</code> <code>mcp_tool_called</code></p></div></li>
+    <li><div><b>Learn</b><p>Lessons that help get stronger. Stale ones ask before they're used.</p><p class="ev">Measured by <code>skill_outcome_reported</code> <code>skill_helped</code> <code>value_receipt_created</code></p></div></li>
+   </ol>
+   <h3>What it is not: more memory</h3>
+   <p>ChatGPT, Claude, Gemini and Copilot all remember for free now, so "tell it once" on its own describes their feature. Our edge is the yes before saving, and one memory that crosses vendors. A study of 2,050 real ChatGPT memories found <b class="bad">96%</b> were created without the user asking, and a public audit found <b class="bad">97.8%</b> of 10,134 Mem0 entries were junk.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="values"><div class="wrap">
+ <h2>Six promises, and what each one rules out</h2>
+ <p class="lede">Drawn from what the product already does and LAM Lab's own line, "Human approval first. Judgment made inspectable." Confirm the wording with the team, then hold every feature and every message to it.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Promise</th><th>What it means in practice</th><th>So we never</th></tr></thead>
+  <tbody>
+   <tr><td>Nothing is saved without a yes</td><td>Every memory goes through approval, and the person reads the full text first.</td><td>Capture in the background, or nudge agents to save without asking.</td></tr>
+   <tr><td>You can see everything we remember</td><td>Each lesson shows its text, where it came from and who approved it.</td><td>Keep a hidden profile, or a summary that leaves things out.</td></tr>
+   <tr><td>Less, but right</td><td>We count how many saved lessons get used and actually help.</td><td>Brag about recall benchmarks or how much we store.</td></tr>
+   <tr><td>Yours in every tool</td><td>One memory across Claude, ChatGPT, Cursor, Codex and Gemini CLI, owned by the person, not a vendor.</td><td>Tie memory to one vendor, or make leaving hard.</td></tr>
+   <tr><td>Judgment compounds</td><td>Lessons that help get stronger; ones that go stale ask first.</td><td>Treat every saved note as equally true forever.</td></tr>
+   <tr><td>Quiet and personal</td><td>Plain words, one thing at a time, the person's own language.</td><td>Shout, scare people about AI, or sound like a surveillance tool.</td></tr>
+  </tbody>
+ </table></div>
+</div></section>
+
+<section class="band alt" id="identity"><div class="wrap">
+ <h2>One name, one character, one quiet voice</h2>
+ <p class="statement">For people who use more than one AI, Cognitum is <b>the memory you approve</b>. Tell it once and every AI you use starts from what you taught it. Unlike the memory built into ChatGPT or Claude, it saves nothing without your yes and isn't tied to one vendor.</p>
+ <ul class="facts">
+  <li><span>Name</span><span>Cognitum, by LAM Lab (The Learning and Memory Lab). "Cognition" is the old name and stays only in technical identifiers such as <code>COGNITION_KEY</code>.</span></li>
+  <li><span>Character</span><span>The pixel brain: a careful friend with a good memory who asks before writing anything down. Never a genie, never a dossier.</span></li>
+  <li><span>Line</span><span>"Tell it once." Always paired with "Nothing is saved until you say yes," because native memory now claims the first half.</span></li>
+  <li><span>Borrow</span><span>Users' own words: "forcing me to repeat myself", "a brand-new AI every time", "segment", "who owns it".</span></li>
+  <li><span>Avoid</span><span>"Knows everything about you", "never forgets", "second brain", "AI-powered".</span></li>
+ </ul>
+ <h3>Today the name breaks three times between a shared link and a first lesson</h3>
+ <ol class="path">
+  <li style="--c:var(--mem)"><b>WhatsApp share</b><q>Cognitum</q></li>
+  <li style="--c:var(--mem)"><b>Signup site</b><q>Cognitum, for four audiences</q></li>
+  <li style="--c:var(--lost)"><b>lamlab.ai home</b><q>"Clinical intelligence for care teams and the AI they use."</q></li>
+  <li style="--c:var(--lost)"><b>lamlab.ai/cognition</b><q>"Cognition", for coding agents only</q></li>
+  <li style="--c:var(--lost)"><b>Connector and tools</b><q>"Cognition", <code>cognition_*</code> tool names</q></li>
+ </ol>
+ <p class="small">Checked 7 December 2026. A student who lands on a clinical homepage and then reads Claude's "not verified by Anthropic" warning has three reasons to stop. Fixing the name is scaling work that unblocks growth.</p>
+</div></section>
+
+<section class="band" id="users"><div class="wrap">
+ <h2>Users: win the core, then move one ring out</h2>
+ <div class="two">
+ <div>
+ <blockquote class="quote">Adjacent users "are aware of a product and possibly tried using it, but are not able to successfully become engaged users. This is typically because the current product positioning or experience has too many barriers to adoption for them."<cite>Bangaly Kaba, The Adjacent User Theory, written from his time leading growth at Instagram</cite></blockquote>
+ <ul class="points">
+  <li><b>The adjacent user moves.</b> Solve for one group and they join the core; the next group out becomes adjacent. It's a loop, not a project.</li>
+  <li><b>We are power users, so we can't feel it by default.</b> At Instagram the adjacent user went from US women aged 35 to 45 who had Facebook but didn't see the point, to women in Jakarta on an older 3G Android phone with a prepaid plan (as retold in summaries of the essay).</li>
+  <li><b>Find the moment that predicts staying, and get people there.</b> Instagram found that more than 10 followers in the first 7 days meant over a 65% chance of becoming activated.</li>
+  <li><b>It worked at scale.</b> Kaba's team helped take Instagram from about 440M to more than 1B monthly users in roughly two and a half years.</li>
+ </ul>
+ </div>
+ <div>
+ <div class="star"><span class="tag">Our Jakarta phone</span><b>A second-year student on ChatGPT Free in a phone browser, on a data bundle, who has never added a connector</b><p>Do the whole setup as this person once a month, with a timer running.</p></div>
+ <h3 style="margin-top:30px">Run Kaba's loop once a month</h3>
+ <ol class="qs">
+  <li><b>Define</b> who's adjacent this month, by <code>visitor_type</code> and the funnel step where they drop.</li>
+  <li><b>Understand</b> why they struggle: the funnel step, ten session replays and five calls.</li>
+  <li><b>Empathise</b> by doing the whole setup as them, on their device and plan, with a timer running.</li>
+  <li><b>Solve</b> the biggest barrier, then check whether they joined the core.</li>
+ </ol>
+ </div>
+ </div>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Ring</th><th>Who</th><th>What they hire us for</th><th>What blocks them today</th><th>Activated when</th></tr></thead>
+  <tbody>
+   <tr><td>Core</td><td>Developers on two or more coding agents</td><td>Stop re-teaching the same rules in every session and every tool</td><td>Little: the page, installer and demo are written for them. The curl-to-bash install with a key in an environment variable is the main trust cost.</td><td>Installed in one agent, approved 3 lessons, recalled one in a different agent</td></tr>
+   <tr><td>Adjacent now</td><td>Student developers in CS and engineering who code with Claude or Cursor</td><td>Their agent and their chat both know their project, stack and course</td><td>Keys and installers; a homepage that leads with clinical; no student path on lamlab.ai</td><td>Connected Claude or an agent, approved 3, recalled one in a fresh session</td></tr>
+   <tr><td>Next</td><td>Chat-first students on ChatGPT or Claude Free</td><td>Stop re-explaining course, level and project in every new chat</td><td>ChatGPT Free can't add connectors; Claude Free has one slot and a warning; "lesson" sounds like coding</td><td>Connector added or copy-paste card used, 3 memories approved, a fresh chat that already knows them</td></tr>
+   <tr><td>Later</td><td>Everyday people on ChatGPT, mostly on phones</td><td>One assistant that remembers their preferences across apps</td><td>No idea what a connector is; built-in memory feels good enough</td><td>The same, on a phone, in under 5 minutes</td></tr>
+   <tr><td>Teams</td><td>5 to 50 person teams on several AI vendors</td><td>Conventions every agent follows, with someone approving them</td><td>A security story, an audit trail and a shared approval queue before they'll trust it</td><td>A second member invited, and a team lesson recalled by someone who didn't write it</td></tr>
+  </tbody>
+ </table></div>
+ <p class="small">Teams grow from the middle, not the edge: a power user brings colleagues (Pro already allows five). The blockers above are hypotheses until PostHog and interviews confirm them.</p>
+</div></section>
+
+<section class="band alt" id="work"><div class="wrap">
+ <h2>Four kinds of product work, each with its own scoreboard</h2>
+ <p class="lede">From Fareed Mosavat and Casey Winters at Reforge: after product-market fit, product work splits into four kinds with different goals. Forcing them through one process and one success metric wastes energy.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Kind</th><th>What it is</th><th>For Cognitum now</th><th>Its scoreboard</th></tr></thead>
+  <tbody>
+   <tr><td>Feature</td><td>Extends the product into incremental and adjacent areas, so the people already here get more value</td><td>Stale-lesson handling, editing and merging lessons, a "where this came from" link, visible results per lesson, export</td><td>Recalls per active user each week; share of lessons that helped; week-4 retention of activated people</td></tr>
+   <tr><td>Growth</td><td>Speeds up adoption and use in the existing market: connects more people to value that already exists</td><td>The funnel from signup to first recall, the install-stall rescue, referrals, campus pushes, UTMs and attribution</td><td>Conversion at each funnel step; time to first recall; activated people per week</td></tr>
+   <tr><td>Scaling</td><td>Keeps the team able to ship the other three: technical, process and user scaling</td><td>A hosted OAuth connector instead of a key in an environment variable, a <code>COGNITUM_KEY</code> alias, Claude directory requirements, event hygiene, installer reliability</td><td>Install success rate; <code>install_failed</code> and error rates; time from key to connected</td></tr>
+   <tr><td>PMF expansion</td><td>Raises the ceiling by moving into an adjacent market, an adjacent product, or both</td><td>Chat-first students (Claude Free connector plus a ChatGPT copy-paste card), the Teams approval queue, later an API</td><td>Activation and week-4 retention of the new ring, compared with the core</td></tr>
+  </tbody>
+ </table></div>
+ <h3>A starting split for the next 30 days</h3>
+ <div class="split" id="split" role="img" aria-label="Growth 35%, Scaling 25%, Feature 25%, PMF expansion 15%"></div>
+ <div class="key" id="splitKey"></div>
+ <p class="small">My judgment, not data. The name and OAuth fixes unblock both growth and expansion, and we shouldn't widen the ring before we know the core comes back. Revisit after the first PostHog read.</p>
+ <h3>Product and growth are one loop</h3>
+ <p>Numbers say where people stop. Conversations say why. Neither is enough alone, and the kind of user decides what we build next.</p>
+ <ul class="week">
+  <li><b>Monday</b><span>Read the funnel and retention boards in PostHog and pick the worst step.</span></li>
+  <li><b>Tuesday to Thursday</b><span>Five conversations (two core, three adjacent), ten replays at the worst step, one setup run on a device or plan none of us use.</span></li>
+  <li><b>Friday</b><span>One bet per kind of work, each with its scoreboard number written down before we start.</span></li>
+ </ul>
+</div></section>
+
+<section class="band" id="design"><div class="wrap">
+ <h2>The design system, so every page feels like Cognitum</h2>
+ <p class="lede">The idea is memory itself: letters fade in tape orange when they're forgotten and come back in lilac when they're remembered. One focus at a time, one centred column, and the brain standing on its dithered floor.</p>
+ <div class="chips">
+  <div class="chip" style="--c:#211B21;--on:#F2EBDD"><b>Plum night</b><code>#211B21</code><span>The ground. Nights and dark rooms.</span></div>
+  <div class="chip" style="--c:#C9B6FF;--on:#211B21"><b>Lilac phosphor</b><code>#C9B6FF</code><span>Remembered, approved, ours.</span></div>
+  <div class="chip" style="--c:#FF8A3D;--on:#211B21"><b>Tape orange</b><code>#FF8A3D</code><span>Forgotten, lost, where it breaks.</span></div>
+  <div class="chip" style="--c:#F2EBDD;--on:#211B21"><b>Bone</b><code>#F2EBDD</code><span>Text on dark; the everyday room's ground.</span></div>
+  <div class="chip" style="--c:#6E5E6E;--on:#F2EBDD"><b>Dusk</b><code>#6E5E6E</code><span>Faded, not yet, quiet marks.</span></div>
+ </div>
+ <div style="margin-top:26px">
+  <div class="specimen"><span class="name">Bricolage Grotesque, display. Width and weight change per room.</span><span class="big">Tell it <span class="bad">o</span><span class="ok">nce.</span></span></div>
+  <div class="specimen"><span class="name">Schibsted Grotesk, text</span><span class="mid">Nothing is saved until you say so. Approve what matters, skip the rest.</span></div>
+  <div class="specimen"><span class="name">Silkscreen, only for the brain's voice</span><span class="pix">Cognitum would like to remember:</span></div>
+ </div>
+ <h3>Each visitor gets their own room</h3>
+ <div class="rooms">
+  <div class="room" style="--rb:#211B21;--ri:#F2EBDD;--rw:760;--rs:100%;--rt:-.035em;--rbtn:#C9B6FF;--rbi:#211B21;--rr:0;--rc:var(--notch)"><h4>Students</h4><p>Plum night, full width, heavy. Notched pixel corners.</p><span class="b">Join up</span></div>
+  <div class="room" style="--rb:#111012;--ri:#ECE7F2;--rw:640;--rs:75%;--rt:-.01em;--rbtn:#C9B6FF;--rbi:#111012;--rr:0;--rc:var(--notch)"><h4>Builders</h4><p>Near black, condensed, lilac glow. One terminal card.</p><span class="b">Get your free key</span></div>
+  <div class="room" style="--rb:#F2EBDD;--ri:#2a2129;--rw:640;--rs:100%;--rt:-.025em;--rbtn:#2a2129;--rbi:#F2EBDD;--rr:999px;--rc:none"><h4>Everyday</h4><p>Bone and deep lilac, soft. Pill corners.</p><span class="b">Start free</span></div>
+  <div class="room" style="--rb:#16151c;--ri:#F2EBDD;--rw:800;--rs:87.5%;--rt:-.045em;--rbtn:#F2EBDD;--rbi:#16151c;--rr:2px;--rc:none"><h4>Teams</h4><p>Ink blue-black, tight and heavy. Bone buttons.</p><span class="b">Book a session</span></div>
+ </div>
+ <div class="dos">
+  <div><h4 class="ok">Always</h4><ul><li>One focus per screen, gliding between scenes</li><li>Sentence case and plain words</li><li>Buttons that press down</li><li>Reduced motion respected; works at 360px wide</li><li>"Cognitum" in every line of copy</li></ul></div>
+  <div><h4 class="bad">Never</h4><ul><li>Card grids, all-caps eyebrows, arrows on buttons</li><li>Gradients, or ruled "paper" lines</li><li>A founder story; use relatable per-audience stories</li><li>The old name, Cognition, in anything a user reads</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="data"><div class="wrap">
+ <h2>PostHog already tracks the whole journey. We haven't read it yet.</h2>
+ <p class="lede">Found in lamlab.ai's shipped code on 7 December 2026: PostHog US Cloud behind an <code>/ingest</code> proxy, profiles only for signed-in people, session replay, heatmaps, web vitals and error tracking. These are the events the code can send; which ones actually fire is the first thing to check.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Stage</th><th>Events</th><th>The question it answers</th></tr></thead>
+  <tbody>
+   <tr><td>Arrive</td><td><code>landing_viewed</code> <code>visitor_type_selected</code> <code>lead_created</code> <code>book_call_clicked</code></td><td>Where do people come from, and who do they say they are?</td></tr>
+   <tr><td>Sign up</td><td><code>signup_modal_opened</code> <code>signup_started</code> <code>signup_email_code_sent</code> <code>signup_email_code_failed</code> <code>google_redirect_failed</code> <code>signup_completed</code> <code>account_created</code></td><td>Where does signup break, and is it Google or email?</td></tr>
+   <tr><td>Set up</td><td><code>workspace_created</code> <code>key_created</code> <code>key_creation_failed</code> <code>install_command_copied</code> <code>install_started</code> <code>install_completed</code> <code>install_failed</code> <code>install_stall</code> <code>agent_connected</code> <code>first_mcp_call</code> <code>first_cc_session</code></td><td>Which host fails most, and how long from key to first call?</td></tr>
+   <tr><td>First value</td><td><code>memory_pending</code> <code>first_memory_saved</code> <code>memory_saved</code> <code>skill_saved</code> <code>aha_reached</code> <code>activated</code></td><td>How many approve a first lesson, and how fast?</td></tr>
+   <tr><td>Habit</td><td><code>recall_used</code> <code>skill_loaded</code> <code>mcp_tool_called</code> <code>session_started</code> <code>skill_helped</code> <code>skill_outcome_reported</code> <code>value_receipt_created</code></td><td>Do they come back, and in how many tools?</td></tr>
+   <tr><td>Spread</td><td><code>referral_link_copied</code> <code>invite_link_copied</code> <code>invite_created</code> <code>invite_accepted</code> <code>member_added</code></td><td>Who brings others, and does it turn into Teams?</td></tr>
+   <tr><td>Risk</td><td><code>inactive_risk_detected</code> <code>$exception</code></td><td>Who's about to leave, and what broke?</td></tr>
+  </tbody>
+ </table></div>
+ <h3>Four gaps to close before the numbers mean much</h3>
+ <ul class="gaps">
+  <li><span>The signup site has no analytics, and its buttons to lamlab.ai carry no UTM tags, so the room a visitor came from (students, builders, everyday, teams) is lost at the click. Add <code>?utm_source=cognitum_site&amp;utm_medium=web&amp;utm_content=students</code> (one value per room) to every outbound button, and PostHog in the same project.</span></li>
+  <li><span><code>landing_viewed</code> only fires on <code>/</code> and <code>/cognition</code>. The signup site sends people to <code>/sign-up</code> and <code>/start</code>, so they skip it. Check whether their first-touch details still register.</span></li>
+  <li><span>Profiles exist only for signed-in people, so visitors before signup are counted by session, not by person.</span></li>
+  <li><span>The <code>activated</code> and <code>aha_reached</code> events exist; check their definitions against the north star on this page.</span></li>
+ </ul>
+ <h3>The first eight questions to ask PostHog</h3>
+ <ol class="qs">
+  <li>Which of these events fired in the last 30 days, and which never have?</li>
+  <li>The funnel from <code>signup_completed</code> to <code>recall_used</code> in a later session, split by <code>visitor_type</code>. Where's the biggest drop?</li>
+  <li>Install health by host: started, completed, failed and stalled, for Claude Code, Cursor, Codex and Gemini CLI.</li>
+  <li>Time to value: median minutes from <code>key_created</code> to <code>first_memory_saved</code>, and to the first recall.</li>
+  <li>Of activated people, how many use two or more tools? That's the north star.</li>
+  <li>Approval rate, <code>memory_saved</code> over <code>memory_pending</code>. Near 100% suggests rubber-stamping; very low suggests noisy proposals.</li>
+  <li>Weekly retention on <code>recall_used</code>, the core against everyone else.</li>
+  <li>Where activated people first came from: <code>utm_source</code>, <code>referrer_domain</code>, <code>has_ref</code>.</li>
+ </ol>
+</div></section>
+
+<section class="band" id="research"><div class="wrap">
+ <h2>Research: pool the data, then talk to people every week</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Pool</th><th>Sources</th><th>Status</th></tr></thead>
+  <tbody>
+   <tr><td>Product numbers</td><td>PostHog events, session replays, heatmaps, errors</td><td class="state"><span class="bad">Collected, not read</span></td></tr>
+   <tr><td>Accounts and money</td><td>Account records, billing status (trial, active, past due), lesson and approval tables in our database</td><td class="state"><span class="bad">Ask for read access</span></td></tr>
+   <tr><td>What people say</td><td>Interviews, onboarding-call notes, WhatsApp groups, support email, in-product surveys</td><td class="state"><span class="bad">Start this week</span></td></tr>
+   <tr><td>Distribution</td><td>Claude directory 30-day accounts once listed, GitHub stars and installer issues, referral links</td><td class="state soft">After listing</td></tr>
+   <tr><td>Public sentiment</td><td>Reddit, X, Hacker News, the OpenAI and Claude forums</td><td class="state soft">Blocked in our cloud sessions</td></tr>
+   <tr><td>Market</td><td>Competitor landscape, pricing benchmarks</td><td class="state"><span class="ok">Done 7 Dec; refresh monthly</span></td></tr>
+  </tbody>
+ </table></div>
+ <h3>Three interview groups, five people each</h3>
+ <div class="ask">
+  <div><h4>Activated core</h4><ul><li>What did you correct before Cognitum, and how?</li><li>What was the first lesson you approved?</li><li>When did you notice it working in a different tool?</li><li>What would you use if Cognitum disappeared tomorrow?</li></ul></div>
+  <div><h4>Stalled after signup</h4><ul><li>Watch their replay first.</li><li>Walk me through what happened after you signed up.</li><li>What did you expect to happen?</li><li>What made you stop?</li></ul></div>
+  <div><h4>Chat-first students</h4><ul><li>What do you re-explain to AI most?</li><li>Facts about you, or how you want it to help?</li><li>Would approving each memory feel safe, or like a chore?</li><li>What does "connector" mean to you?</li></ul></div>
+ </div>
+ <h3>Four bets to prove or kill</h3>
+ <ul class="points">
+  <li>Chat-first people want facts about themselves remembered more than rules. If so, "lesson" is the wrong word for them.</li>
+  <li>Approval feels like safety to developers and like a chore to everyday people.</li>
+  <li>Most setup drop-off happens between <code>key_created</code> and <code>agent_connected</code>.</li>
+  <li>Using two or more tools predicts week-4 retention better than the number of lessons saved.</li>
+ </ul>
+ <p>Then ask activated people, in a PostHog survey, "How would you feel if you could no longer use Cognitum?" The usual bar is 40% "very disappointed". Read it ring by ring.</p>
+</div></section>
+
+<section class="band alt" id="decisions"><div class="wrap">
+ <h2>Decisions we owe ourselves</h2>
+ <ul class="dec">
+  <li><b>Should a Cognitum link ever land on a clinical homepage?</b><p>Give Cognitum its own front door, or a clear switch at the top of lamlab.ai.</p></li>
+  <li><b>Which students first?</b><p>Keep the campus push, but lead with CS and engineering students who code, and run chat-only students as a separate, measured experiment.</p></li>
+  <li><b>Is "lesson" the right word for everyone?</b><p>Keep it for builders. Test "memory" or "what I've told it" with chat-first people.</p></li>
+  <li><b>Is 25 new lessons a month the right free limit?</b><p>It suits builders. Students saving context about themselves may need a different shape.</p></li>
+  <li><b>Do we adopt the north star?</b><p>"Activated, used from two or more tools", at the top of the PostHog dashboard, reviewed every Monday.</p></li>
+ </ul>
+ <h3>Sources</h3>
+ <ul class="src">
+  <li>Bangaly Kaba, <a href="https://andrewchen.com/the-adjacent-user-theory/">The Adjacent User Theory</a>, on Andrew Chen's blog. The page was blocked from our cloud session, so quotes and figures were checked against <a href="https://brianbalfour.com/quick-takes/the-adjacent-user">Brian Balfour's summary</a>, <a href="https://kompassify.com/blog/adjacent-user-theory-guide">Kompassify</a> and <a href="https://www.lennysnewsletter.com/p/frameworks-for-growing-your-career-bangaly-kaba">Lenny's Newsletter</a>.</li>
+  <li>Fareed Mosavat and Casey Winters, <a href="https://www.reforge.com/blog/product-work-beyond-product-market-fit">Product Work Beyond Product Market Fit</a>, Reforge. Same caveat; definitions checked against <a href="https://brianbalfour.com/quick-takes/product-market-fit-expansion">Brian Balfour's quick take</a> and published summaries.</li>
+  <li>lamlab.ai home, /cognition, /pricing and /start, plus the site's shipped JavaScript, read 7 December 2026.</li>
+  <li><a href="https://claude.ai/artifact/4ahSjH6ySdMZx6NesXkab7">Cognitum memory competitor landscape</a>, 7 December 2026, including <a href="https://arxiv.org/html/2602.01450v1">arXiv 2602.01450</a> and <a href="https://github.com/mem0ai/mem0/issues/4573">Mem0 issue 4573</a>.</li>
+ </ul>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=" alt="" width="44">Cognitum by LAM Lab. Compass last updated 7 December 2026.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RINGS=[
+ {k:'Power',c:'var(--mem)',t:'var(--bg)',state:'served',d:'Teaches every day, saves many lessons, invites teammates.'},
+ {k:'Core',c:'var(--core)',t:'var(--ink)',state:'served',d:'Developers on two or more of Claude Code, Cursor, Codex and Gemini CLI. The product page is written for them.'},
+ {k:'Adjacent',c:'var(--lost)',t:'var(--bg)',state:'likely losing them',d:'Student developers in CS and engineering. They hear about us and sign up, then probably stall at keys, installers and connectors.'},
+ {k:'Next',c:'var(--faded)',o:1,dith:1,state:'not yet',d:'Chat-first students. ChatGPT Free can\'t add connectors; Claude Free allows one.'},
+ {k:'Later',c:'var(--faded)',o:.55,dith:1,state:'not yet',d:'Everyday people on ChatGPT in a phone browser who have never heard the word connector.'}
+];
+$('#rings').innerHTML=RINGS.slice().reverse().map(r=>'<li style="--c:'+r.c+'"><span class="sw'+(r.dith?' dith':'')+'"></span><span><b>'+(r.k==='Adjacent'?'Adjacent now':r.k)+'</b><em>'+r.state+'</em></span><p>'+r.d+'</p></li>').join('');
+const BRAIN=document.querySelector('.mark img').src;
+const s=$('#arch');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const base=H-30,cx=W/2,R=Math.min(cx-6,base-6),r0=Math.max(58,R*.32),step=(R-r0)/RINGS.length,fs=W<520?13:14;
+ const arc=r=>'M'+(cx-r)+' '+base+' A'+r+' '+r+' 0 0 1 '+(cx+r)+' '+base+' Z';
+ let g='<defs><pattern id="dz" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="var(--faded)"/><rect x="3" y="3" width="3" height="3" fill="var(--faded)"/></pattern></defs>';
+ for(let i=RINGS.length-1;i>=0;i--){const r=RINGS[i],ro=r0+step*(i+1);g+='<path d="'+arc(ro)+'" fill="'+(r.dith?'var(--bg)':r.c)+'"/>'+(r.dith?'<path d="'+arc(ro)+'" fill="url(#dz)" fill-opacity="'+r.o+'"/>':'')}
+ g+='<path d="'+arc(r0)+'" fill="var(--bg)"/><path d="'+arc(r0)+'" fill="var(--mem)" fill-opacity=".18"/>';
+ RINGS.forEach((r,i)=>{const y=base-(r0+step*i+step/2)+fs*.36;g+='<text x="'+cx+'" y="'+y+'" text-anchor="middle" style="font:650 '+fs+'px var(--sans);fill:'+(r.dith?'var(--ink)':r.t)+';stroke:'+(r.dith?'var(--bg)':'none')+'">'+r.k+'</text>'});
+ const bw=Math.min(92,r0*1.05),bh=bw*130/150;
+ g+='<image href="'+BRAIN+'" x="'+(cx-bw/2)+'" y="'+(base-bh)+'" width="'+bw+'" height="'+bh+'" style="image-rendering:pixelated"/>';
+ s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+const SPLIT=[['Growth',35,'var(--mem)','var(--bg)'],['Scaling',25,'var(--ink)','var(--bg)'],['Feature',25,'var(--core)','var(--ink)'],['PMF expansion',15,'var(--lost)','var(--bg)']];
+$('#split').innerHTML=SPLIT.map(([n,p,c,t])=>'<div style="width:'+p+'%;--c:'+c+';--t:'+t+'">'+p+'%</div>').join('');
+$('#splitKey').innerHTML=SPLIT.map(([n,p,c])=>'<span style="--c:'+c+'"><i></i>'+n+'</span>').join('');
+for(const t of document.querySelectorAll('table.stack')){const hs=[...t.tHead.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||'')}
+const w=$('#word'),txt=w.textContent;
+w.innerHTML='<span class="wd">'+[...txt].map(ch=>'<span class="l gone">'+ch+'</span>').join('')+'</span>';
+const ls=[...w.firstChild.children];
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)ls.forEach(l=>l.classList.remove('gone'));
+else ls.forEach((l,i)=>setTimeout(()=>l.classList.remove('gone'),500+i*120));
+}
+</script>
+</body>
+</html>
