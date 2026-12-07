@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en" data-room="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the data says about Cognitum</title>
+<meta name="description" content="A read of every PostHog event and 357 session replays for Cognitum: who the users are ring by ring, where visitors come from, where sign-up and setup lose them, what keeps the people who stay, and six fixes in order.">
+<meta name="claude:search" content="Cognitum PostHog analysis: who the users are by the compass rings (power, core, adjacent, next, later, teams), traffic, sources, countries, sign-up funnel, session replay findings, X in-app browser sign-up failure, phone hand-off, installer failures, agent usage, retention, activation, tracking fixes and what it changes in the go-to-market plan. Also called a product analytics read or data review.">
+<meta name="theme-color" content="#211B21">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Schibsted+Grotesk:wght@400..800&family=Silkscreen&display=swap">
+<style>
+/* VOICE   plain, direct, a little dry; a read of the evidence you can argue with
+   IDEA    the same rooms as the plan: overview, traffic, sign-up, setup, use, fixes; where it breaks turns tape orange
+   PICTURE the pixel brain on its dithered floor; charts drawn in the same pixels, one hue, labels only where they matter
+   COLOUR  plum overview, lilac traffic, bone sign-up, black setup, dusk use, tape orange fixes
+   TYPE    Bricolage Grotesque, Schibsted Grotesk, Silkscreen for the brain only
+   LAYOUT  a fixed stage, one scene per scroll, swipe or key press, a controlled glide between them */
+
+:root{--out:cubic-bezier(.23,1,.32,1);--glide:cubic-bezier(.65,0,.15,1);
+ --disp:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+ --sans:"Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--pix:"Silkscreen",ui-monospace,monospace;
+ --notch:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);
+ --edge:max(6vw,22px)}
+
+/* Rooms: each audience gets its own clothes */
+html{--bg:#211B21;--ink:#F2EBDD;--soft:#c2b5bc;--mem:#C9B6FF;--lost:#FF8A3D;--faded:#5e505e;--btn:#C9B6FF;--btnInk:#211B21;--bub:#F2EBDD;--bubInk:#211B21;--floor:#3a2d47;--wdth:100;--wght:760;--track:-.035em;--r:0px;--clip:var(--notch);--glow:none}
+html[data-room=students]{--bg:#C9B6FF;--ink:#211B21;--soft:#3d3140;--mem:#4325B8;--lost:#A8430A;--faded:#a58fe8;--btn:#211B21;--btnInk:#C9B6FF;--bub:#211B21;--bubInk:#F2EBDD;--floor:#b49df4;--wdth:100;--wght:820;--track:-.042em;--r:0px;--clip:var(--notch)}
+html[data-room=everyday]{--bg:#F2EBDD;--ink:#2a2129;--soft:#5d4f58;--mem:#6A4ED6;--lost:#B24A0A;--faded:#cbbfb3;--btn:#2a2129;--btnInk:#F2EBDD;--bub:#2a2129;--bubInk:#F2EBDD;--floor:#e0d3c2;--wdth:100;--wght:620;--track:-.025em;--r:999px;--clip:none}
+html[data-room=developers]{--bg:#111012;--ink:#ECE7F2;--soft:#aaa3b0;--mem:#C9B6FF;--lost:#FF8A3D;--faded:#3e3944;--btn:#C9B6FF;--btnInk:#111012;--bub:#C9B6FF;--bubInk:#111012;--floor:#241f33;--wdth:75;--wght:640;--track:-.01em;--r:0px;--clip:var(--notch);--glow:0 0 22px rgba(201,182,255,.45)}
+html[data-room=teams]{--bg:#6E5E6E;--ink:#F7F1E8;--soft:#ECE2D6;--mem:#E3D8FF;--lost:#FFC59A;--faded:#8b7a8b;--btn:#F2EBDD;--btnInk:#211B21;--bub:#F2EBDD;--bubInk:#211B21;--floor:#5d4e5d;--wdth:87.5;--wght:800;--track:-.045em;--r:2px;--clip:none}
+html[data-room=api]{--bg:#FF8A3D;--ink:#211B21;--soft:#45250f;--mem:#211B21;--lost:#FFE1C9;--faded:#e9712a;--btn:#211B21;--btnInk:#FF8A3D;--bub:#211B21;--bubInk:#FF8A3D;--floor:#ec7630;--wdth:75;--wght:780;--track:-.02em;--r:0px;--clip:var(--notch)}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;transition:background-color .7s ease,color .7s ease}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mem);outline-offset:4px}
+.scene:focus,.scene:focus-visible{outline:none}
+[hidden]{display:none!important}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;z-index:20;left:var(--edge);top:12px;background:var(--btn);color:var(--btnInk);padding:12px 18px;font-weight:650;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
+
+/* Header: wordmark, where you are, the map */
+.top{position:fixed;z-index:8;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px var(--edge);pointer-events:none}
+.mark{display:flex;align-items:center;gap:10px;font:780 21px/1 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.03em;text-decoration:none;pointer-events:auto;min-height:44px}
+.mark img{width:30px;image-rendering:pixelated}
+.where{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.where .room{font-size:15px;color:var(--soft);margin-right:8px}
+.where .n{font:500 14px/1 var(--mono);color:var(--soft);margin-right:10px;font-variant-numeric:tabular-nums}
+.mapbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:0;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:var(--r);clip-path:var(--clip);cursor:pointer;font-weight:620;font-size:15px;transition:background-color .2s ease,transform .14s var(--out)}
+.mapbtn svg{width:14px;height:14px}
+.mapbtn:hover{background:color-mix(in srgb,var(--ink) 16%,transparent);transform:translateY(-1px)}
+.mapbtn:active{transform:translateY(1px)}
+
+/* Floor: a dithered glow the brain stands on */
+.floor{position:fixed;z-index:1;left:0;right:0;bottom:0;height:64px;pointer-events:none;display:grid;grid-template-rows:12px 12px 12px 1fr}
+.floor i{display:block;transition:background-color .7s ease}
+.floor i:nth-child(1){background:conic-gradient(from 90deg at 4px 4px,transparent 75%,var(--floor) 0) 0 0/12px 12px}
+.floor i:nth-child(2){background:conic-gradient(from 90deg at 4px 4px,transparent 75%,var(--floor) 0) 0 0/8px 8px}
+.floor i:nth-child(3){background:conic-gradient(var(--floor) 25%,transparent 0 50%,var(--floor) 0 75%,transparent 0) 0 0/8px 8px}
+.floor i:nth-child(4){background:var(--floor)}
+
+/* The brain */
+.brain{position:fixed;z-index:7;right:var(--edge);bottom:22px;display:flex;flex-direction:column;align-items:flex-end;gap:14px;pointer-events:none}
+.brain img{width:80px;image-rendering:pixelated;transition:transform .3s var(--out)}
+.brain.pop img{transform:translateY(-6px)}
+html[data-room=students] .brain img,html[data-room=api] .brain img{filter:drop-shadow(3px 0 0 #211B21) drop-shadow(-3px 0 0 #211B21) drop-shadow(0 3px 0 #211B21) drop-shadow(0 -3px 0 #211B21)}
+html[data-room=students] .mark img,html[data-room=api] .mark img{filter:drop-shadow(1px 0 0 #211B21) drop-shadow(-1px 0 0 #211B21) drop-shadow(0 1px 0 #211B21) drop-shadow(0 -1px 0 #211B21)}
+.bubble{position:relative;font:400 12px/1.6 var(--pix);background:var(--bub);color:var(--bubInk);padding:7px 11px;max-width:240px;margin-right:16px;box-shadow:4px 0 0 var(--bub),-4px 0 0 var(--bub),0 4px 0 var(--bub),0 -4px 0 var(--bub);transition:background-color .7s ease,color .7s ease,opacity .3s ease}
+.bubble::after{content:"";position:absolute;right:22px;bottom:-12px;width:8px;height:8px;background:var(--bub);box-shadow:4px 4px 0 var(--bub)}
+.bubble:empty{opacity:0}
+
+/* Pager */
+.pager{position:fixed;z-index:7;left:var(--edge);bottom:12px;display:flex;gap:4px}
+.pager button{min-height:44px;min-width:44px;padding:0 14px;border:0;background:none;cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color .2s ease,opacity .2s ease}
+.pager button:hover{text-decoration-color:var(--mem)}
+.pager button:disabled{opacity:.35;cursor:default;text-decoration-color:transparent}
+
+/* Progress: one pixel per scene, grouped by room */
+.dots{position:fixed;z-index:7;right:calc(var(--edge) * .4);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:0}
+.dots .grp{display:flex;flex-direction:column;margin:7px 0}
+.dots button{width:24px;height:18px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dots button::after{content:"";width:6px;height:6px;background:var(--faded);transition:background-color .3s ease,transform .3s var(--out)}
+.dots button.done::after{background:color-mix(in srgb,var(--mem) 50%,var(--bg))}
+.dots button[aria-current=true]::after{background:var(--mem);transform:scale(1.5)}
+.dots button:hover::after{transform:scale(1.5)}
+
+/* Stage: one scene at a time */
+.js body{height:100%;overflow:clip}
+.js .stage{position:fixed;inset:0;overflow:clip}
+.scene{display:flex;align-items:center;padding:96px var(--edge) 130px}
+.js .scene{position:absolute;inset:0;transform:translate3d(0,100%,0);visibility:hidden;transition:transform .9s var(--glide),opacity .9s var(--glide),visibility 0s linear .9s;will-change:transform}
+.js .scene.past{transform:translate3d(0,-18%,0);opacity:0}
+.js .scene.now{transform:none;opacity:1;visibility:visible;transition:transform .9s var(--glide),opacity .9s var(--glide),visibility 0s}
+.col{width:min(1180px,100%);margin:0 auto;max-height:100%;overflow-y:auto;scrollbar-width:none;padding:6px 4px}
+.col::-webkit-scrollbar{display:none}
+.col.narrow{width:min(860px,100%);margin-left:max(0px,calc((100% - 1180px) / 2))}
+
+/* Type */
+h1,h2,h3{font-family:var(--disp);font-weight:var(--wght);font-variation-settings:"wdth" var(--wdth),"opsz" 96;letter-spacing:var(--track);line-height:.98;margin:0;text-wrap:balance;transition:font-variation-settings .7s ease}
+h1{font-size:clamp(48px,8.6vw,124px);max-width:13ch}
+h2{font-size:clamp(38px,5.8vw,80px);max-width:15ch}
+h2.sm{font-size:clamp(34px,4.2vw,60px);max-width:22ch}
+h3{font-size:clamp(24px,2.4vw,32px);line-height:1.08;letter-spacing:-.02em;font-weight:calc(var(--wght) - 60)}
+.kick{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--soft);margin:0 0 22px}
+.kick::before{content:"";width:8px;height:8px;background:var(--mem);flex:none}
+.lede{font-size:clamp(18px,1.55vw,21px);color:var(--soft);margin:24px 0 0;max-width:50ch;text-wrap:pretty}
+.lede b,.say b{color:var(--ink);font-weight:650}
+.say{font-size:17px;color:var(--soft);margin:12px 0 0;max-width:46ch;text-wrap:pretty}
+.mem{color:var(--mem);text-shadow:var(--glow)}
+.lost{color:var(--lost)}
+.mono{font-family:var(--mono);font-size:.92em;letter-spacing:0}
+.src{font-size:13px;color:var(--soft);margin:30px 0 0;max-width:70ch;opacity:.85}
+.src a{text-underline-offset:3px}
+
+/* Memory letters (the cover moment) */
+.w{display:inline-block;white-space:nowrap}
+.l{display:inline-block;transition:color .35s ease,opacity .5s var(--out),font-weight .5s var(--out)}
+.l.tape{color:var(--lost)}
+.l.gone{color:var(--faded);opacity:.5;font-weight:220}
+.l.back{color:var(--mem);text-shadow:var(--glow)}
+
+/* Buttons and links */
+.btn{min-height:56px;padding:0 26px;border:0;border-radius:var(--r);clip-path:var(--clip);background:var(--btn);color:var(--btnInk);font:680 17px/1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:10px;text-decoration:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .14s var(--out),box-shadow .14s var(--out),filter .2s ease}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.24)}
+.go{color:var(--ink);text-decoration:none;background:linear-gradient(var(--mem),var(--mem)) 0 100%/0 2px no-repeat;transition:background-size .3s var(--out);padding-bottom:2px}
+.go:hover{background-size:100% 2px}
+.row{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:36px}
+.hint{font-size:15px;color:var(--soft);margin:40px 0 0}
+.hint kbd{font:500 13px/1 var(--mono);padding:3px 6px;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:3px}
+
+/* Compositions */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,110px);align-items:center}
+.split.start{align-items:start}
+.split.wide-l{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+
+/* Rows: a quiet ledger, no rules */
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.rows li{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:6px 28px;align-items:baseline}
+.rows .k{font:var(--wght) clamp(20px,1.9vw,25px)/1.12 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.02em}
+.rows .v{color:var(--soft);font-size:16.5px}
+.rows .v b{color:var(--ink);font-weight:640}
+
+/* Lines: a pixel-bulleted list */
+.lines{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px}
+.lines li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:16px;align-items:baseline;font-size:17.5px}
+.lines li::before{content:"";width:8px;height:8px;background:var(--mem);transform:translateY(-2px)}
+.lines li.no::before{background:var(--lost)}
+.lines b{font-weight:650}
+
+/* Big numbers */
+.nums{display:flex;flex-wrap:wrap;gap:36px clamp(36px,5vw,80px);margin-top:44px}
+.num{display:grid;gap:8px;align-content:start}
+.num b{font:var(--wght) clamp(50px,6.6vw,96px)/.9 var(--disp);font-variation-settings:"wdth" var(--wdth),"opsz" 96;letter-spacing:var(--track);color:var(--mem);text-shadow:var(--glow)}
+.num span{font-size:15.5px;color:var(--soft);max-width:22ch}
+
+/* Pixel meter */
+.meter{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 0}
+.meter i{width:14px;height:14px;background:var(--faded);transition:background-color .25s ease}
+.meter i.on{background:var(--mem)}
+.meter i.hot{background:var(--lost)}
+
+/* Picker: one sub-segment at a time */
+.pick{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:clamp(28px,5vw,90px);align-items:start;margin-top:40px}
+.pick-names{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pick-names button{width:100%;min-height:52px;display:flex;align-items:center;gap:14px;background:none;border:0;padding:6px 0;text-align:left;cursor:pointer;font:var(--wght) clamp(22px,2.4vw,32px)/1.1 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.025em;color:color-mix(in srgb,var(--ink) 46%,var(--bg));transition:color .2s ease,transform .14s var(--out)}
+.pick-names button::before{content:"";width:10px;height:10px;flex:none;background:currentColor;opacity:0;transition:opacity .2s ease}
+.pick-names button:hover{color:var(--ink)}
+.pick-names button[aria-pressed=true]{color:var(--ink)}
+.pick-names button[aria-pressed=true]::before{opacity:1;background:var(--mem)}
+.pick-names button:active{transform:scale(.985)}
+.pick-names small{font:500 13px/1 var(--mono);margin-left:auto;color:var(--soft);letter-spacing:0}
+.pane h3{margin-bottom:6px}
+.pane .tag{display:inline-block;font:500 13px/1 var(--mono);color:var(--bubInk);background:var(--bub);padding:6px 8px;margin:0 0 16px;border-radius:calc(var(--r) / 4);clip-path:var(--clip)}
+.js .pane{display:none}
+.js .pane.on{display:block;animation:paneIn .45s var(--out)}
+@keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Doors: the order we open rooms */
+.doors{list-style:none;margin:40px 0 26px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.4vw,36px);align-items:end}
+.door a{display:grid;gap:14px;text-decoration:none;color:var(--ink)}
+.door .d{position:relative;width:100%;aspect-ratio:3/3.5;max-height:34vh;background:var(--dc);clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% 100%,0 100%,0 8px,8px 8px);transition:transform .25s var(--out)}
+.door .d::after{content:"";position:absolute;right:16%;top:54%;width:10px;height:10px;background:var(--dk)}
+.door .d b{position:absolute;left:14px;top:12px;font:400 14px/1 var(--pix);color:var(--dk)}
+.door a:hover .d{transform:translateY(-6px)}
+.door .t{font:var(--wght) clamp(18px,1.7vw,24px)/1.1 var(--disp);letter-spacing:-.02em}
+.door .w2{font-size:14.5px;color:var(--soft);margin-top:-8px}
+
+/* Weeks: a pixel calendar */
+.weeks{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:30px}
+.weeks .lane{display:contents}
+.weeks .lab{grid-column:1/-1;font-size:14.5px;color:var(--soft);margin:10px 0 1px}
+.weeks i{height:16px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.weeks i.on{background:var(--c,var(--mem))}
+.weeks .axis{display:contents}
+.weeks .axis span{font:500 12px/1 var(--mono);color:var(--soft);padding-top:8px}
+
+/* Ledger tables: bands of tint, never ruled lines */
+.vs{width:100%;border-collapse:separate;border-spacing:0 5px;margin-top:26px;font-size:16px}
+.vs th,.vs td{text-align:left;vertical-align:baseline;padding:10px 18px 10px 0}
+.vs thead th{font:560 14px/1.3 var(--sans);color:var(--soft);padding:0 18px 2px 0}
+.vs thead th:first-child,.vs tbody th{padding-left:18px}
+.vs tbody tr{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.vs tbody th{font:var(--wght) clamp(18px,1.6vw,22px)/1.15 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.02em;width:22%}
+.vs td{color:var(--soft)}
+.vs td:last-child{color:var(--ink);font-weight:560}
+.vs.score{font-size:15px;margin-top:20px}
+.vs.score th,.vs.score td{padding-top:8px;padding-bottom:8px}
+.vs.score td:last-child{font-weight:450}
+.vs.score td:nth-child(3){color:var(--ink);font-weight:600}
+
+/* Steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:24px}
+.steps li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:baseline;font-size:17.5px;color:var(--soft)}
+.steps b{font:var(--wght) 36px/1 var(--disp);font-variation-settings:"wdth" var(--wdth);color:var(--mem);text-shadow:var(--glow)}
+.steps strong{color:var(--ink);font-weight:650}
+
+.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;margin-top:24px}
+.legend .sw{width:14px;height:14px;background:var(--mem);display:inline-block;margin-left:10px}
+.legend .sw:first-child{margin-left:0}
+.legend .sw.hot{background:var(--lost)}
+.num{margin:0}
+.weeks.months{grid-template-columns:repeat(6,minmax(0,1fr))}
+.door .d{box-shadow:inset 0 0 0 2px color-mix(in srgb,#F2EBDD 16%,transparent)}
+
+/* Map dialog */
+dialog.map{width:min(980px,100vw - 24px);max-height:min(860px,100dvh - 24px);border:0;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 0 0 4px var(--mem)}
+dialog.map::backdrop{background:rgba(17,16,18,.72)}
+.map-in{padding:clamp(22px,4vw,48px);display:grid;gap:26px}
+.map-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.map-head h2{font-size:clamp(30px,3.6vw,44px)}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:22px 40px}
+.map-grid h3{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.map-grid h3 i{width:12px;height:12px;background:var(--dc);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+.map-grid ol{list-style:none;margin:0;padding:0}
+.map-grid a{display:flex;align-items:center;min-height:40px;font-size:16px;color:var(--soft);text-decoration:none}
+.map-grid a:hover{color:var(--ink)}
+.map-grid a[aria-current=true]{color:var(--mem);font-weight:650}
+
+/* Pixel icons */
+.px{display:inline-block;width:1em;height:1em}
+.px svg{width:100%;height:100%;display:block}
+
+
+/* Charts: one hue, thin marks, a label only where it matters */
+.bars{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;align-items:end;height:clamp(150px,30vh,280px);margin-top:44px}
+.chart.short .bars{height:clamp(100px,19vh,180px);margin-top:36px}
+.bars i{position:relative;display:block;height:calc(var(--v) * 1%);min-height:3px;background:var(--mem);border-radius:2px 2px 0 0;transform-origin:50% 100%;transition:transform .8s var(--out) calc(var(--k) * 22ms + .25s),filter .2s ease}
+.js .scene:not(.now) .bars i{transform:scaleY(.02)}
+.bars i:hover{filter:brightness(1.2)}
+.bars i[data-l]::before{content:attr(data-l);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);font:650 14px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.bars i[data-tip]::after{content:attr(data-tip);position:absolute;z-index:3;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);background:var(--bub);color:var(--bubInk);font:500 13px/1.2 var(--mono);padding:7px 9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s var(--out)}
+.bars i:hover::after{opacity:1;transform:translate(-50%,0)}
+.bars i.edge-l::before,.bars i.edge-l::after{left:0;transform:none}
+.bars i.edge-r::before,.bars i.edge-r::after{left:auto;right:0;transform:none}
+.xax{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:10px;font:500 12px/1 var(--mono);color:var(--soft)}
+.xax span{white-space:nowrap}
+details.data{margin-top:20px;font-size:15px}
+details.data summary{cursor:pointer;color:var(--soft);min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--mem) 60%,transparent);text-underline-offset:4px;list-style:none}
+details.data summary::-webkit-details-marker{display:none}
+details.data summary:hover{color:var(--ink)}
+
+
+/* Users: the compass rings */
+h2.wide{max-width:24ch}
+.arch{margin:30px 0 0;max-width:440px}
+.arch svg{display:block;width:100%;height:auto}
+.ringlist{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.ringlist li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:3px 14px}
+.ringlist i{width:16px;height:16px;margin-top:5px;background:var(--c)}
+.ringlist li.d1 i{background:conic-gradient(#6E5E6E 25%,transparent 0 50%,#6E5E6E 0 75%,transparent 0) 0 0/6px 6px;box-shadow:inset 0 0 0 1px #6E5E6E}
+.ringlist li.d2 i{background:conic-gradient(#4a3f4a 25%,transparent 0 50%,#4a3f4a 0 75%,transparent 0) 0 0/6px 6px;box-shadow:inset 0 0 0 1px #6E5E6E}
+.ringlist b{font:700 19px/1.3 var(--disp);letter-spacing:-.015em}
+.ringlist em{font-style:normal;font-weight:600;margin-left:10px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ringlist p{grid-column:2;margin:0;font-size:15.5px;color:var(--soft)}
+.meter.big.grid{max-width:300px;margin-top:0}
+.legend .sw.dim{background:var(--faded)}
+.legend{gap:8px 22px}
+.legend .it{display:inline-flex;align-items:center;gap:9px}
+.legend .it .sw{margin-left:0}
+.nums.small{margin-top:30px;gap:24px 40px}
+.nums.small .num b{font-size:clamp(36px,3.6vw,52px)}
+.nums.small .num span{font-size:14.5px;max-width:15ch}
+.nums.small{flex-wrap:nowrap}
+.tally b{grid-column:2;grid-row:1}
+.tally .meter,.tally .none{grid-column:3;grid-row:1}
+.tally .none{font-size:15px;color:var(--soft)}
+
+/* Funnel */
+.fun{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:12px}
+.fun li{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr) 4.4em 4.4em;gap:18px;align-items:center}
+.fun .t{font-size:16.5px;color:var(--soft)}
+.fun .b{height:20px;width:max(4px,calc(var(--v) * 1%));background:var(--mem);border-radius:0 2px 2px 0;transform-origin:0 50%;transition:transform .9s var(--out) .3s}
+.js .scene:not(.now) .fun .b{transform:scaleX(.02)}
+.fun .n{font:var(--wght) 24px/1 var(--disp);font-variation-settings:"wdth" var(--wdth);letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.fun small{display:flex;align-items:center;gap:7px;font:600 14px/1 var(--mono);color:var(--soft)}
+.fun small.lost{color:var(--ink)}
+.fun small.lost::before{content:"";width:9px;height:9px;background:var(--lost);flex:none}
+
+/* Two-part bars: finished and not */
+.stk{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:18px}
+.stk li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 6.5em;gap:18px;align-items:center}
+.stk .t{font-size:16.5px;color:var(--soft)}
+.stk .bar{display:flex;gap:2px;height:28px;width:calc(var(--w,100) * 1%);transform-origin:0 50%;transition:transform .9s var(--out) .3s}
+.js .scene:not(.now) .stk .bar{transform:scaleX(.02)}
+.stk .bar i{display:block;height:100%}
+.stk .bar .a{flex:var(--a) 0 0;min-width:4px;background:var(--mem)}
+.stk .bar .b{flex:var(--b) 0 0;background:var(--lost)}
+.stk .n{font:600 16px/1 var(--sans);text-align:right;font-variant-numeric:tabular-nums}
+
+/* Tally: one square per recording */
+.tally{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:12px}
+.tally li{display:grid;grid-template-columns:minmax(0,14em) 2.2em minmax(0,1fr);gap:18px;align-items:center}
+.tally .k{font-size:16px;color:var(--soft)}
+.tally .meter{margin:0;gap:3px}
+.tally .meter i{width:12px;height:12px}
+.tally b{font:var(--wght) 22px/1 var(--disp);font-variation-settings:"wdth" var(--wdth);text-align:right}
+.meter.big{gap:6px;margin-top:34px;max-width:620px}
+.meter.big i{width:24px;height:24px}
+.nums.col1{flex-direction:column;margin-top:0;gap:28px}
+
+@media (max-width:700px){
+ .bars{gap:2px}
+ .bars i[data-l]::before{font-size:12px}
+ .xax{gap:2px;font-size:10px}
+ .fun li{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px}
+ .fun .b{grid-column:1/-1;grid-row:2;height:14px}
+ .fun .n{font-size:20px}
+ .stk li{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ .stk .bar{grid-column:1/-1;grid-row:2;height:22px}
+ .tally li{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ .tally .meter,.tally .none{grid-column:1/-1;grid-row:2}
+ .tally b{grid-column:2;grid-row:1}
+ .meter.big.grid{max-width:230px}
+ .ringlist{gap:14px}
+ .nums.small{flex-wrap:wrap}
+ .arch{max-width:340px;margin-top:22px}
+ .tally .meter i{width:10px;height:10px}
+ .meter.big i{width:18px;height:18px}
+ .meter.big{gap:5px}
+}
+@media (max-height:820px) and (min-width:701px){
+ .bars{height:clamp(120px,24vh,220px);margin-top:30px}
+ .fun{margin-top:22px;gap:8px}
+ .stk{margin-top:24px;gap:12px}
+ .tally{gap:8px;margin-top:18px}
+}
+
+@media (max-width:980px){
+ .split,.split.wide-l,.pick{grid-template-columns:minmax(0,1fr)}
+ .doors{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .dots{display:none}
+}
+@media (max-width:700px){
+ body{font-size:16px}
+ .scene{padding:84px var(--edge) 112px;align-items:flex-start}
+ .col{max-height:100%}
+ .where .room{display:none}
+ .brain{bottom:14px}
+ .brain img{width:56px}
+ .bubble{display:none}
+ .floor{height:48px;grid-template-rows:8px 8px 8px 1fr}
+ .pager{bottom:2px}
+ .rows li{grid-template-columns:minmax(0,1fr)}
+ .doors{grid-template-columns:minmax(0,1fr);gap:10px}
+ .door a{grid-template-columns:44px minmax(0,1fr);align-items:center;gap:4px 16px}
+ .door .d{aspect-ratio:3/4.2;grid-row:span 2}
+ .door .d b{left:6px;top:6px;font-size:10px}
+ .door .d::after{width:6px;height:6px}
+ .door .w2{margin-top:0}
+ .pick-names button{min-height:46px}
+ .nums{gap:26px 34px;margin-top:30px}
+ .weeks i{height:16px}
+ .vs thead{display:none}
+ .vs,.vs tbody,.vs tr,.vs th,.vs td{display:block;width:auto}
+ .vs tbody tr{padding:14px 16px;margin-bottom:8px}
+ .vs tbody th{padding:0 0 6px;width:auto}
+ .vs td{padding:2px 0}
+ .vs td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-weight:450}
+ .steps li{grid-template-columns:34px minmax(0,1fr);gap:12px;font-size:16.5px}
+ .steps b{font-size:28px}
+ .weeks .axis span{font-size:10px}
+ .weeks .axis span:not(:nth-child(4n+1)){visibility:hidden}
+}
+@media (max-height:820px) and (min-width:701px){
+ .scene{padding:78px var(--edge) 100px}
+ h2{font-size:clamp(34px,5vw,64px)}
+ h1{font-size:clamp(46px,7.6vw,104px)}
+ .nums{margin-top:26px}
+ .num b{font-size:clamp(44px,5.6vw,80px)}
+ .lede{margin-top:16px}
+ .kick{margin-bottom:14px}
+ .rows{gap:14px}
+ .steps{gap:16px}
+ .vs th,.vs td{padding-top:7px;padding-bottom:7px}
+ .weeks i{height:12px}
+ .weeks .lab{margin:6px 0 1px;font-size:13.5px}
+ .src{margin-top:18px}
+ .lines{margin-top:18px;gap:10px}
+ .door .d{max-height:28vh}
+ .floor{height:52px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition-duration:0s!important;animation:none!important}
+}
+@media print{
+ .top,.floor,.brain,.pager,.dots,.skip{display:none!important}
+ html.js body{height:auto;overflow:visible}
+ html.js .stage,html.js .scene{position:static;transform:none;opacity:1;visibility:visible}
+ .scene{min-height:auto;break-after:page;padding:40px}
+ .js .pane{display:block}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the read</a>
+
+<header class="top">
+ <a class="mark" href="#cover" data-jump="cover"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=" alt="">Cognitum</a>
+ <div class="where">
+  <span class="room" id="roomName">Overview</span>
+  <span class="n" id="count" aria-live="polite">01 / 01</span>
+  <button class="mapbtn" type="button" id="mapBtn" aria-haspopup="dialog"><span class="px" data-px="grid"></span>Map</button>
+ </div>
+</header>
+
+<main class="stage" id="stage" tabindex="-1">
+<!-- scenes -->
+<section class="scene" id="cover" data-room="home" data-title="What the data says" data-say="i read all of it. here's what stuck.">
+ <div class="col">
+  <p class="kick">PostHog read, 7 December 2026</p>
+  <h1>What the data says about <span class="w" data-forget>Cognitum</span>.</h1>
+  <p class="lede">Every event since July, 357 session replays and the 26 people who use Cognitum inside an agent: who they are by the compass rings, where they come from, where they stop, and what keeps the ones who stay.</p>
+  <p class="hint">Scroll, swipe or press <kbd>↓</kbd>. Press <kbd>M</kbd> for the map.</p>
+ </div>
+</section>
+<section class="scene" id="verdict" data-room="home" data-title="People who get in stay" data-say="the door is the problem. not the room.">
+ <div class="col">
+  <p class="kick">The short version</p>
+  <h2>People who get in stay. Most never get in.</h2>
+  <div class="nums"><p class="num"><b>12 of 26</b><span>people who used Cognitum in an agent came back in a second week</span></p><p class="num"><b>3%</b><span>of sign-ups started inside the X app finish, against 46% in a desktop browser</span></p><p class="num"><b>28 of 38</b><span>people who made a key never used it in an agent</span></p></div>
+  <p class="say">The product holds the few who reach it. The front door, the phone and the installer lose almost everyone else before they see it work.</p>
+ </div>
+</section>
+<section class="scene" id="method" data-room="home" data-title="What I read" data-say="small numbers. read them as direction.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">Method</p><h2>Three sources, read together.</h2>
+   <p class="lede">Numbers say where people stop. Replays say what they saw. The compass and the earlier research say what it means for Cognitum.</p></div>
+   <ul class="rows"><li><span class="k">Events</span><span class="v">PostHog, 17 July to 7 December. <b>4,085 visitors</b>, about 60 event types. Test accounts and the team are excluded.</span></li><li><span class="k">Replays</span><span class="v"><b>300 summaries</b> from the Session highlights scanner, plus <b>58 abandoned sign-ups</b> I scanned with one question: what stopped it?</span></li><li><span class="k">Memory</span><span class="v">The Cognitum compass, the segmented go-to-market plan and the Reddit and X listening, all saved in Cognitum.</span></li><li><span class="k">Caveat</span><span class="v">Only <b>26 people</b> have used Cognitum in an agent. Treat any share of fewer than 30 people as a direction, not a proof.</span></li></ul>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="rings" data-room="users" data-title="The compass rings, counted" data-say="power users, yes. a core, not yet.">
+ <div class="col">
+  <div class="split">
+   <div><p class="kick">Who our users are</p><h2>The compass rings, counted.</h2>
+   <p class="lede">Win the core, then move one ring out. The data shows a few power users, a core nobody has entered yet, and a crowd from the outer rings arriving before the rings between are ready.</p>
+   <figure class="arch" role="img" aria-label="The compass rings around the Cognitum brain: power and core inside, adjacent now in the middle, next and later outside."><svg viewBox="0 0 440 230" aria-hidden="true"><defs><pattern id="d1" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#211B21"/><rect width="3" height="3" fill="#6E5E6E" fill-opacity="1"/><rect x="3" y="3" width="3" height="3" fill="#6E5E6E" fill-opacity="1"/></pattern><pattern id="d2" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#211B21"/><rect width="3" height="3" fill="#6E5E6E" fill-opacity="0.5"/><rect x="3" y="3" width="3" height="3" fill="#6E5E6E" fill-opacity="0.5"/></pattern></defs><path d="M4.0 228 A216.0 216.0 0 0 1 436.0 228 Z" fill="url(#d2)"/><path d="M34.4 228 A185.6 185.6 0 0 1 405.6 228 Z" fill="url(#d1)"/><path d="M64.8 228 A155.2 155.2 0 0 1 375.2 228 Z" fill="#FF8A3D"/><path d="M95.2 228 A124.8 124.8 0 0 1 344.8 228 Z" fill="#7d6f9a"/><path d="M125.6 228 A94.4 94.4 0 0 1 314.4 228 Z" fill="#C9B6FF"/><path d="M156.0 228 A64.0 64.0 0 0 1 284.0 228 Z" fill="#211B21"/><path d="M156.0 228 A64.0 64.0 0 0 1 284.0 228 Z" fill="#C9B6FF" fill-opacity=".16"/><text x="220" y="153.8" text-anchor="middle" style="font:650 14px var(--sans);fill:#211B21">Power</text><text x="220" y="123.4" text-anchor="middle" style="font:650 14px var(--sans);fill:#F2EBDD">Core</text><text x="220" y="93.0" text-anchor="middle" style="font:650 14px var(--sans);fill:#211B21">Adjacent now</text><text x="220" y="62.6" text-anchor="middle" style="font:650 14px var(--sans);fill:#F2EBDD;stroke:#211B21;stroke-width:4px;paint-order:stroke;stroke-linejoin:round">Next</text><text x="220" y="32.2" text-anchor="middle" style="font:650 14px var(--sans);fill:#F2EBDD;stroke:#211B21;stroke-width:4px;paint-order:stroke;stroke-linejoin:round">Later</text><image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=" x="185.0" y="167.3" width="70" height="60.7" style="image-rendering:pixelated"/></svg></figure></div>
+   <ol class="ringlist">
+    <li style="--c:#C9B6FF"><i></i><span><b>Power</b><em>3 people</em></span><p>On Cognitum 14 days or more. Half of all agent calls.</p></li>
+    <li style="--c:#7d6f9a"><i></i><span><b>Core</b><em>0 on two coding agents</em></span><p>19 people use one named agent. The ring needs two.</p></li>
+    <li style="--c:#FF8A3D"><i></i><span><b>Adjacent now</b><em>not visible</em></span><p>Student developers. 2 of 107 sign-ups use a university address.</p></li>
+    <li class="d1"><i></i><span><b>Next</b><em>2 people</em></span><p>Chat-first. Both used ChatGPT, one used Claude chat too.</p></li>
+    <li class="d2"><i></i><span><b>Later</b><em>222 people</em></span><p>Called themselves "individual". 7 of them used an agent.</p></li>
+    <li style="--c:#F2EBDD"><i></i><span><b>Teams</b><em>79 people</em></span><p>Clicked "Book a call". Nobody has invited a teammate.</p></li>
+   </ol>
+  </div>
+ </div>
+</section>
+<section class="scene" id="power" data-room="users" data-title="Power users" data-say="three people. half the calls.">
+ <div class="col">
+  <div class="split wide-l">
+   <div><p class="kick">Power users</p><h2>Three people make half of all agent calls.</h2>
+   <p class="lede">They used Cognitum on 28, 21 and 14 days since October. The compass pictured power users who teach every day and invite teammates. These three mostly hand off sessions and have invited nobody. One hasn't been back since 23 November.</p>
+   <div class="nums small"><p class="num"><b>717</b><span>hand-off calls, to pick up or save a session</span></p><p class="num"><b>23</b><span>lessons and skills saved</span></p><p class="num"><b>2 of 3</b><span>use a company or own-domain address</span></p></div></div>
+   <div><div class="meter big grid" data-of="100" data-on="49" role="img" aria-label="Of 4,010 agent calls, 1,957 came from the three power users"></div>
+   <p class="legend"><span class="it"><span class="sw"></span>The three power users: 1,957 calls</span><span class="it"><span class="sw dim"></span>The other 23: 2,053</span></p></div>
+  </div>
+ </div>
+</section>
+<section class="scene" id="core" data-room="users" data-title="The core ring" data-say="one agent each. so far.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">Core users</p><h2>Nobody is in the core yet.</h2>
+   <p class="lede">The compass core is developers on two or more coding agents. 19 people use Cognitum from one named agent, and nobody from two. One person used two chat apps, ChatGPT and Claude.</p>
+   <p class="say">The core arrives through the installer. 8 of the 26 have no website visit on record, and 6 of them came back in a second week, against 6 of the 18 who came through the site. They also started earlier, so part of that is time.</p></div>
+   <div><ul class="tally">
+    <li><span class="k">Codex</span><span class="meter" data-of="7" data-on="6"></span><b>7</b></li>
+    <li><span class="k">Claude</span><span class="meter" data-of="9" data-on="4"></span><b>9</b></li>
+    <li><span class="k">Cursor</span><span class="meter" data-of="2" data-on="2"></span><b>2</b></li>
+    <li><span class="k">Gemini CLI</span><span class="meter" data-of="1" data-on="0"></span><b>1</b></li>
+    <li><span class="k">Chat apps or not labelled</span><span class="meter" data-of="7" data-on="4"></span><b>7</b></li>
+    <li><span class="k">Two or more coding agents</span><span class="none">Nobody yet</span><b>0</b></li>
+   </ul>
+   <p class="legend"><span class="it"><span class="sw"></span>Came back on another day</span><span class="it"><span class="sw dim"></span>One day only</span></p>
+   <p class="src">Two thirds of calls arrive as "generic", so a two-agent user could be hiding there. Label the agent on every call and the core can be counted.</p></div>
+  </div>
+ </div>
+</section>
+<section class="scene" id="outer" data-room="users" data-title="The outer rings" data-say="they came early. through x.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">Adjacent, next and later</p><h2>The outer rings arrived first.</h2>
+   <p class="lede">The compass says move out one ring at a time. X and phones brought all three outer rings at once, and sign-up can't tell them apart.</p></div>
+   <ul class="rows">
+    <li><span class="k">Adjacent now</span><span class="v"><b>Student developers.</b> 2 of 107 sign-ups use a university address, and the visitor question has no student answer. The compass expected them to stall at keys and installers: 28 of 38 keys were never used, but nothing says whose.</span></li>
+    <li><span class="k">Next</span><span class="v"><b>Chat-first students.</b> 2 people used Cognitum from ChatGPT, one from Claude chat as well. Through ChatGPT, saving failed 6 times in 13.</span></li>
+    <li><span class="k">Later</span><span class="v"><b>Everyday people.</b> 222 visitors called themselves "individual"; 23 signed up and 7 used an agent. 62% of sign-up starts are on phones, and the X app finishes 2 in 60.</span></li>
+   </ul>
+  </div>
+  <p class="src">To count each ring: add "student" and "developer" to the visitor question, and tag each room of the sign-up site.</p>
+ </div>
+</section>
+<section class="scene" id="teamsring" data-room="users" data-title="Teams" data-say="they ask. nobody invites.">
+ <div class="col">
+  <p class="kick">Teams</p>
+  <h2 class="wide">Teams ask for a call. Nobody has invited a teammate.</h2>
+  <p class="lede">79 people clicked "Book a call". People who signed up with a company or own-domain address use Cognitum in an agent at twice the rate of personal addresses.</p>
+  <ul class="stk">
+   <li><span class="t">Company or own domain</span><span class="bar" style="--a:6;--b:7;--w:100"><i class="a"></i><i class="b"></i></span><span class="n">6 of 13</span></li>
+   <li><span class="t">Personal address</span><span class="bar" style="--a:20;--b:72;--w:100"><i class="a"></i><i class="b"></i></span><span class="n">20 of 92</span></li>
+  </ul>
+  <p class="legend"><span class="it"><span class="sw"></span>Used in an agent</span><span class="it"><span class="sw hot"></span>Signed up or made a key, never used</span></p>
+  <p class="say">7 people added a member and 0 invites were sent. 16 clinics answered the visitor question and 1 used an agent. The compass expected teams to grow from the middle, a power user bringing colleagues: put the invite inside the hand-off they already use.</p>
+ </div>
+</section>
+
+<section class="scene" id="growth" data-room="students" data-title="Traffic grew a hundredfold" data-say="one week. most of it from x.">
+ <div class="col">
+  <div class="split">
+   <div><p class="kick">Traffic</p>
+   <h2>Visitors grew a hundredfold since July.</h2>
+   <p class="lede">The week of 30 November brought <b>1,170 visitors</b>, as many as the previous three weeks together. Most came from X.</p>
+   <details class="data"><summary>See the numbers</summary><table class="vs score"><thead><tr><th>Week of</th><th>Visitors</th></tr></thead><tbody><tr><th>13 Jul</th><td>10</td></tr><tr><th>20 Jul</th><td>18</td></tr><tr><th>27 Jul</th><td>7</td></tr><tr><th>3 Aug</th><td>15</td></tr><tr><th>10 Aug</th><td>46</td></tr><tr><th>17 Aug</th><td>46</td></tr><tr><th>24 Aug</th><td>39</td></tr><tr><th>31 Aug</th><td>85</td></tr><tr><th>7 Sep</th><td>122</td></tr><tr><th>14 Sep</th><td>126</td></tr><tr><th>21 Sep</th><td>301</td></tr><tr><th>28 Sep</th><td>99</td></tr><tr><th>5 Oct</th><td>195</td></tr><tr><th>12 Oct</th><td>169</td></tr><tr><th>19 Oct</th><td>230</td></tr><tr><th>26 Oct</th><td>183</td></tr><tr><th>2 Nov</th><td>206</td></tr><tr><th>9 Nov</th><td>313</td></tr><tr><th>16 Nov</th><td>460</td></tr><tr><th>23 Nov</th><td>396</td></tr><tr><th>30 Nov</th><td>1,170</td></tr></tbody></table></details></div>
+   <div class="chart" role="img" aria-label="Weekly visitors from the week of 13 July to the week of 30 November, rising from 10 to 1,170"><div class="bars" style="--n:21"><i class="edge-l" style="--v:0.9;--k:0" data-tip="Week of 13 Jul: 10" data-l="10"></i><i class="edge-l" style="--v:1.5;--k:1" data-tip="Week of 20 Jul: 18"></i><i class="edge-l" style="--v:0.6;--k:2" data-tip="Week of 27 Jul: 7"></i><i style="--v:1.3;--k:3" data-tip="Week of 3 Aug: 15"></i><i style="--v:3.9;--k:4" data-tip="Week of 10 Aug: 46"></i><i style="--v:3.9;--k:5" data-tip="Week of 17 Aug: 46"></i><i style="--v:3.3;--k:6" data-tip="Week of 24 Aug: 39"></i><i style="--v:7.3;--k:7" data-tip="Week of 31 Aug: 85"></i><i style="--v:10.4;--k:8" data-tip="Week of 7 Sep: 122"></i><i style="--v:10.8;--k:9" data-tip="Week of 14 Sep: 126"></i><i style="--v:25.7;--k:10" data-tip="Week of 21 Sep: 301"></i><i style="--v:8.5;--k:11" data-tip="Week of 28 Sep: 99"></i><i style="--v:16.7;--k:12" data-tip="Week of 5 Oct: 195"></i><i style="--v:14.4;--k:13" data-tip="Week of 12 Oct: 169"></i><i style="--v:19.7;--k:14" data-tip="Week of 19 Oct: 230"></i><i style="--v:15.6;--k:15" data-tip="Week of 26 Oct: 183"></i><i style="--v:17.6;--k:16" data-tip="Week of 2 Nov: 206"></i><i style="--v:26.8;--k:17" data-tip="Week of 9 Nov: 313"></i><i class="edge-r" style="--v:39.3;--k:18" data-tip="Week of 16 Nov: 460"></i><i class="edge-r" style="--v:33.8;--k:19" data-tip="Week of 23 Nov: 396"></i><i class="edge-r" style="--v:100.0;--k:20" data-tip="Week of 30 Nov: 1,170" data-l="1,170"></i></div><div class="xax" style="--n:21"><span style="grid-column:1">Jul</span><span style="grid-column:4">Aug</span><span style="grid-column:9">Sep</span><span style="grid-column:13">Oct</span><span style="grid-column:17">Nov</span></div></div>
+  </div>
+ </div>
+</section>
+<section class="scene" id="sources" data-room="students" data-title="Where they come from" data-say="the crowd and the sign-ups are different people.">
+ <div class="col">
+  <p class="kick">Sources</p>
+  <h2 class="wide">X brings the crowd. Direct links bring the sign-ups.</h2>
+  <table class="vs"><thead><tr><th>First visit from</th><th>Landed</th><th>Started sign-up</th><th>Finished</th></tr></thead><tbody>
+   <tr><th>X</th><td>879</td><td>86</td><td>9</td></tr>
+   <tr><th>Direct or shared link</th><td>434</td><td>61</td><td>28</td></tr>
+   <tr><th>Google search</th><td>30</td><td>5</td><td>2</td></tr>
+   <tr><th>LinkedIn</th><td>29</td><td>0</td><td>0</td></tr>
+  </tbody></table>
+  <p class="say">The sign-up site sends no UTM tags, so a link shared in WhatsApp or Slack counts as direct. Since 24 November, first touch only.</p>
+ </div>
+</section>
+<section class="scene" id="countries" data-room="students" data-title="Where the builders are" data-say="visits and builders. different maps.">
+ <div class="col">
+  <p class="kick">Countries</p>
+  <h2 class="wide">The US sends the visitors. India and Nigeria send the builders.</h2>
+  <table class="vs"><thead><tr><th>Country</th><th>Visitors</th><th>Started sign-up</th><th>Made a key</th><th>Connected an agent</th></tr></thead><tbody>
+   <tr><th>United States</th><td>1,626</td><td>43</td><td>2</td><td>3</td></tr>
+   <tr><th>India</th><td>361</td><td>27</td><td>9</td><td>3</td></tr>
+   <tr><th>Nigeria</th><td>73</td><td>14</td><td>8</td><td>5</td></tr>
+   <tr><th>Belgium</th><td>119</td><td>8</td><td>1</td><td>2</td></tr>
+   <tr><th>China</th><td>230</td><td>0</td><td>0</td><td>0</td></tr>
+  </tbody></table>
+  <p class="say">Country of first visit. Another 11 people connected an agent without ever visiting the site, through the installer alone.</p>
+ </div>
+</section>
+<section class="scene" id="pages" data-room="students" data-title="What they read" data-say="most skip the question.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">Pages</p><h2>One in eight answers "who is this for?" Nine in ten of them are individuals.</h2>
+   <p class="lede">The question was shown to <b>2,002 people</b>, closed by 714 and answered by 246: 222 individuals, 16 clinics, 8 clinical AI companies.</p></div>
+   <ul class="rows"><li><span class="k">/cognition</span><span class="v"><b>1,551</b> visitors in the last 30 days</span></li><li><span class="k">lamlab.ai home</span><span class="v"><b>679</b>, which leads with clinical intelligence</span></li><li><span class="k">Pricing</span><span class="v"><b>293</b></span></li><li><span class="k">/start</span><span class="v"><b>271</b></span></li><li><span class="k">Agent docs</span><span class="v"><b>114</b></span></li><li><span class="k">Clinical pages</span><span class="v"><b>121</b> across three pages</span></li></ul>
+  </div>
+  <p class="src">The compass found the name breaking three times between a shared link and a first lesson. The traffic agrees: Cognitum visitors pass through a clinical home page and a question written for clinics.</p>
+ </div>
+</section>
+
+<section class="scene" id="funnel" data-room="everyday" data-title="1,374 landed, 2 recalled" data-say="watch where the bar falls off.">
+ <div class="col">
+  <p class="kick">Sign-up</p>
+  <h2 class="wide">1,374 landed. Two recalled a memory.</h2>
+  <ol class="fun">
+   <li style="--v:100"><span class="t">Saw the Cognitum page</span><span class="b"></span><span class="n">1,374</span></li>
+   <li style="--v:11.1"><span class="t">Started sign-up</span><span class="b"></span><span class="n">153</span><small class="lost">11%</small></li>
+   <li style="--v:2.6"><span class="t">Finished sign-up</span><span class="b"></span><span class="n">36</span><small class="lost">24%</small></li>
+   <li style="--v:1.4"><span class="t">Made a key</span><span class="b"></span><span class="n">19</span><small>53%</small></li>
+   <li style="--v:.3"><span class="t">Connected an agent</span><span class="b"></span><span class="n">4</span><small class="lost">21%</small></li>
+   <li style="--v:.22"><span class="t">Saved a first memory</span><span class="b"></span><span class="n">3</span><small>75%</small></li>
+   <li style="--v:.15"><span class="t">Recalled it</span><span class="b"></span><span class="n">2</span><small>67%</small></li>
+  </ol>
+  <p class="say">Since 24 November, in order, within 14 days. Each share is against the step before; the orange ones are the three biggest drops. People who connected from the installer alone are not in this count.</p>
+ </div>
+</section>
+<section class="scene" id="wall" data-room="everyday" data-title="The account wall" data-say="they saw the button. they chose pricing.">
+ <div class="col">
+  <p class="kick">What the replays show</p>
+  <h2 class="wide">Most people stop at "Let's connect your account".</h2>
+  <p class="lede">I watched 57 abandoned sign-ups. In 34 the Google button was there and working; people closed the step and went to pricing, the docs or the FAQ. They were asked for an account before they had seen anything work.</p>
+  <ul class="tally">
+   <li><span class="k">Left at the account step</span><span class="meter" data-of="34" data-on="34"></span><b>34</b></li>
+   <li><span class="k">Closed setup before it</span><span class="meter" data-of="8" data-on="8"></span><b>8</b></li>
+   <li><span class="k">Can't tell</span><span class="meter" data-of="8" data-on="0"></span><b>8</b></li>
+   <li><span class="k">Finished, but not tracked</span><span class="meter" data-of="4" data-on="4"></span><b>4</b></li>
+   <li><span class="k">Bounced back by a redirect</span><span class="meter" data-of="2" data-hot="2"></span><b>2</b></li>
+   <li><span class="k">Google step hung</span><span class="meter" data-of="1" data-hot="1"></span><b>1</b></li>
+  </ul>
+  <p class="src">One square per recording. Replay Vision classifier on sessions with a sign-up start and no finish, 28 November to 7 December: 30 in the X app, 15 in phone browsers, 12 on desktop.</p>
+ </div>
+</section>
+<section class="scene" id="xapp" data-room="everyday" data-title="Inside the X app" data-say="tap google. nothing happens.">
+ <div class="col">
+  <p class="kick">The X app</p>
+  <h2 class="wide">Inside the X app, sign-up almost never finishes.</h2>
+  <ul class="stk">
+   <li><span class="t">X in-app browser</span><span class="bar" style="--a:2;--b:58;--w:88"><i class="a"></i><i class="b"></i></span><span class="n">2 of 60</span></li>
+   <li><span class="t">Desktop browser</span><span class="bar" style="--a:31;--b:37;--w:100"><i class="a"></i><i class="b"></i></span><span class="n">31 of 68</span></li>
+   <li><span class="t">Phone browser</span><span class="bar" style="--a:26;--b:26;--w:76"><i class="a"></i><i class="b"></i></span><span class="n">26 of 52</span></li>
+  </ul>
+  <p class="legend"><span class="it"><span class="sw"></span>Finished sign-up</span><span class="it"><span class="sw hot"></span>Started, didn't finish</span></p>
+  <p class="say">541 of 1,374 visitors since 24 November arrived inside the X app. In the replays, six tapped Continue with Google and never came back: the button hung on "Redirecting to Google", or nothing happened. Google refuses sign-in inside embedded browsers.</p>
+ </div>
+</section>
+<section class="scene" id="phones" data-room="everyday" data-title="Phones" data-say="a key on a phone goes nowhere.">
+ <div class="col">
+  <div class="split">
+   <div><p class="kick">Phones</p><h2>Most sign-ups start on a phone. A key needs a computer.</h2>
+   <p class="lede">Outside the X app, phones finish sign-up as often as desktops. They stop one step later: a key and an installer are no use without a terminal.</p></div>
+   <div class="nums col1"><p class="num"><b>62%</b><span>of sign-up starts were on a phone, 110 of 177</span></p><p class="num"><b>36</b><span>people picked Google on a phone flow the code labels "mobile waitlist"</span></p><p class="num"><b>1</b><span>person has ever clicked the browser hand-off on /start</span></p></div>
+  </div>
+  <p class="src">The compass named the adjacent user as a student on a phone who has never added a connector. The data says that person is already here, in numbers.</p>
+ </div>
+</section>
+<section class="scene" id="broke" data-room="everyday" data-title="What broke" data-say="small cracks. lots of people.">
+ <div class="col">
+  <p class="kick">Errors in front of people</p>
+  <h2 class="wide">Seven things broke where people could see them.</h2>
+  <ul class="lines">
+   <li class="no"><span><b>The sign-in widget failed to load</b> for 40 people in 60 days. Clerk script timeouts, on the home page, /cognition, /start and the clinical pages.</span></li>
+   <li class="no"><span><b>Pricing sends developers home.</b> Picking "Developer" in "Who is this for?" on /pricing redirects to the landing page. Seen in 8 replays.</span></li>
+   <li class="no"><span><b>/start bounces back</b> to /cognition or the home page in the middle of sign-up. 3 replays.</span></li>
+   <li class="no"><span><b>Google sign-in lands on the lamlab.ai home page</b>, not the dashboard, so people sign in twice.</span></li>
+   <li class="no"><span><b>New accounts open a blank dashboard</b> with 404s on the home and value requests.</span></li>
+   <li class="no"><span><b>The support widget</b> returned 404 and 503. One person rage-clicked "Try again" dozens of times.</span></li>
+   <li class="no"><span><b>61 people rage-clicked</b>, 15 of them on an empty part of /cognition.</span></li>
+  </ul>
+ </div>
+</section>
+
+<section class="scene" id="keys" data-room="developers" data-title="Keys that were never used" data-say="28 keys. still waiting.">
+ <div class="col">
+  <p class="kick">Setup</p>
+  <h2>28 of 38 keys were never used.</h2>
+  <p class="lede">The people who connect do it fast: five within ten minutes of making a key. Almost everyone else never comes back to the terminal.</p>
+  <div class="meter big" data-of="38" data-on="10" data-hot="28" role="img" aria-label="38 keys: 10 used in an agent, 28 never used"></div>
+  <p class="legend"><span class="it"><span class="sw"></span>Used in an agent: 5 within 10 minutes, 2 within an hour, 2 within a day, 1 before</span><span class="it"><span class="sw hot"></span>Never used</span></p>
+ </div>
+</section>
+<section class="scene" id="install" data-room="developers" data-title="The installer" data-say="it fails on its own rules.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">The installer</p><h2>The installer fails on its own rules.</h2>
+   <p class="lede">17 people hit an install failure since 27 October. Most failures are the installer refusing a state it created, not a broken network.</p>
+   <p class="say">In replays, onboarding hits a 409 when a key already exists, and one person waited seven minutes on "Waiting for Claude Code" before giving up.</p></div>
+   <ul class="rows"><li><span class="k">Agent never connected</span><span class="v"><b>9 people</b>, on every agent.</span></li><li><span class="k">"New workspace would start empty"</span><span class="v"><b>9 people</b>, on Codex, Claude Code and Cursor.</span></li><li><span class="k">"Key exists"</span><span class="v"><b>8 people</b>, who already had a key.</span></li><li><span class="k">Key status unavailable</span><span class="v"><b>5 people.</b></span></li><li><span class="k">Installs that worked</span><span class="v"><b>24 people</b>: Claude Code 12, the Claude chat connector 7, Codex 3, Cursor 1, Gemini 1.</span></li></ul>
+  </div>
+ </div>
+</section>
+<section class="scene" id="agents" data-room="developers" data-title="Which agents" data-say="codex talks the most.">
+ <div class="col">
+  <p class="kick">Agents</p>
+  <h2 class="wide">Claude and Codex carry the use.</h2>
+  <table class="vs"><thead><tr><th>Agent</th><th>People</th><th>Calls</th><th>Median wait</th></tr></thead><tbody>
+   <tr><th>Claude</th><td>9</td><td>108</td><td>1.4 s</td></tr>
+   <tr><th>Codex</th><td>7</td><td>1,133</td><td>2.2 s</td></tr>
+   <tr><th>Cursor</th><td>2</td><td>25</td><td>1.7 s</td></tr>
+   <tr><th>Gemini CLI</th><td>1</td><td>1</td><td>0.3 s</td></tr>
+   <tr><th>Not labelled</th><td>24</td><td>2,743</td><td>0.9 s</td></tr>
+  </tbody></table>
+  <p class="say">Through ChatGPT, saving a memory failed 6 times in 13. Agent tool calls, test accounts excluded.</p>
+ </div>
+</section>
+
+<section class="scene" id="return" data-room="teams" data-title="People come back" data-say="they come back. that's the good news.">
+ <div class="col">
+  <p class="kick">Use</p>
+  <h2 class="wide">Once connected, people come back.</h2>
+  <div class="chart short" role="img" aria-label="Days active for each of the 26 people who used Cognitum in an agent, from 28 days down to 1"><div class="bars" style="--n:26"><i class="edge-l" style="--v:100.0;--k:0" data-tip="28 days active" data-l="28 days"></i><i class="edge-l" style="--v:75.0;--k:1" data-tip="21 days active"></i><i class="edge-l" style="--v:50.0;--k:2" data-tip="14 days active"></i><i style="--v:21.4;--k:3" data-tip="6 days active"></i><i style="--v:21.4;--k:4" data-tip="6 days active"></i><i style="--v:17.9;--k:5" data-tip="5 days active"></i><i style="--v:14.3;--k:6" data-tip="4 days active"></i><i style="--v:10.7;--k:7" data-tip="3 days active"></i><i style="--v:10.7;--k:8" data-tip="3 days active"></i><i style="--v:10.7;--k:9" data-tip="3 days active"></i><i style="--v:10.7;--k:10" data-tip="3 days active"></i><i style="--v:10.7;--k:11" data-tip="3 days active"></i><i style="--v:7.1;--k:12" data-tip="2 days active"></i><i style="--v:7.1;--k:13" data-tip="2 days active"></i><i style="--v:7.1;--k:14" data-tip="2 days active"></i><i style="--v:7.1;--k:15" data-tip="2 days active"></i><i style="--v:3.6;--k:16" data-tip="1 day active"></i><i style="--v:3.6;--k:17" data-tip="1 day active"></i><i style="--v:3.6;--k:18" data-tip="1 day active"></i><i style="--v:3.6;--k:19" data-tip="1 day active"></i><i style="--v:3.6;--k:20" data-tip="1 day active"></i><i style="--v:3.6;--k:21" data-tip="1 day active"></i><i style="--v:3.6;--k:22" data-tip="1 day active"></i><i class="edge-r" style="--v:3.6;--k:23" data-tip="1 day active"></i><i class="edge-r" style="--v:3.6;--k:24" data-tip="1 day active"></i><i class="edge-r" style="--v:3.6;--k:25" data-tip="1 day active" data-l="1 day"></i></div></div>
+  <div class="nums"><p class="num"><b>16 of 26</b><span>came back on another day</span></p><p class="num"><b>12 of 26</b><span>were active in two or more weeks</span></p><p class="num"><b>3</b><span>used it on 14 days or more</span></p></div>
+  <p class="src">One bar per person, days with an agent call since 17 October. Ten people used it on a single day; some started in December and have had little time.</p>
+ </div>
+</section>
+<section class="scene" id="habit" data-room="teams" data-title="The habit" data-say="pick up where you left off. that's the hook.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">What they use</p><h2>The habit is the hand-off, more than the lesson.</h2>
+   <p class="lede">The tools people return to open and close a session: what was I doing, and save where I am. 8 of the 12 people who came back in a second week had used them, against 6 of the 14 who didn't. Saving lessons made less difference: 7 of 12 against 7 of 14.</p></div>
+   <ul class="rows"><li><span class="k">Recent sessions</span><span class="v"><b>12 people</b>, 232 calls</span></li><li><span class="k">Recall</span><span class="v"><b>10 people</b></span></li><li><span class="k">Save where I am</span><span class="v"><b>9 people</b>, 350 calls</span></li><li><span class="k">Checkpoint</span><span class="v"><b>8 people</b>, 388 calls</span></li><li><span class="k">Save a skill</span><span class="v"><b>8 people</b></span></li><li><span class="k">Remember a lesson</span><span class="v"><b>6 people</b></span></li></ul>
+  </div>
+  <p class="src">A lean, not a proof: some of the 14 started in December. Reddit and X said the same: everyday users already keep a manual hand-off document. Lead with "pick up where you left off", and test it as the activation moment.</p>
+ </div>
+</section>
+<section class="scene" id="activated" data-room="teams" data-title="Three activated" data-say="three. by our own rules.">
+ <div class="col narrow">
+  <p class="kick">Activation</p>
+  <h2>Three people are activated by our own definition.</h2>
+  <div class="nums"><p class="num"><b>9</b><span>saved a first memory</span></p><p class="num"><b>11</b><span>used recall</span></p><p class="num"><b>3</b><span>fired "activated"</span></p></div>
+  <p class="say">The compass defines activation as: installed, three lessons approved, one recalled in a different agent. The event fires on something narrower, and no one can pass the "different agent" part while the agent goes unlabelled.</p>
+ </div>
+</section>
+
+<section class="scene" id="fixes" data-room="api" data-title="Six fixes, in order" data-say="fix the door first.">
+ <div class="col">
+  <p class="kick">What to do</p>
+  <h2>Six fixes, in order.</h2>
+  <ol class="steps">
+   <li><b>1</b><span><strong>Show it working before the account.</strong> Let people copy the install prompt or watch a live recall first, and ask for Google after. 34 of 57 left at the account step.</span></li>
+   <li><b>2</b><span><strong>Catch the X and LinkedIn app browsers.</strong> Offer "Open in your browser" or an email link instead of Google. 541 visitors, 2 sign-ups.</span></li>
+   <li><b>3</b><span><strong>Turn the phone into a hand-off.</strong> Send the key and the one-line install to the person's computer by email, and track it.</span></li>
+   <li><b>4</b><span><strong>Let the installer reuse what exists.</strong> An existing key or workspace should be picked up, not refused. 17 people failed.</span></li>
+   <li><b>5</b><span><strong>Fix the seven visible breaks</strong>, the sign-in widget and the pricing redirect first.</span></li>
+   <li><b>6</b><span><strong>Stop opening things on arrival.</strong> 140 of 297 summarised replays close a setup modal or the visitor question.</span></li>
+  </ol>
+ </div>
+</section>
+<section class="scene" id="ruler" data-room="api" data-title="Fix the ruler" data-say="can't steer what you can't see.">
+ <div class="col">
+  <div class="split start">
+   <div><p class="kick">Tracking</p><h2>Fix the ruler before the next read.</h2>
+   <p class="lede">Half of the questions in the compass can't be answered yet, because the events don't say.</p></div>
+   <ul class="lines">
+    <li><span><b>Label the agent</b> on every call. 2,743 calls say "generic".</span></li>
+    <li><span><b>Fire sign-up finished every time.</b> Four replays finished sign-up with no event.</span></li>
+    <li><span><b>Tag every shared link</b> and the sign-up site with UTMs, and add "student" and "developer" to the visitor question.</span></li>
+    <li><span><b>Rename "lead created".</b> It fires on any Start click: 193 people, not 193 leads.</span></li>
+    <li><span><b>Give server events a country</b>, so a key can be traced to a market.</span></li>
+    <li><span><b>Make "activated" match the compass</b>, and fire the install-stall event, which has never fired.</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+<section class="scene" id="plan" data-room="api" data-title="What changes in the plan" data-say="same plan. new order inside it.">
+ <div class="col">
+  <p class="kick">For the go-to-market plan</p>
+  <h2 class="wide">What this changes in the plan.</h2>
+  <ul class="rows">
+   <li><span class="k">Developers first</span><span class="v"><b>Confirmed.</b> The people who connect come back, Codex users most. The core arrives through the installer: spend there.</span></li>
+   <li><span class="k">X</span><span class="v">Keep posting, but <b>link to a page that leaves the app</b> before sign-up. Today the X app is 39% of landings and 2 of 60 sign-ups there finish.</span></li>
+   <li><span class="k">Students and phones</span><span class="v"><b>Ship the phone hand-off before any student push.</b> Phones are already most of the starts.</span></li>
+   <li><span class="k">Teams</span><span class="v"><b>Interest, no path.</b> 79 asked for a call; nobody has sent an invite. Grow teams from power users, through the hand-off.</span></li>
+   <li><span class="k">The edge</span><span class="v">The yes before saving, and one memory across tools. <b>The second needs proof in the data</b> before it leads the pitch.</span></li>
+  </ul>
+ </div>
+</section>
+<section class="scene" id="next" data-room="api" data-title="The next read" data-say="see you in two weeks.">
+ <div class="col narrow">
+  <p class="kick">Two weeks from the fixes</p>
+  <h2>Read it again against three numbers.</h2>
+  <ol class="steps">
+   <li><b>1</b><span><strong>X app sign-ups that finish:</strong> from 3% to 25% or more.</span></li>
+   <li><b>2</b><span><strong>Keys used in an agent within a day:</strong> from 9 of 38 to half.</span></li>
+   <li><b>3</b><span><strong>People who recall in a second agent:</strong> from not measured to five.</span></li>
+  </ol>
+  <p class="src">Sources: PostHog project LAMLab.ai, events from 17 July to 7 December 2026, test accounts excluded; Replay Vision, 300 Session highlights summaries and 57 classified sign-up recordings; the Cognitum compass, the segmented go-to-market plan and the Reddit and X listening notes. Counts are people unless they say calls or events.</p>
+ </div>
+</section>
+
+<!-- /scenes -->
+</main>
+
+<div class="floor" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="brain" id="brain" aria-hidden="true"><div class="bubble" id="bubble"></div><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=" alt=""></div>
+<nav class="pager" aria-label="Scenes"><button type="button" id="prev">Back</button><button type="button" id="next">Next</button></nav>
+<nav class="dots" id="dots" aria-label="Jump to a scene"></nav>
+
+<dialog class="map" id="map" aria-labelledby="mapTitle">
+ <div class="map-in">
+  <div class="map-head"><h2 id="mapTitle">The whole read</h2><button class="mapbtn" type="button" id="mapClose">Close</button></div>
+  <div class="map-grid" id="mapGrid"></div>
+ </div>
+</dialog>
+
+<script>
+(()=>{
+const d=document,html=d.documentElement,$=id=>d.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ROOMS={home:['Overview','#211B21'],users:['Users','#211B21'],students:['Traffic','#C9B6FF'],everyday:['Sign-up','#F2EBDD'],developers:['Setup','#111012'],teams:['Use','#6E5E6E'],api:['Fixes','#FF8A3D'],plan:['Overview','#211B21']};
+
+/* Pixel icons: drawn on a grid, never a kit */
+const PX={
+ grid:["##.##.##","##.##.##","........","##.##.##","##.##.##","........","##.##.##","##.##.##"],
+ dot:["##","##"]
+};
+const px=k=>{const g=PX[k];if(!g)return'';let r='';g.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));return `<svg viewBox="0 0 ${g[0].length} ${g.length}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+d.querySelectorAll('[data-px]').forEach(el=>el.innerHTML=px(el.dataset.px));
+
+const scenes=[...d.querySelectorAll('.scene')];
+scenes.forEach(s=>{s.tabIndex=-1;if(!s.getAttribute('aria-label')){const h=s.querySelector('h1,h2');if(h)s.setAttribute('aria-label',h.textContent.trim())}});
+let i=-1,lock=0,acc=0,lastT=0;
+const pad=n=>String(n).padStart(2,'0');
+
+/* Dots and map */
+const dots=$('dots'),grid=$('mapGrid');let grp=null,lastRoom=null,box=null;
+scenes.forEach((s,k)=>{
+ const room=s.dataset.room;
+ if(room!==lastRoom){
+  grp=d.createElement('div');grp.className='grp';dots.append(grp);
+  const sec=d.createElement('section');sec.style.setProperty('--dc',ROOMS[room][1]);
+  sec.innerHTML=`<h3><i></i>${ROOMS[room][0]}</h3><ol></ol>`;grid.append(sec);box=sec.querySelector('ol');lastRoom=room;
+ }
+ const b=d.createElement('button');b.type='button';b.setAttribute('aria-label',`${ROOMS[room][0]}: ${s.getAttribute('aria-label')}`);b.onclick=()=>go(k);grp.append(b);
+ const li=d.createElement('li');li.innerHTML=`<a href="#${s.id}" data-k="${k}">${s.dataset.title||s.getAttribute('aria-label')}</a>`;box.append(li);
+});
+const dotBtns=[...dots.querySelectorAll('button')],mapLinks=[...grid.querySelectorAll('a')];
+const map=$('map');
+$('mapBtn').onclick=()=>map.showModal();$('mapClose').onclick=()=>map.close();
+map.addEventListener('click',e=>{if(e.target===map)map.close()});
+grid.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();map.close();go(+a.dataset.k)});
+d.addEventListener('click',e=>{const a=e.target.closest('[data-jump]');if(!a)return;const k=scenes.findIndex(s=>s.id===a.dataset.jump);if(k>-1){e.preventDefault();go(k)}});
+
+/* Scene hooks */
+const hooks={};
+const sayEl=$('bubble'),brain=$('brain');
+function say(t){sayEl.textContent=t||'';if(!calm&&t){brain.classList.add('pop');setTimeout(()=>brain.classList.remove('pop'),260)}}
+
+function fillMeters(s){s.querySelectorAll('.meter').forEach(m=>{const n=+m.dataset.of||10,on=+m.dataset.on||0,hot=+m.dataset.hot||0;if(!m.children.length)m.innerHTML='<i></i>'.repeat(n);[...m.children].forEach((c,j)=>{c.className='';const set=()=>{c.className=j<on?'on':(j<on+hot?'hot':'')};calm?set():setTimeout(set,180+j*45)})})}
+
+function go(n,{focus=true}={}){
+ n=Math.max(0,Math.min(scenes.length-1,n));if(n===i)return;
+ i=n;const s=scenes[n];
+ scenes.forEach((x,k)=>{x.classList.toggle('now',k===n);x.classList.toggle('past',k<n);x.inert=k!==n});
+ html.dataset.room=s.dataset.room==='plan'?'home':s.dataset.room;
+ $('roomName').textContent=ROOMS[s.dataset.room][0];
+ $('count').textContent=`${pad(n+1)} / ${pad(scenes.length)}`;
+ dotBtns.forEach((b,k)=>{b.classList.toggle('done',k<n);b.setAttribute('aria-current',k===n)});
+ mapLinks.forEach((a,k)=>a.setAttribute('aria-current',k===n));
+ $('prev').disabled=n===0;$('next').disabled=n===scenes.length-1;
+ const c=s.querySelector('.col');if(c)c.scrollTop=0;const st=$('stage');st.scrollTop=0;st.scrollLeft=0;
+ say(s.dataset.say);fillMeters(s);
+ if(hooks[s.id])hooks[s.id](s);
+ if(location.hash!=='#'+s.id){try{history.replaceState(null,'','#'+s.id)}catch(e){}}
+ if(focus)s.focus({preventScroll:true});
+ more();
+}
+$('prev').onclick=()=>go(i-1);
+$('next').onclick=()=>{const c=scenes[i].querySelector('.col');if(room(c,1)){c.scrollBy({top:c.clientHeight*.8,behavior:calm?'auto':'smooth'})}else go(i+1)};
+function more(){const c=scenes[i]&&scenes[i].querySelector('.col');const m=room(c,1);$('next').textContent=m?'More':'Next';$('next').disabled=!m&&i===scenes.length-1}
+scenes.forEach(x=>{const c=x.querySelector('.col');if(c)c.addEventListener('scroll',more,{passive:true})});
+addEventListener('resize',more);
+
+/* Wheel: scroll inside a tall scene first, then glide */
+function room(c,dy){return !!c&&c.scrollHeight>c.clientHeight+2&&(dy>0?c.scrollTop+c.clientHeight<c.scrollHeight-2:c.scrollTop>2)}
+addEventListener('wheel',e=>{
+ if(map.open)return;
+ const c=scenes[i].querySelector('.col'),dy=e.deltaY;
+ if(Math.abs(dy)<Math.abs(e.deltaX))return;
+ e.preventDefault();
+ if(room(c,dy)){c.scrollTop+=dy;return}
+ const t=performance.now();
+ if(t<lock){lock=Math.max(lock,t+180);return}
+ if(t-lastT>240)acc=0;lastT=t;acc+=dy;
+ if(Math.abs(acc)>36){go(i+Math.sign(acc),{focus:false});acc=0;lock=t+(calm?250:950)}
+},{passive:false});
+
+/* Touch: swipe when the scene has nothing left to scroll */
+let ty=0,tx=0,edge=null;
+addEventListener('touchstart',e=>{if(map.open)return;ty=e.touches[0].clientY;tx=e.touches[0].clientX;const c=scenes[i].querySelector('.col');edge={down:!room(c,1),up:!room(c,-1)}},{passive:true});
+addEventListener('touchend',e=>{if(map.open||!edge)return;const dy=ty-e.changedTouches[0].clientY,dx=tx-e.changedTouches[0].clientX;if(Math.abs(dy)<56||Math.abs(dy)<Math.abs(dx))return;if(dy>0&&edge.down)go(i+1,{focus:false});if(dy<0&&edge.up)go(i-1,{focus:false});edge=null},{passive:true});
+
+/* Keys */
+addEventListener('keydown',e=>{
+ if(map.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ const t=e.target;if(t.closest&&t.closest('input,textarea,select'))return;
+ const c=scenes[i].querySelector('.col');
+ if(['ArrowDown','PageDown','ArrowRight'].includes(e.key)||(e.key===' '&&!e.shiftKey&&!t.closest('button,a'))){if(e.key==='ArrowDown'&&room(c,1))return;e.preventDefault();go(i+1)}
+ else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)||(e.key===' '&&e.shiftKey)){if(e.key==='ArrowUp'&&room(c,-1))return;e.preventDefault();go(i-1)}
+ else if(e.key==='Home'){e.preventDefault();go(0)}
+ else if(e.key==='End'){e.preventDefault();go(scenes.length-1)}
+ else if(e.key==='m'||e.key==='M'){e.preventDefault();map.showModal()}
+});
+addEventListener('hashchange',()=>{const k=scenes.findIndex(s=>'#'+s.id===location.hash);if(k>-1)go(k)});
+$('stage').addEventListener('focus',()=>scenes[i].focus({preventScroll:true}));
+
+/* Tables: label each cell for the stacked phone layout */
+d.querySelectorAll('table.vs').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,j)=>{if(c.tagName==='TD'&&hs[j])c.dataset.l=hs[j]}))});
+
+/* Pickers: one sub-segment at a time */
+d.querySelectorAll('.pick').forEach(p=>{
+ const bs=[...p.querySelectorAll('.pick-names button')],ps=[...p.querySelectorAll('.pane')];
+ const show=k=>{bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===k));ps.forEach((x,j)=>x.classList.toggle('on',j===k))};
+ bs.forEach((b,k)=>{b.onclick=()=>show(k)});show(0);
+});
+
+/* The cover moment: a word forgets, then comes back */
+hooks.cover=s=>{
+ const w=s.querySelector('[data-forget]');if(!w||w.dataset.done)return;w.dataset.done=1;
+ const txt=w.textContent;w.textContent='';w.setAttribute('aria-label',txt);
+ const ls=[];[...txt].forEach(ch=>{if(ch===' '){w.append(' ');return}const sp=d.createElement('span');sp.className='l';sp.setAttribute('aria-hidden','true');sp.textContent=ch;w.append(sp);ls.push(sp)});
+ if(calm){ls.forEach(l=>l.classList.add('back'));return}
+ ls.forEach((l,j)=>{setTimeout(()=>l.classList.add('tape'),700+j*70);setTimeout(()=>{l.classList.remove('tape');l.classList.add('gone')},1300+j*70);setTimeout(()=>{l.classList.remove('gone');l.classList.add('back')},2500+j*90)});
+};
+
+const start=scenes.findIndex(s=>'#'+s.id===location.hash);
+go(start>-1?start:0,{focus:false});
+})();
+</script>
+</body>
+</html>
