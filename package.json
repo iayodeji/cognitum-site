@@ -1,0 +1,12 @@
+{
+  "name": "cognitum-site",
+  "private": true,
+  "description": "The Cognitum signup site: one self-contained page, built and deployed to GitHub Pages.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/responsive.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
