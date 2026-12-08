@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trial first memory</title>
-<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and the one setup change that would fix it. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track, ending in what is done so far and numbered action items still to do. An onboarding drop-off or activation funnel write-up.">
+<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and the one setup change that would fix it. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track, ending in what is done so far, numbered action items still to do, and the main goal. An onboarding drop-off or activation funnel write-up.">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -124,6 +124,14 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 .acts li{counter-increment:a;position:relative;padding-left:34px;font-size:15px;line-height:1.45;color:var(--soft)}
 .acts li::before{content:counter(a);position:absolute;left:0;top:2px;font:400 15px/1.4 var(--pix);color:var(--mem)}
 .acts b{display:block;color:var(--ink);font:650 17px/1.35 var(--sans)}
+.tag{display:inline-block;margin-left:6px;padding:2px 6px;font:400 10px/1.3 var(--pix);vertical-align:2px;color:var(--ink);background:color-mix(in srgb,var(--mem) 24%,transparent);white-space:nowrap}
+.tag.nc{background:color-mix(in srgb,var(--faded) 32%,transparent)}
+.tag.both{background:none;box-shadow:inset 0 0 0 1px var(--mem)}
+.st{display:block;margin-top:3px;font-size:14px;color:var(--ink)}
+.st i{font-style:normal;font-weight:650;color:var(--mem)}
+.st a{color:var(--mem);text-underline-offset:3px}
+.goaln{margin:0 0 14px;font:400 22px/1 var(--pix);color:var(--mem)}
+.big.mem b{color:var(--mem)}
 .src{font-size:13px;color:var(--soft);margin:26px 0 0;max-width:70ch}
 
 .next{position:fixed;z-index:6;left:max(4vw,16px);bottom:44px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink);cursor:pointer;font:400 11px/1 var(--pix);text-decoration:underline;text-decoration-color:var(--mem);text-underline-offset:6px}
@@ -131,7 +139,7 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 .brain img{width:96px;image-rendering:pixelated}
 .bubble{position:relative;margin:0 18px 0 0;font:400 12px/1.55 var(--pix);background:var(--bub);color:var(--bubInk);padding:8px 11px;max-width:230px;box-shadow:4px 0 0 var(--bub),-4px 0 0 var(--bub),0 4px 0 var(--bub),0 -4px 0 var(--bub)}
 .bubble::after{content:"";position:absolute;right:22px;bottom:-12px;width:8px;height:8px;background:var(--bub);box-shadow:4px 4px 0 var(--bub)}
-@media (min-width:1100px){.scene{padding-bottom:96px}}
+@media (min-width:1100px){.scene{padding-bottom:112px}}
 @media (max-width:700px){
  .top{padding:16px 20px}
  .dots button{width:16px}
@@ -271,15 +279,24 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  <div class="col">
   <h2 tabindex="-1">Still to do</h2>
   <ol class="acts">
-   <li><b>Decide: lead setup with the connector.</b>Put the signup site's phone walkthrough on setup as the first choice, and the terminal install second.</li>
-   <li><b>Get Cognitum verified with Anthropic and OpenAI.</b>Then people add it from the Claude and ChatGPT directories instead of pasting a link by hand.</li>
-   <li><b>Add a <code>connector_connected</code> event in the app.</b>PostHog counts clicks on Allow; only the app can confirm the connection worked, and the test needs that.</li>
-   <li><b>Add an <code>agent_picked</code> event in the app.</b>PostHog tracks it from clicks for now; a code event won't break when the button text changes.</li>
-   <li><b>Send each signup-site room to its own door.</b>Pass the room on the sign-up link so students and everyday visitors land on the connector step, not the coding-agent list.</li>
-   <li><b>Run the 50/50 test on setup.</b>Read it with How we'll know it worked and the saved Trial setup funnel in PostHog.</li>
-   <li><b>Check onboarding emails.</b>None are set up in PostHog; confirm in the email provider whether any go out.</li>
-   <li><b>Then fix what happens after connecting.</b>6 of the 8 who connected never got a recall that found something.</li>
+   <li><b>Decide: lead setup with the connector. <span class="tag nc">Not code</span></b>Put the signup site's phone walkthrough first on setup, the terminal install second. Building it is part of item 6.</li>
+   <li><b>Get Cognitum verified with Anthropic and OpenAI. <span class="tag both">Both</span></b>Then people add it from the Claude and ChatGPT directories, not by pasting a link.<span class="st"><i>Started.</i> Checklist, draft listing and test cases are ready: <a href="https://github.com/iayodeji/cognitum-site/blob/ccr-12583441-fruztv/research/first-memory/directory-submission.md">directory-submission.md</a>.</span></li>
+   <li><b>Add a <code>connector_connected</code> event in the app. <span class="tag">Code</span></b>Only the app can confirm a connector connection worked.<span class="st"><i>Blocked.</i> Needs the lamlab.ai app repo. PostHog counts clicks on Allow meanwhile.</span></li>
+   <li><b>Add an <code>agent_picked</code> event in the app. <span class="tag">Code</span></b>A code event won't break when the button text changes.<span class="st"><i>Blocked.</i> Needs the app repo. PostHog tracks it from clicks meanwhile.</span></li>
+   <li><b>Send each signup-site room to its own door. <span class="tag">Code</span></b>Pass the room on the sign-up link so students and everyday visitors land on the connector step.</li>
+   <li><b>Run the 50/50 test on setup. <span class="tag both">Both</span></b>Read it with How we'll know it worked.<span class="st"><i>Started.</i> Draft test in PostHog; setup must read the flag <code>setup-connector-first</code> to launch.</span></li>
+   <li><b>Check onboarding emails in Resend. <span class="tag nc">Not code</span></b>Get access to the Resend account, then see which emails go out after signup, and when.</li>
   </ol>
+ </div>
+</section>
+
+<section class="scene" data-say="This is the one that counts.">
+ <div class="col">
+  <p class="goaln">8 <span class="tag both">Both</span></p>
+  <h2 tabindex="-1">The main goal: a recall that finds something</h2>
+  <div class="big mem"><b>2 of 59</b><span>trial starters asked Cognitum what it remembers and got a real answer.</span></div>
+  <p class="say">6 of the 8 who connected never did. Items 1 to 7 get people connected; this one makes connecting worth it.</p>
+  <p class="say"><b>First step:</b> watch what those 6 did after connecting, in their recordings and the Saved a first memory step of the PostHog funnel. Then fix the first recall.</p>
  </div>
 </section>
 
