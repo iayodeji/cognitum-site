@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trial first memory</title>
-<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and the one setup change that would fix it. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track. An onboarding drop-off or activation funnel write-up.">
+<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and the one setup change that would fix it. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track, ending in numbered action items. An onboarding drop-off or activation funnel write-up.">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -113,11 +113,13 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 .stat b{font:760 clamp(34px,5vw,50px)/1 var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stat p{margin:0}
 
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 34px;margin:24px 0 0}
-.two h3{font:400 11px/1.6 var(--pix);color:var(--soft);margin:0 0 10px}
-.list{list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:15px;line-height:1.45}
+.list{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.45}
 .list li{position:relative;padding-left:22px}
 .list li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;background:var(--c,var(--mem))}
+.acts{list-style:none;counter-reset:a;padding:0;margin:22px 0 0;display:grid;gap:14px}
+.acts li{counter-increment:a;position:relative;padding-left:34px;font-size:15px;line-height:1.45;color:var(--soft)}
+.acts li::before{content:counter(a);position:absolute;left:0;top:2px;font:400 15px/1.4 var(--pix);color:var(--mem)}
+.acts b{display:block;color:var(--ink);font:650 17px/1.35 var(--sans)}
 .src{font-size:13px;color:var(--soft);margin:26px 0 0;max-width:70ch}
 
 .next{position:fixed;z-index:6;left:max(4vw,16px);bottom:44px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink);cursor:pointer;font:400 11px/1 var(--pix);text-decoration:underline;text-decoration-color:var(--mem);text-underline-offset:6px}
@@ -138,7 +140,6 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  .floor{height:92px}
  .facts{grid-template-columns:minmax(0,1fr);gap:4px 0}
  .facts dd{margin-bottom:12px}
- .two{grid-template-columns:minmax(0,1fr);gap:22px}
  .units{gap:18px 20px}
 }
 @media (max-width:380px){.sq{grid-template-columns:repeat(var(--n,7),10px);gap:3px}.sq i{width:10px;height:10px}.mark span{display:none}}
@@ -197,7 +198,7 @@ h2{font-size:clamp(32px,4.8vw,54px)}
   <h2 tabindex="-1">Not just phones, and later doesn't come</h2>
   <div class="pair" id="dev"></div>
   <div class="key"><span class="mem"><i></i>connected</span><span class="fail"><i></i>install failed</span><span class="lost"><i></i>never ran the install</span></div>
-  <p class="say">Computers stall too. Only 1 of 28 phone signups was ever seen on a computer later. 6 of the 8 who connected did it within an hour. 11 who never connected came back 12 hours or more later, some to setup again, and still didn't install.</p>
+  <p class="say">Computers stall too, and most people leave in the first sitting: 17 of the 28 who did nothing after signing up show no activity 5 minutes later. Only 1 of 28 phone signups was ever seen on a computer later. 6 of the 8 who connected did it within an hour. 11 who never connected came back 12 hours or more later, some to setup again, and still didn't install.</p>
  </div>
 </section>
 
@@ -208,7 +209,7 @@ h2{font-size:clamp(32px,4.8vw,54px)}
    <p class="yes"><span class="who">Our signup site tells students and everyday visitors</span><q>Add Cognitum and sign in. No terminal, no files.</q></p>
    <p class="no"><span class="who">Then sign-up lands them on setup, which says</span><q>For Claude Code, Cursor, Codex and Gemini CLI.</q><code>curl -fsSL https://lamlab.ai/api/install/… | bash</code></p>
   </div>
-  <p class="say">The no-terminal connector exists on a docs page, but setup never offers it. 7 people found its sign-in screen anyway. Nothing records whether they finished.</p>
+  <p class="say">The no-terminal connector exists on a docs page, but setup never offers it. 7 people found its sign-in screen anyway. One trial starter who went that way became the most active of all 59: <b>no key, no install, 23 memories saved, and 17 of 19 recalls found something.</b> One person is a signal, not proof.</p>
  </div>
 </section>
 
@@ -217,7 +218,6 @@ h2{font-size:clamp(32px,4.8vw,54px)}
   <h2 tabindex="-1">The one change: lead setup with the connector</h2>
   <p class="say">Make the first choice on setup <b>Add Cognitum to Claude or ChatGPT</b>: one link, sign in, approve. No key, no terminal. It ends on <code>What do you remember about me?</code> in the same sitting.</p>
   <p class="say">Keep the terminal install as the second choice, for coding agents.</p>
-  <p class="note">Ship it with a <code>connector_connected</code> event. Without one we can't count it.</p>
  </div>
 </section>
 
@@ -235,26 +235,34 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 
 <section class="scene" data-say="Parked. Not forgotten.">
  <div class="col">
-  <h2 tabindex="-1">What's missing, and what we parked</h2>
-  <div class="two">
-   <div><h3>Missing, and how to get it</h3><ul class="list">
-    <li>Which AI tool each person uses. Add chat apps to the agent picker, and pass the signup site's room on the sign-up link.</li>
-    <li>Whether a connector connection worked. Add <code>connector_connected</code>.</li>
-    <li>Whether Claude or ChatGPT can add the connector from a phone. Test both by hand.</li>
-    <li>Whether onboarding emails go out. None in PostHog workflows; check the email provider.</li>
-   </ul></div>
-   <div><h3>Parked, not chased</h3><ul class="list" style="--c:var(--faded)">
-    <li>177 signup starts became 59 accounts.</li>
-    <li>Google sign-in stuck loading in 3 recordings.</li>
-    <li>A React error on setup, with rage clicks.</li>
-    <li>Keys page says no keys right after one is made.</li>
-    <li>6 installs failed and never succeeded.</li>
-    <li><code>aha_reached</code> counts a skill that helped, not a recall.</li>
-    <li>4 of 17 recalls came back empty.</li>
-    <li>The app mixes Cognitum and Cognition.</li>
-   </ul></div>
-  </div>
+  <h2 tabindex="-1">Parked, not chased</h2>
+  <ul class="list" style="--c:var(--faded)">
+   <li>177 signup starts became 59 accounts.</li>
+   <li>Google sign-in stuck loading in 3 recordings.</li>
+   <li>A React error on setup, with rage clicks.</li>
+   <li>Keys page says no keys right after one is made.</li>
+   <li>6 installs failed and never succeeded.</li>
+   <li><code>aha_reached</code> counts a skill that helped, not a recall.</li>
+   <li>4 of 17 recalls came back empty.</li>
+   <li>The app mixes Cognitum and Cognition.</li>
+  </ul>
   <p class="src">Sources: PostHog events for real users, test accounts filtered, signups 26 November to 8 December 2026; PostHog replay review of 38 recordings; setup, sign-up and docs pages and this repo traced by hand. Counts only.</p>
+ </div>
+</section>
+
+<section class="scene" data-say="Write it down. I'll remember it.">
+ <div class="col">
+  <h2 tabindex="-1">Action items</h2>
+  <ol class="acts">
+   <li><b>Decide: lead setup with the connector.</b>Make Add Cognitum to Claude or ChatGPT the first choice on setup, and the terminal install the second.</li>
+   <li><b>Add a <code>connector_connected</code> event.</b>Fire it when connector sign-in finishes. Without it the test can't be counted.</li>
+   <li><b>Add an event for picking an agent on setup.</b>PostHog can't see the steps between signup and a key, which is where 28 people leave.</li>
+   <li><b>Test the connector on phones.</b>Add it from the Claude and ChatGPT phone apps. 28 of 59 signed up on a phone.</li>
+   <li><b>Send each signup-site room to its own door.</b>Pass the room on the sign-up link so students and everyday visitors land on the connector step.</li>
+   <li><b>Run the 50/50 test on setup.</b>Read it with the numbers in How we'll know it worked.</li>
+   <li><b>Check onboarding emails.</b>None are set up in PostHog; confirm in the email provider whether any go out.</li>
+   <li><b>Then fix what happens after connecting.</b>6 of the 8 who connected never got a recall that found something.</li>
+  </ol>
  </div>
 </section>
 
