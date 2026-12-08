@@ -149,7 +149,7 @@ const Cog = (() => {
       const [agent, d] = s.split(":");
       return { agent, t: Math.min(NOW - 6e5, Math.max((approved || learned) + 18e5, off("r" + i, day(d)))) };
     });
-    r.re = new RegExp(r.terms || "$^", "i");
+    r.re = new RegExp(r.terms, "i");
     return r;
   }
   Object.values(REPOS).forEach(repo => repo.records.forEach(prep));
@@ -169,16 +169,16 @@ const Cog = (() => {
     const ev = [];
     for (const r of records) {
       ev.push({ t: r.t.learned, kind: "learned", r, agent: r.from });
-      if (r.t.approved) ev.push({ t: r.t.approved, kind: "approved", r, agent: "team", you: !!(r.you && r.you.approved) });
+      if (r.t.approved) ev.push({ t: r.t.approved, kind: "approved", r, agent: "team", you: !!r.you?.approved });
       for (const x of r.recallList) ev.push({ t: x.t, kind: "recalled", r, agent: x.agent });
       if (r.t.faded) ev.push({ t: r.t.faded, kind: "faded", r, agent: "team" });
       if (r.t.kept) ev.push({ t: r.t.kept, kind: "kept", r, agent: "team", you: true });
-      if (r.t.forgot) ev.push({ t: r.t.forgot, kind: "forgot", r, agent: "team", you: !!(r.you && r.you.forgot) });
+      if (r.t.forgot) ev.push({ t: r.t.forgot, kind: "forgot", r, agent: "team", you: !!r.you?.forgot });
     }
     return ev.sort((a, b) => a.t - b.t);
   }
-  function sentence(ev, html = true) {
-    const name = AGENTS[ev.agent].name, q = html ? `<b>${esc(ev.r.title)}</b>` : `“${ev.r.title}”`;
+  function sentence(ev) {
+    const name = AGENTS[ev.agent].name, q = `<b>${esc(ev.r.title)}</b>`;
     return {
       learned: ev.agent === "team" ? `The team agreed ${q}` : `${name} learned ${q}`,
       approved: ev.you ? `You approved ${q}` : `A maintainer approved ${q}`,
@@ -202,11 +202,8 @@ const Cog = (() => {
     x: "..........|.#......#.|..#....#..|...#..#...|....##....|....##....|...#..#...|..#....#..|.#......#.|..........",
     play: "..........|..#.......|..##......|..###.....|..####....|..####....|..###.....|..##......|..#.......|..........",
     pause: "..........|..##..##..|..##..##..|..##..##..|..##..##..|..##..##..|..##..##..|..##..##..|..##..##..|..........",
-    check: "..........|..........|........#.|.......#..|.#....#...|..#..#....|...##.....|...#......|..........|..........",
     send: "..........|........#.|........#.|........#.|...#....#.|..#.....#.|.########.|..#.......|...#......|..........",
     down: "..........|..........|..........|.#......#.|..#....#..|...#..#...|....##....|..........|..........|..........",
-    flip: "..........|..#####...|.#.....#..|.#.....##.|.#....###.|..........|.###....#.|.##.....#.|..#.....#.|...#####..",
-    menu: "..........|..........|.########.|..........|..........|.########.|..........|..........|.########.|..........",
   };
   const SIGILS = {
     tests: "............|.##########.|.#........#.|.#......#.#.|.#.....##.#.|.#.#..##..#.|.#.####...#.|.#..##....#.|.#........#.|.##########.|............|............",
@@ -235,20 +232,19 @@ const Cog = (() => {
     const rows = grid.split("|"), w = rows[0].length, h = rows.length;
     return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" width="${size}" height="${size * h / w}" aria-hidden="true" shape-rendering="crispEdges"><path d="${pathOf(grid)}" fill="currentColor"/></svg>`;
   }
-  const icon = (name, size = 20, cls) => px(ICONS[name], size, cls ? "px " + cls : "px");
-  const sigil = (topic, size = 48) => px(SIGILS[topic] || SIGILS.tests, size, "sigil");
-  const agentBadge = (a, extra = "") => `<span class="agent ${extra}" style="--a:${AGENTS[a].color}" title="${AGENTS[a].name}">${AGENTS[a].short}</span>`;
+  const icon = (name, size = 20) => px(ICONS[name], size);
+  const sigil = (topic, size = 48) => px(SIGILS[topic], size, "sigil");
+  const agentBadge = a => `<span class="agent" style="--a:${AGENTS[a].color}" title="${AGENTS[a].name}">${AGENTS[a].short}</span>`;
 
   /* A collectible card. Learning cards arrive sealed. */
-  function card(r, opts = {}) {
+  function card(r, tag = "button") {
     const st = stateAt(r), n = recallsAt(r), tr = tier(r), agents = [...new Set(r.recallList.map(x => x.agent))];
     const num = r.id.split("-")[1];
     const pips = [1, 2, 3, 4].map(i => `<i class="${i <= tr ? "on" : ""}"></i>`).join("");
-    const since = st === "learning" ? "Proposed " + fmt(r.t.learned) : st === "forgotten" ? "Forgotten " + fmt(r.t.forgot) : st === "fading" ? "Fading since " + fmt(r.t.faded) : "Since " + fmt(r.t.approved);
+    const since = { learning: "Proposed " + fmt(r.t.learned), upheld: "Since " + fmt(r.t.approved), fading: "Fading since " + fmt(r.t.faded), forgotten: "Forgotten " + fmt(r.t.forgot) }[st];
     const body = r.kind === "skill"
       ? `<span class="c-steps">${r.steps.map((s, i) => `<span><em>${i + 1}</em>${esc(s)}</span>`).join("")}</span>`
       : `<span class="c-stat"><span>${n ? `<b>${n}</b> recall${n === 1 ? "" : "s"}` : "Not recalled yet"}</span><span class="c-agents">${agents.map(a => agentBadge(a)).join("")}</span></span>`;
-    const tag = opts.tag || "button";
     return `<${tag} class="card s-${st} k-${r.kind} t${tr}" data-id="${r.id}" ${tag === "button" ? 'type="button"' : ""} style="--c:${STATES[st].color}" aria-label="${esc(r.title)}, ${STATES[st].label}${n ? ", " + n + " recalls" : ""}">
 <span class="c-in">
 <span class="c-top"><span class="c-no">${r.kind === "skill" ? "Skill" : "No."} ${num}</span><span class="c-tier" title="${TIER_NAME[tr]}">${pips}</span></span>
@@ -261,7 +257,7 @@ ${body}
   function tilt(root) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover: hover)").matches) return;
     root.addEventListener("pointermove", e => {
-      const c = e.target.closest(".card"); if (!c || c.classList.contains("sealed")) return;
+      const c = e.target.closest(".card"); if (!c) return;
       const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
       c.style.setProperty("--rx", (-y * 9).toFixed(2) + "deg"); c.style.setProperty("--ry", (x * 11).toFixed(2) + "deg");
       c.style.setProperty("--fx", ((x + .5) * 100).toFixed(1) + "%");
@@ -274,22 +270,23 @@ ${body}
   /* The memory garden: memories grow outward like tree rings (older near the centre),
      rise taller each time an agent recalls them, sprout pale while learning, droop when fading
      and sink into the ground in tape orange when forgotten. Canvas 2D, a few dozen shapes. */
+  // state colours darkened to read on the bone label plate
+  const LABEL_INK = { upheld: "#6A4ED6", learning: "#8a7a86", fading: "#a8605c", forgotten: "#B24A0A" };
   class Garden {
     constructor(cv, o = {}) {
       this.cv = cv; this.ctx = cv.getContext("2d"); this.o = o;
       this.yaw = o.yaw ?? -0.55; this.tilt = .5; this.t = NOW; this.nodes = []; this.pulses = []; this.crumbs = [];
-      this.hover = null; this.focus = null; this.filter = null; this.playing = null; this.raf = 0; this.last = 0;
+      this.hover = null; this.filter = null; this.playing = null; this.raf = 0; this.last = 0;
       this.visible = true; this.hold = 0; this.nextAmb = 0; this.nextCrumb = 0;
-      this.topics = []; this.events = []; this.byId = new Map(); this.t0 = NOW - 60 * DAY;
       this.mq = matchMedia("(prefers-reduced-motion: reduce)"); this.reduced = this.mq.matches;
-      this.mq.addEventListener?.("change", () => { this.reduced = this.mq.matches; this.kick(); });
+      this.mq.addEventListener("change", () => { this.reduced = this.mq.matches; this.kick(); });
       this.frame = this.frame.bind(this);
       this.dither = this.makeDither();
       new ResizeObserver(() => { this.resize(); this.kick(); }).observe(cv);
       new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.kick(); }).observe(cv);
       document.addEventListener("visibilitychange", () => this.kick());
       this.bind();
-      if (o.records) this.setRecords(o.records);
+      this.setRecords(o.records);
     }
     makeDither() {
       const p = document.createElement("canvas"); p.width = p.height = 4;
@@ -339,7 +336,7 @@ ${body}
           drag.x = e.clientX; drag.y = e.clientY; this.hold = performance.now() + 4000; this.kick();
         }
         const hit = this.hit(mx, my);
-        if (hit !== this.hover) { this.hover = hit; cv.style.cursor = hit ? "pointer" : "grab"; this.o.onHover?.(hit && hit.r); this.kick(); }
+        if (hit !== this.hover) { this.hover = hit; cv.style.cursor = hit ? "pointer" : "grab"; this.kick(); }
       });
       const up = e => {
         if (drag && drag.moved < 6) { const b = cv.getBoundingClientRect(), hit = this.hit(e.clientX - b.left, e.clientY - b.top); if (hit) this.o.onPick?.(hit.r.id); }
@@ -347,7 +344,7 @@ ${body}
       };
       cv.addEventListener("pointerup", up);
       cv.addEventListener("pointercancel", () => { drag = null; });
-      cv.addEventListener("pointerleave", () => { if (this.hover) { this.hover = null; this.o.onHover?.(null); this.kick(); } });
+      cv.addEventListener("pointerleave", () => { if (this.hover) { this.hover = null; this.kick(); } });
       cv.addEventListener("keydown", e => {
         const m = { ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[e.key];
         if (!m) return; e.preventDefault();
@@ -360,7 +357,6 @@ ${body}
       return best;
     }
     setFilter(set) { this.filter = set; this.kick(); }
-    setFocus(id) { this.focus = id ? this.byId.get(id) : null; this.kick(); }
     setTime(t) { this.playing = null; this.t = Math.max(this.t0, Math.min(NOW, t)); this.o.onTime?.(this.t); this.kick(); }
     play(dur = 10000) {
       if (this.reduced) { this.setTime(NOW); this.o.onEnd?.(); return; }
@@ -373,7 +369,10 @@ ${body}
       if (this.pulses.length > 18) return;
       this.pulses.push({ n, agent, t: 0, dur: 900 + Math.random() * 400 });
     }
-    kick() { if (!this.raf && this.W) this.raf = requestAnimationFrame(this.frame); else if (!this.W) { this.resize(); if (this.W && !this.raf) this.raf = requestAnimationFrame(this.frame); } }
+    kick() {
+      if (!this.W) this.resize();
+      if (this.W && !this.raf) this.raf = requestAnimationFrame(this.frame);
+    }
     frame(now) {
       this.raf = 0;
       const dt = this.last ? Math.min(64, now - this.last) : 16; this.last = now;
@@ -387,7 +386,7 @@ ${body}
         const p = this.playing, t = Math.min(NOW, p.from + (NOW - p.from) * Math.min(1, (now - p.start) / p.dur));
         for (const ev of this.events) {
           if (ev.t <= this.t || ev.t > t) continue;
-          const n = this.byId.get(ev.r.id); if (!n) continue;
+          const n = this.byId.get(ev.r.id);
           if (ev.kind === "recalled") this.pulse(n, ev.agent); else { n.flash = 1; this.o.onEvent?.(ev); }
         }
         this.t = t; this.o.onTime?.(t);
@@ -405,10 +404,11 @@ ${body}
       const ease = this.reduced ? 1 : 1 - Math.exp(-dt / 260);
       for (const n of this.nodes) {
         const st = stateAt(n.r, this.t), c = recallsAt(n.r, this.t);
+        const grown = .14 + .78 * (1 - Math.exp(-c / 4.5));
         let h = 0, al = st ? 1 : 0;
-        if (st === "upheld") h = .14 + .78 * (1 - Math.exp(-c / 4.5));
+        if (st === "upheld") h = grown;
+        else if (st === "fading") h = grown * .55;
         else if (st === "learning") h = .03 + .09 * Math.min(1, (this.t - n.r.t.learned) / (1.5 * DAY));
-        else if (st === "fading") h = (.14 + .78 * (1 - Math.exp(-c / 4.5))) * .55;
         else if (st === "forgotten") { h = -.05; al = .55; }
         if (this.filter && st && !this.filter.has(st)) al *= .14;
         if (Math.abs(n.h - h) > .002 || Math.abs(n.al - al) > .01) busy = true;
@@ -456,7 +456,7 @@ ${body}
       for (const n of this.nodes) {
         const b = this.proj(n.x, 0, n.z), h = this.proj(n.x, Math.max(0, n.h), n.z);
         n.bx = b.x; n.by = b.y; n.sx = h.x; n.sy = n.h < 0 ? b.y + 3 : h.y; n.k = h.k; n.d = h.d;
-        n.s = (3.4 + 4.2 * Math.min(1, (n.c || 0) / 10)) * h.k * (this.S / 190) ** .5;
+        n.s = (3.4 + 4.2 * Math.min(1, n.c / 10)) * h.k * (this.S / 190) ** .5;
       }
       // threads: memories of one topic strung together in the order they were learned
       ctx.lineWidth = 1.2;
@@ -502,7 +502,7 @@ ${body}
           ctx.strokeStyle = col; ctx.globalAlpha = n.al * (n.st === "learning" ? .55 : .6); ctx.lineWidth = 1.4;
           ctx.setLineDash(n.st === "fading" ? [2, 3] : []);
           ctx.beginPath(); ctx.moveTo(n.bx, n.by);
-          if (n.st === "fading") ctx.quadraticCurveTo(n.bx, (n.by + n.sy) / 2, n.sx + 0, n.sy); else ctx.lineTo(n.sx, n.sy);
+          if (n.st === "fading") ctx.quadraticCurveTo(n.bx, (n.by + n.sy) / 2, n.sx, n.sy); else ctx.lineTo(n.sx, n.sy);
           ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = n.al;
         }
         if (n.st === "upheld") { ctx.fillStyle = "rgba(201,182,255,.16)"; this.diamond(n.sx, n.sy, n.s * 2.3); ctx.fill(); }
@@ -521,9 +521,9 @@ ${body}
       }
       // recall pulses travel from an agent to the memory it used
       for (const p of this.pulses) {
-        const a = this.agentPos[p.agent] || this.agentPos.cx, n = p.n, f = p.t / p.dur;
+        const a = this.agentPos[p.agent], n = p.n, f = p.t / p.dur;
         const cx = (a.x + n.sx) / 2, cy = Math.min(a.y, n.sy) - 40;
-        ctx.fillStyle = AGENTS[p.agent]?.color || "#F2EBDD";
+        ctx.fillStyle = AGENTS[p.agent].color;
         for (let i = 0; i < 6; i++) {
           const u = Math.max(0, f - i * .035), v = 1 - u;
           const x = v * v * a.x + 2 * v * u * cx + u * u * n.sx, y = v * v * a.y + 2 * v * u * cy + u * u * n.sy;
@@ -534,8 +534,7 @@ ${body}
       ctx.fillStyle = STATES.forgotten.color;
       for (const c of this.crumbs) { ctx.globalAlpha = c.life * .8; ctx.fillRect(Math.round(c.x), Math.round(c.y), 2, 2); }
       ctx.globalAlpha = 1;
-      const lab = this.hover || this.focus;
-      if (lab && lab.al > .2) this.label(lab);
+      if (this.hover?.al > .2) this.label(this.hover);
     }
     label(n) {
       const ctx = this.ctx, t = n.r.title, st = STATES[n.st || "upheld"];
@@ -547,7 +546,7 @@ ${body}
       ctx.fillStyle = "#F2EBDD"; ctx.fillRect(Math.round(x), Math.round(y), w, h);
       ctx.fillStyle = "#211B21"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
       ctx.fillText(t, x + 10, y + 31);
-      ctx.fillStyle = n.st === "learning" ? "#8a7a86" : n.st === "forgotten" ? "#B24A0A" : n.st === "fading" ? "#a8605c" : "#6A4ED6";
+      ctx.fillStyle = LABEL_INK[n.st] || LABEL_INK.upheld;
       this.diamond(x + 13, y + 12, 3.5); ctx.fill();
       ctx.font = "8px Silkscreen, ui-monospace, monospace"; ctx.fillStyle = "#5d4f58";
       ctx.fillText(`${n.r.id}  ${st.label}${n.c ? "  " + n.c + " recalls" : ""}`, x + 21, y + 15);
@@ -555,5 +554,5 @@ ${body}
     }
   }
 
-  return { YEAR, DAY, NOW, REPOS, AGENTS, STATES, TIER_NAME, day, fmt, clock, esc, hash, h01, stateAt, recallsAt, tier, events, sentence, icon, sigil, px, agentBadge, card, tilt, Garden };
+  return { DAY, NOW, REPOS, AGENTS, STATES, day, fmt, clock, esc, stateAt, recallsAt, events, sentence, icon, sigil, agentBadge, card, tilt, Garden };
 })();

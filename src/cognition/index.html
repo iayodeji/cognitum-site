@@ -369,7 +369,7 @@ footer small{display:block;margin-top:34px;color:#a99bb0;font-size:13px}
 <script src="shared.js"></script>
 <script>
 "use strict";
-const { REPOS, AGENTS, STATES, NOW, fmt, esc, sentence, icon, agentBadge, card, tilt, Garden } = Cog;
+const { REPOS, AGENTS, NOW, fmt, esc, stateAt, sentence, icon, agentBadge, card, tilt, Garden } = Cog;
 const $ = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const later = (fn, ms) => setTimeout(fn, reduced ? 0 : ms);
@@ -389,23 +389,23 @@ document.querySelectorAll("[data-i]").forEach(el => el.outerHTML = icon(el.datas
 
 /* hero garden, narrated by the brain */
 const repo = REPOS.checkout, mems = repo.records.filter(r => r.kind === "memory");
-let recalls = 0;
 const garden = new Garden($("garden"), {
   records: mems, top: 28, bottom: 18, yaw: -.4,
   onEvent: ev => { $("bub").innerHTML = `<span class="d">${fmt(ev.t)}</span>${sentence(ev)}`; },
   onAmbient: (r, a) => { $("bub").innerHTML = `<span class="d">just now</span>${AGENTS[a].name} recalled <b>${esc(r.title)}</b>`; },
-  onEnd: () => { $("bub").innerHTML = `<span class="d">${fmt(NOW)} · today</span>${mems.filter(r => Cog.stateAt(r) === "upheld").length} lessons upheld. Each one grows when an agent uses it.`; },
+  onEnd: () => { $("bub").innerHTML = `<span class="d">${fmt(NOW)} · today</span>${mems.filter(r => stateAt(r) === "upheld").length} lessons upheld. Each one grows when an agent uses it.`; },
   onPick: () => { location.href = "workspace.html?view=memory"; },
 });
-new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); garden.t = garden.t0; garden.play(11000); } }, { threshold: .3 }).observe($("garden"));
-$("replay").addEventListener("click", () => { garden.t = garden.t0; garden.play(11000); });
+const replay = () => { garden.t = garden.t0; garden.play(11000); };
+new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); replay(); } }, { threshold: .3 }).observe($("garden"));
+$("replay").addEventListener("click", replay);
 
 /* works with */
 $("with").innerHTML = ["cc", "cu", "cx", "gm"].map(a => `<li>${agentBadge(a)}${AGENTS[a].name}</li>`).join("") + `<li style="font:400 10px/1 var(--pix);color:var(--mute)">one shared memory</li>`;
 
 /* how it works: approve the lesson and watch Codex use it three days later */
 const lesson = repo.records.find(r => r.id === "MEM-042");
-let decided = false, touched = false;
+let touched = false;
 function relay(state) {
   const slot = $("slot"), term = $("term");
   $("relay").classList.toggle("on", state === "approved");
@@ -415,9 +415,8 @@ function relay(state) {
     $("relayNote").innerHTML = "Nothing becomes a team rule until someone says yes. Try it.";
     return;
   }
-  decided = true;
   const ok = state === "approved";
-  if (ok) { slot.innerHTML = card(lesson, { tag: "div" }); slot.firstElementChild.classList.add("just"); }
+  if (ok) { slot.innerHTML = card(lesson, "div"); slot.firstElementChild.classList.add("just"); }
   else slot.innerHTML = `<div class="sealed" style="opacity:.55"><span class="seal"><span>Not saved</span><span>MEM-042</span></span><img class="emb" src="brain.png" alt="" style="filter:grayscale(1)"><span class="open"><small>You said no</small><b>${esc(lesson.title)}</b></span></div>`;
   const lines = ok
     ? [["p", 'git commit -m "fix: invoice export"'], ["mem", "Recalled MEM-042 · run tests before every commit"], ["dim", "npm test"], ["ok", "24 passed"], ["ok", "[main 4f2a91c] fix: invoice export"]]
@@ -428,7 +427,7 @@ function relay(state) {
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) { touched = true; relay(b.dataset.r); } });
 relay("waiting");
-new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); later(() => { if (!touched && !decided) relay("approved"); }, 5000); } }, { threshold: .6 }).observe($("slot"));
+new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); later(() => { if (!touched) relay("approved"); }, 5000); } }, { threshold: .6 }).observe($("slot"));
 
 /* workspace frame */
 document.querySelectorAll(".fbar [data-view]").forEach(b => b.addEventListener("click", () => {
@@ -437,7 +436,7 @@ document.querySelectorAll(".fbar [data-view]").forEach(b => b.addEventListener("
 }));
 
 /* the card under the light */
-$("anatCard").innerHTML = card(lesson, { tag: "div" });
+$("anatCard").innerHTML = card(lesson, "div");
 tilt(document.body);
 
 /* the bar knows where you are */

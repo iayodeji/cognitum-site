@@ -410,7 +410,7 @@ dialog[open] .vw .card{animation:lift .6s var(--out)}
 <script src="shared.js"></script>
 <script>
 "use strict";
-const { REPOS, AGENTS, STATES, NOW, DAY, fmt, clock, esc, stateAt, recallsAt, events, sentence, icon, sigil, agentBadge, card, tilt, Garden } = Cog;
+const { REPOS, AGENTS, STATES, NOW, DAY, day, fmt, clock, esc, stateAt, recallsAt, events, sentence, icon, sigil, agentBadge, card, tilt, Garden } = Cog;
 const $ = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const params = new URLSearchParams(location.search);
@@ -455,14 +455,14 @@ function resolve(raw) {
 
 function trailHTML(r, agent) {
   const st = stateAt(r), steps = [];
-  steps.push({ k: "learning", c: STATES.learning.color, v: "Learned", d: r.t.learned, a: r.from, t: esc(r.origin) });
-  if (r.t.approved) steps.push({ k: "upheld", c: STATES.upheld.color, v: "Approved", d: r.t.approved, t: r.you?.approved ? "You said yes, so every agent can use it." : "A maintainer said yes, so every agent can use it." });
+  steps.push({ k: "learning", v: "Learned", d: r.t.learned, a: r.from, t: esc(r.origin) });
+  if (r.t.approved) steps.push({ k: "upheld", v: "Approved", d: r.t.approved, t: r.you?.approved ? "You said yes, so every agent can use it." : "A maintainer said yes, so every agent can use it." });
   const pool = agent ? r.recallList.filter(x => x.agent === agent) : r.recallList, last = pool[pool.length - 1];
-  if (last) steps.push({ k: "upheld", c: STATES.upheld.color, v: "Recalled", d: last.t, a: last.agent, t: `${AGENTS[last.agent].name} used it. ${r.recallList.length} recall${r.recallList.length === 1 ? "" : "s"} so far.` });
-  if (st === "fading") steps.push({ k: "fading", c: STATES.fading.color, v: "Fading", d: r.t.faded, t: esc(r.why) });
-  if (st === "forgotten") steps.push({ k: "forgotten", c: STATES.forgotten.color, v: "Forgotten", d: r.t.forgot, t: esc(r.why) });
-  if (st === "learning") steps.push({ k: "learning", c: STATES.learning.color, v: "Waiting", d: null, t: `<button class="tt" type="button" data-open="${r.id}">Waiting for your yes. Open it to decide.</button>` });
-  return `<ol class="trail" aria-label="How ${esc(r.id)} got here">${steps.map(s => `<li class="k-${s.k}" style="--c:${s.c}"><span class="tv">${s.v}${s.d ? " · " + fmt(s.d) : ""}${s.a ? agentBadge(s.a) : ""}</span>${s.t.startsWith("<button") ? s.t : `<span class="tt">${s.t}</span>`}</li>`).join("")}</ol>`;
+  if (last) steps.push({ k: "upheld", v: "Recalled", d: last.t, a: last.agent, t: `${AGENTS[last.agent].name} used it. ${r.recallList.length} recall${r.recallList.length === 1 ? "" : "s"} so far.` });
+  if (st === "fading") steps.push({ k: "fading", v: "Fading", d: r.t.faded, t: esc(r.why) });
+  if (st === "forgotten") steps.push({ k: "forgotten", v: "Forgotten", d: r.t.forgot, t: esc(r.why) });
+  if (st === "learning") steps.push({ k: "learning", v: "Waiting", t: `<button class="tt" type="button" data-open="${r.id}">Waiting for your yes. Open it to decide.</button>` });
+  return `<ol class="trail" aria-label="How ${esc(r.id)} got here">${steps.map(s => `<li class="k-${s.k}" style="--c:${STATES[s.k].color}"><span class="tv">${s.v}${s.d ? " · " + fmt(s.d) : ""}${s.a ? agentBadge(s.a) : ""}</span>${s.t.startsWith("<button") ? s.t : `<span class="tt">${s.t}</span>`}</li>`).join("")}</ol>`;
 }
 const mini = r => { const st = stateAt(r); return `<button class="mini" type="button" data-open="${r.id}" style="--c:${STATES[st].color}"><span class="art">${sigil(r.topic, 24)}</span><span><small>${r.id} · ${STATES[st].label}</small><b>${esc(r.title)}</b></span></button>`; };
 
@@ -485,24 +485,20 @@ function renderAsk() {
 function turnEl(raw, animate) {
   const a = resolve(raw), el = document.createElement("article"); el.className = "turn";
   const tiles = recs().map(r => `<i data-id="${r.id}" style="--c:${STATES[stateAt(r)].color}"></i>`).join("");
-  const hits = a.ids.length;
+  const readLine = `Read ${recs().length} records · ${a.ids.length} answer${a.ids.length === 1 ? "s" : ""} this`;
   el.innerHTML = `<p class="you">${esc(raw)}</p>
-<div class="read"><span class="tiles">${tiles}</span><span class="rt">${animate && !reduced ? "Reading memory…" : `Read ${recs().length} records · ${hits} answer${hits === 1 ? "s" : ""} this`}</span></div>
-<div class="ans${animate && !reduced ? " hide" : ""}"><span class="who"><img src="brain.png" alt="">Cognitum</span><h2>${esc(a.title)}</h2>${a.copy ? `<p>${a.copy}</p>` : ""}${a.trail ? trailHTML(a.trail, a.agent) : ""}${a.ids.length ? `<div class="srcs">${a.ids.map(id => mini(byId(id))).join("")}</div>` : ""}<div class="follow">${followUps(a).map(p => `<button class="chip" type="button" data-ask="${esc(p)}">${esc(p)}</button>`).join("")}${a.go ? `<button class="chip" type="button" data-go="${a.go}">Open in ${a.go === "skills" ? "Skills" : "Memory"}</button>` : ""}</div></div>`;
+<div class="read"><span class="tiles">${tiles}</span><span class="rt">${animate && !reduced ? "Reading memory…" : readLine}</span></div>
+<div class="ans${animate && !reduced ? " hide" : ""}"><span class="who"><img src="brain.png" alt="">Cognitum</span><h2>${esc(a.title)}</h2>${a.copy ? `<p>${a.copy}</p>` : ""}${a.trail ? trailHTML(a.trail, a.agent) : ""}${a.ids.length ? `<div class="srcs">${a.ids.map(id => mini(byId(id))).join("")}</div>` : ""}<div class="follow">${repo().prompts.filter(p => !current.turns.some(t => t.toLowerCase() === p.toLowerCase())).slice(0, 2).map(p => `<button class="chip" type="button" data-ask="${esc(p)}">${esc(p)}</button>`).join("")}${a.go ? `<button class="chip" type="button" data-go="${a.go}">Open in ${a.go === "skills" ? "Skills" : "Memory"}</button>` : ""}</div></div>`;
   const tilesEl = el.querySelectorAll(".tiles i");
   const done = () => { tilesEl.forEach(t => { t.classList.remove("scan"); if (a.ids.includes(t.dataset.id)) t.classList.add("hit"); }); };
   if (animate && !reduced) {
     tilesEl.forEach((t, i) => setTimeout(() => { t.classList.add("scan"); setTimeout(() => t.classList.remove("scan"), 120); }, i * 38));
     setTimeout(() => {
-      done(); el.querySelector(".rt").textContent = `Read ${recs().length} records · ${hits} answer${hits === 1 ? "s" : ""} this`;
+      done(); el.querySelector(".rt").textContent = readLine;
       const ans = el.querySelector(".ans"); ans.classList.remove("hide"); ans.classList.add("show");
     }, tilesEl.length * 38 + 180);
   } else done();
   return el;
-}
-function followUps(a) {
-  const asked = new Set(current.turns.map(t => t.toLowerCase()));
-  return repo().prompts.filter(p => !asked.has(p.toLowerCase())).slice(0, 2);
 }
 function ask(raw) {
   const q = raw.trim(); if (!q) return;
@@ -529,13 +525,8 @@ function sealed(r) {
 <button class="open" type="button" data-open="${r.id}"><small>From ${AGENTS[r.from].name}</small><b>${esc(r.title)}</b><span>${agentBadge(r.from)}Proposed ${fmt(r.t.learned)}</span></button>
 <span class="acts"><button class="btn" type="button" data-act="approve" data-id="${r.id}">Approve</button><button class="btn ghost" type="button" data-act="reject" data-id="${r.id}">Not this</button></span></div>`;
 }
-function bar(list, barEl, keyEl, words) {
-  const order = ["upheld", "learning", "fading", "forgotten"], n = st => list.filter(r => stateAt(r) === st).length;
-  $(barEl).innerHTML = order.flatMap(st => Array.from({ length: n(st) }, () => `<i class="${st === "learning" ? "hollow" : ""}" style="--c:${STATES[st].color};flex:1"></i>`)).join("");
-  $(keyEl).innerHTML = `<span><b>${list.length}</b>&nbsp;${words}</span>` + order.filter(n).map(st => `<span><i class="dm${st === "learning" ? " hollow" : ""}" style="--c:${STATES[st].color}"></i>${n(st)} ${STATES[st].label.toLowerCase()}</span>`).join("");
-}
-function shelves(kind, host, find) {
-  const q = $(find).value.trim().toLowerCase();
+function shelves(kind) {
+  const id = kind === "skill" ? "skl" : "mem", q = $(id + "Find").value.trim().toLowerCase();
   const list = recs(kind).filter(r => !q || [r.id, r.title, r.rule, r.topic].join(" ").toLowerCase().includes(q));
   const of = st => list.filter(r => stateAt(r) === st);
   const noun = kind === "skill" ? "skill" : "lesson";
@@ -546,8 +537,11 @@ function shelves(kind, host, find) {
   if (of("fading").length) html += `<section class="shelf"><h3>Fading <em>${of("fading").length}</em></h3><p>Not confirmed for a while. Keep it if it’s still true, or let it go.</p><div class="grid">${of("fading").map(r => card(r)).join("")}</div></section>`;
   if (of("forgotten").length) html += `<details class="shelf"${q ? " open" : ""}><summary><h3>Forgotten <em>${of("forgotten").length}</em></h3></summary><p>Let go on purpose, with the reason kept. Agents won’t recall these.</p><div class="grid">${of("forgotten").map(r => card(r)).join("")}</div></details>`;
   if (q && !list.length) html = `<p class="empty" style="margin-top:28px">No ${noun}s match “${esc(q)}”.</p>`;
-  $(host).innerHTML = html;
-  bar(recs(kind), kind === "skill" ? "sklBar" : "memBar", kind === "skill" ? "sklKey" : "memKey", kind === "skill" ? "skills" : "memories");
+  $(id + "Shelves").innerHTML = html;
+  // the collection bar: one segment per card, whatever the search
+  const all = recs(kind), order = ["upheld", "learning", "fading", "forgotten"], n = st => all.filter(r => stateAt(r) === st).length;
+  $(id + "Bar").innerHTML = order.flatMap(st => Array.from({ length: n(st) }, () => `<i class="${st === "learning" ? "hollow" : ""}" style="--c:${STATES[st].color};flex:1"></i>`)).join("");
+  $(id + "Key").innerHTML = `<span><b>${all.length}</b>&nbsp;${kind === "skill" ? "skills" : "memories"}</span>` + order.filter(n).map(st => `<span><i class="dm${st === "learning" ? " hollow" : ""}" style="--c:${STATES[st].color}"></i>${n(st)} ${STATES[st].label.toLowerCase()}</span>`).join("");
 }
 
 /* the garden */
@@ -556,9 +550,9 @@ function renderGarden() {
   const list = recs("memory");
   if (!garden) {
     garden = new Garden($("garden"), {
-      onPick: openCard,
+      records: list, onPick: openCard,
       onTime: t => { $("when").value = Math.round((t - garden.t0) / DAY); $("whenOut").textContent = fmt(t); syncPlay(); },
-      onEvent: ev => say(ev),
+      onEvent: ev => { $("say").innerHTML = `<span class="d">${fmt(ev.t)}</span>${sentence(ev)}`; },
       onEnd: () => { syncPlay(); $("say").innerHTML = `<span class="d">${fmt(NOW)} · now</span>${list.filter(r => stateAt(r) === "upheld").length} upheld, growing each time an agent recalls one.`; },
       onAmbient: (r, a) => { if (!garden.playing) $("say").innerHTML = `<span class="d">just now</span>${AGENTS[a].name} recalled <b>${esc(r.title)}</b>`; },
     });
@@ -569,15 +563,11 @@ function renderGarden() {
     $("legend").innerHTML = ["upheld", "learning", "fading", "forgotten"].map(st => `<button class="chip" type="button" data-show="${st}" aria-pressed="${shown.has(st)}" style="--c:${STATES[st].color}"><i class="dm${st === "learning" ? " hollow" : ""}"></i>${STATES[st].label}<b data-n="${st}"></b></button>`).join("");
     garden.t = garden.t0; garden.play(9000);
   } else garden.setRecords(list);
-  $("legend").querySelectorAll("[data-n]").forEach(b => b.textContent = list.filter(r => stateAt(r) === b.dataset.n).length);
   const n = st => list.filter(r => stateAt(r) === st).length;
+  $("legend").querySelectorAll("[data-n]").forEach(b => b.textContent = n(b.dataset.n));
   $("garden").setAttribute("aria-label", `Memory garden for ${repo().name}: ${n("upheld")} upheld, ${n("learning")} learning, ${n("fading")} fading, ${n("forgotten")} forgotten. Every memory is also listed as a card below.`);
 }
-function say(ev) {
-  const line = sentence(ev);
-  $("say").innerHTML = `<span class="d">${fmt(ev.t)}</span>${line}`;
-}
-function syncPlay() { $("play").innerHTML = icon(garden && garden.playing ? "pause" : "play", 20); $("play").setAttribute("aria-label", garden && garden.playing ? "Pause" : "Replay how it grew"); }
+function syncPlay() { const on = !!garden?.playing; $("play").innerHTML = icon(on ? "pause" : "play", 20); $("play").setAttribute("aria-label", on ? "Pause" : "Replay how it grew"); }
 
 /* activity */
 let agentFilter = null, dayFilter = null, feedLimit = 30, liveTimer = 0, liveCount = 0;
@@ -587,7 +577,7 @@ function renderActivity() {
   const c = k => month.filter(e => e.kind === k).length;
   $("sum").innerHTML = `In the last 30 days, agents recalled memory <b class="l">${c("recalled")} times</b>, learned <b class="n">${c("learned")} new lesson${c("learned") === 1 ? "" : "s"}</b> and let go of <b class="o">${c("forgot")}</b>.`;
   // heatmap: one square a day, Monday at the top
-  const start = (() => { const d = new Date(Cog.day("09-28")); return d.getTime(); })();
+  const start = day("09-28");
   const days = Math.floor((NOW - start) / DAY) + 1, cols = Math.ceil(days / 7);
   const per = {}; ev.forEach(e => { const k = Math.floor((e.t - start) / DAY); (per[k] ||= []).push(e); });
   let cells = "";
@@ -597,7 +587,7 @@ function renderActivity() {
     for (let d = 0; d < 7; d++) {
       const k = w * 7 + d, t = start + k * DAY;
       if (k >= days) { cells += `<span class="blank" style="grid-column:${w + 1};grid-row:${d + 2}"></span>`; continue; }
-      const list = per[k] || [], n = list.length, lv = n === 0 ? 6 : n === 1 ? 28 : n <= 3 ? 48 : n <= 5 ? 72 : 100;
+      const list = per[k] || [], n = list.length, lv = [6, 28, 48, 48, 72, 72][n] ?? 100;
       const fg = list.some(e => e.kind === "forgot");
       cells += `<button type="button" style="grid-column:${w + 1};grid-row:${d + 2};--lv:${lv}%" class="${fg ? "fg" : ""}${k === days - 1 ? " today" : ""}" data-day="${k}" aria-pressed="${dayFilter === k}" title="${WEEK[new Date(t).getUTCDay()]} ${fmt(t)}: ${n} event${n === 1 ? "" : "s"}${fg ? ", something forgotten" : ""}" aria-label="${fmt(t)}: ${n} events"></button>`;
     }
@@ -607,7 +597,7 @@ function renderActivity() {
   $("heat").innerHTML = `<div class="hcol"><div class="hgrid">${cells}</div><div class="hkey"><span>Less <i style="--lv:6%"></i><i style="--lv:28%"></i><i style="--lv:48%"></i><i style="--lv:72%"></i><i style="--lv:100%"></i> More</span><span><i class="fg"></i>Something was forgotten</span></div></div>${most}`;
   // filters
   const counts = a => ev.filter(e => e.agent === a).length;
-  $("afil").innerHTML = `<button class="chip" type="button" data-agent="" aria-pressed="${!agentFilter}">Everyone</button>` + ["cc", "cx", "cu", "gm", "team"].filter(counts).map(a => `<button class="chip" type="button" data-agent="${a}" aria-pressed="${agentFilter === a}">${agentBadge(a)}${a === "team" ? "You and the team" : AGENTS[a].name}</button>`).join("") + (dayFilter !== null ? `<button class="chip" type="button" data-day="clear" aria-pressed="true">${fmt(start + dayFilter * DAY)} ×</button>` : "");
+  $("afil").innerHTML = `<button class="chip" type="button" data-agent="" aria-pressed="${!agentFilter}">Everyone</button>` + ["cc", "cx", "cu", "gm", "team"].filter(counts).map(a => `<button class="chip" type="button" data-agent="${a}" aria-pressed="${agentFilter === a}">${agentBadge(a)}${a === "team" ? "You and the team" : AGENTS[a].name}</button>`).join("") + (dayFilter !== null ? `<button class="chip" type="button" data-day="clear" aria-pressed="true" aria-label="Clear ${fmt(start + dayFilter * DAY)} filter">${fmt(start + dayFilter * DAY)}${icon("x", 12)}</button>` : "");
   const list = ev.filter(e => (!agentFilter || e.agent === agentFilter) && (dayFilter === null || Math.floor((e.t - start) / DAY) === dayFilter));
   let html = "", lastDay = null;
   for (const e of list.slice(0, feedLimit)) {
@@ -651,7 +641,7 @@ function openCard(id) {
   }[st];
   const rel = (r.related || []).map(byId).filter(Boolean);
   $("vw").style.setProperty("--c", c);
-  $("vw").innerHTML = `${card(r, { tag: "div" })}
+  $("vw").innerHTML = `${card(r, "div")}
 <div class="vd"><button class="vx" type="button" data-close aria-label="Close">${icon("x", 20)}</button>
 <h2 id="vTitle">${esc(r.title)}</h2>
 <p class="rule">${esc(r.rule)}</p>
@@ -696,8 +686,8 @@ function counts() {
 function refresh() {
   counts(); renderThreads();
   if (view === "ask") renderAsk();
-  if (view === "memory") { shelves("memory", "memShelves", "memFind"); renderGarden(); }
-  if (view === "skills") shelves("skill", "sklShelves", "sklFind");
+  if (view === "memory") { shelves("memory"); renderGarden(); }
+  if (view === "skills") shelves("skill");
   if (view === "activity") renderActivity();
 }
 function go(next, focus) {
@@ -717,6 +707,8 @@ function setRepo(next) {
 }
 
 /* wiring */
+const newQuestion = () => { current = thread(scope); go("ask"); $("q").focus(); };
+const closeRepo = () => { $("repoMenu").hidden = true; $("repoBtn").setAttribute("aria-expanded", "false"); };
 document.addEventListener("click", e => {
   const t = e.target.closest("button, a"); if (!t) return;
   const d = t.dataset;
@@ -729,20 +721,20 @@ document.addEventListener("click", e => {
   else if (d.thread) { current = threads.find(x => x.id === d.thread) || current; go("ask"); }
   else if (d.glance) go(d.glance === "learning" ? (recs("memory").some(r => stateAt(r) === "learning") ? "memory" : "skills") : "memory");
   else if (d.go) go(d.go);
-  else if (d.repo) { $("repoMenu").hidden = true; $("repoBtn").setAttribute("aria-expanded", "false"); setRepo(d.repo); }
+  else if (d.repo) { closeRepo(); setRepo(d.repo); }
   else if (d.show) { shown.has(d.show) ? shown.delete(d.show) : shown.add(d.show); if (!shown.size) ["learning", "upheld", "fading", "forgotten"].forEach(s => shown.add(s)); $("legend").querySelectorAll("[data-show]").forEach(b => b.setAttribute("aria-pressed", shown.has(b.dataset.show))); garden.setFilter(shown.size === 4 ? null : shown); }
   else if (d.agent !== undefined) { agentFilter = d.agent || null; feedLimit = 30; renderActivity(); }
   else if (d.day !== undefined) { dayFilter = d.day === "clear" || +d.day === dayFilter ? null : +d.day; feedLimit = 30; renderActivity(); }
 });
 $("repoBtn").addEventListener("click", () => { const open = $("repoMenu").hidden; $("repoMenu").hidden = !open; $("repoBtn").setAttribute("aria-expanded", open); if (open) $("repoMenu").querySelector("[aria-selected=true]")?.focus(); });
-document.addEventListener("pointerdown", e => { if (!e.target.closest(".repo")) { $("repoMenu").hidden = true; $("repoBtn").setAttribute("aria-expanded", "false"); } });
-$("newQ").addEventListener("click", () => { current = thread(scope); go("ask"); $("q").focus(); });
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".repo")) closeRepo(); });
+$("newQ").addEventListener("click", newQuestion);
 $("askForm").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
 const grow = () => { const q = $("q"); q.style.height = "auto"; q.style.height = Math.min(160, q.scrollHeight) + "px"; };
 $("q").addEventListener("input", grow);
 $("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(e.target.value); } });
-$("memFind").addEventListener("input", () => shelves("memory", "memShelves", "memFind"));
-$("sklFind").addEventListener("input", () => shelves("skill", "sklShelves", "sklFind"));
+$("memFind").addEventListener("input", () => shelves("memory"));
+$("sklFind").addEventListener("input", () => shelves("skill"));
 $("more").addEventListener("click", () => { feedLimit += 40; renderActivity(); });
 $("play").addEventListener("click", () => { garden.playing ? garden.pause() : garden.play(9000); syncPlay(); });
 $("when").addEventListener("input", e => { const v = +e.target.value, max = +e.target.max; garden.setTime(v >= max ? NOW : garden.t0 + v * DAY); syncPlay(); });
@@ -750,10 +742,10 @@ $("viewer").addEventListener("click", e => { if (e.target === $("viewer")) $("vi
 document.addEventListener("keydown", e => {
   if (e.target.closest("input, textarea, select") || $("viewer").open || e.metaKey || e.ctrlKey || e.altKey) return;
   const tabs = { 1: "ask", 2: "memory", 3: "skills", 4: "activity" };
-  if (tabs[e.key]) { go(tabs[e.key], true); }
-  else if (e.key === "/") { e.preventDefault(); if (view === "ask") $("q").focus(); else ($("v-" + view).querySelector("input[type=search]") || $("q")).focus(); }
-  else if (e.key.toLowerCase() === "n") { e.preventDefault(); current = thread(scope); go("ask"); $("q").focus(); }
-  else if (e.key === "Escape") { $("repoMenu").hidden = true; }
+  if (tabs[e.key]) go(tabs[e.key], true);
+  else if (e.key === "/") { e.preventDefault(); ($("v-" + view).querySelector("input[type=search]") || $("q")).focus(); }
+  else if (e.key.toLowerCase() === "n") { e.preventDefault(); newQuestion(); }
+  else if (e.key === "Escape") closeRepo();
 });
 tilt(document.body);
 
