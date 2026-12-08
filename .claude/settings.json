@@ -5,6 +5,7 @@
       "Bash(npx -y skills add:*)"
     ]
   },
+  "enabledMcpjsonServers": ["weespy"],
   "hooks": {
     "SessionStart": [
       {
