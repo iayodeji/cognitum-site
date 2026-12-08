@@ -4,7 +4,7 @@
   "description": "The Cognitum signup site: one self-contained page, built and deployed to GitHub Pages.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node tests/responsive.cjs"
+    "test": "node tests/responsive.cjs && node tests/cognition.cjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"

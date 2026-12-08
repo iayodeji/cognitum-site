@@ -1,6 +1,6 @@
 // Builds dist/: one self-contained index.html, plus the link-preview image.
 // PAGE_URL is where the site lives; share links and link previews point there.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 
 const PAGE_URL = process.env.PAGE_URL || 'https://iayodeji.github.io/cognitum-site/';
 const root = new URL('..', import.meta.url).pathname;
@@ -27,3 +27,9 @@ mkdirSync(root + 'dist', { recursive: true });
 writeFileSync(root + 'dist/index.html', html);
 if (existsSync(root + 'assets/og.png')) copyFileSync(root + 'assets/og.png', root + 'dist/og.png');
 console.log(`Built dist/index.html (${(html.length / 1024).toFixed(0)} KB) for ${PAGE_URL}`);
+
+// The Cognitum website and its workspace sandbox: plain files, copied as they are.
+mkdirSync(root + 'dist/cognition', { recursive: true });
+for (const f of readdirSync(root + 'src/cognition')) copyFileSync(root + 'src/cognition/' + f, root + 'dist/cognition/' + f);
+for (const f of ['brain.png', 'pocket-brain-hero.png']) copyFileSync(root + 'assets/' + f, root + 'dist/cognition/' + f);
+console.log('Built dist/cognition/ (website and workspace)');

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognitum by LAM Lab: shared memory for coding agents</title>
+<meta name="description" content="You taught it once. Cognitum keeps the lesson. Shared memory for Claude Code, Cursor, Codex and Gemini CLI, with nothing saved until your team approves it.">
+<meta property="og:title" content="Cognitum: you taught it once">
+<meta property="og:description" content="Shared memory for coding agents. Lessons your team approves carry across Claude Code, Cursor, Codex and Gemini CLI.">
+<link rel="icon" href="brain.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* VOICE   plain and quiet; a page about agents that stop forgetting
+   IDEA    memory you can watch grow: lessons rise when they're used, sink when they're let go
+   PICTURE the memory garden, the pixel brain as narrator, one real card under the light
+   COLOUR  plum night; bone daylight for the trust and money part; lilac kept, tape orange let go
+   TYPE    Bricolage Grotesque display, Schibsted Grotesk text, Silkscreen for the brain's small voice
+   LAYOUT  one wide column, one idea per screen, a sticky bar that knows where you are */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;background:var(--bg);scrollbar-color:#4a3d4e transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;caret-color:var(--lilac)}
+::selection{background:var(--lilac);color:var(--bg)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:4px}
+.day :focus-visible{outline-color:#6A4ED6}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1200px,100% - 48px);margin:0 auto}
+h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height:.96;margin:0;text-wrap:balance}
+h2{font-size:clamp(40px,5.6vw,72px)}
+.lede{font-size:clamp(17px,1.5vw,20px);color:var(--soft);margin:18px 0 0;max-width:44ch;text-wrap:pretty}
+
+/* buttons: notched like the brain's pixels, pressed from below */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border:0;background:var(--lilac);color:var(--bg);font:680 17px/1 var(--sans);text-decoration:none;clip-path:var(--notch);box-shadow:inset 0 -5px 0 rgba(0,0,0,.22);transition:transform .12s var(--out),filter .15s ease}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+.btn.small{min-height:40px;padding:0 16px;font-size:15px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+.btn.ink{background:var(--bg);color:var(--bone)}
+.link{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--dusk);text-underline-offset:6px;transition:text-decoration-color .15s ease}
+.link:hover{text-decoration-color:var(--lilac)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(33,27,33,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top .wrap{display:flex;align-items:center;gap:28px;min-height:68px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:780 22px/1 var(--disp);letter-spacing:-.03em}
+.mark img{width:30px;image-rendering:pixelated}
+.nav{display:flex;gap:26px;margin-left:12px}
+.nav a{position:relative;padding:10px 0;text-decoration:none;color:var(--soft);font-size:15px;font-weight:560;transition:color .15s ease}
+.nav a:hover,.nav a[aria-current=true]{color:var(--ink)}
+.nav a::after{content:"";position:absolute;left:50%;bottom:2px;width:6px;height:6px;margin-left:-3px;background:var(--lilac);transform:scale(0);transition:transform .25s var(--out)}
+.nav a[aria-current=true]::after{transform:none}
+.top .end{margin-left:auto;display:flex;align-items:center;gap:18px}
+.top .end a:not(.btn){font-size:15px;font-weight:560;text-decoration:none;color:var(--soft)}
+.top .end a:not(.btn):hover{color:var(--ink)}
+
+/* hero */
+.hero{padding:clamp(36px,6vh,72px) 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(50px,6.6vw,96px)}
+.hero h1 .k{display:block;color:var(--soft)}
+.w{display:inline-block;white-space:nowrap}
+.lt{display:inline-block;transition:color .4s ease,opacity .5s var(--out),font-weight .5s var(--out),font-stretch .5s var(--out)}
+.lt.gone{color:var(--dusk);opacity:.4;font-weight:240;font-stretch:75%}
+.lt.tape{color:var(--tape)}
+.lt.back{color:var(--lilac)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:30px}
+.by{margin:22px 0 0;font-size:14px;color:var(--mute)}
+.by a{color:var(--soft)}
+.gpanel{position:relative;background:#1b161c;clip-path:var(--notch8)}
+.gpanel .cv{position:relative;height:clamp(360px,56vh,560px)}
+.gpanel canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline:none}
+.gpanel canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--lilac)}
+.gbar{display:flex;align-items:flex-end;gap:14px;padding:0 16px 16px}
+.narr{display:flex;align-items:flex-end;gap:12px;flex:1}
+.narr img{width:52px;image-rendering:pixelated;flex:none}
+.bub{position:relative;flex:1;max-width:420px;margin:0 0 30px 4px;padding:10px 13px 11px;background:var(--bone);color:var(--bg);font-size:14.5px;line-height:1.4;box-shadow:4px 0 0 var(--bone),-4px 0 0 var(--bone),0 4px 0 var(--bone),0 -4px 0 var(--bone);min-height:44px}
+.bub::after{content:"";position:absolute;left:-14px;bottom:-4px;width:8px;height:8px;background:var(--bone);box-shadow:-4px 4px 0 var(--bone)}
+.bub b{font-weight:650}
+.bub .d{display:block;font:400 10px/1.6 var(--pix);color:#6A4ED6}
+.gkey{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 14px 82px;font-size:13px;color:var(--soft)}
+.gkey span{display:inline-flex;align-items:center;gap:7px}
+.replay{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0 0 30px;padding:0 12px;border:0;background:color-mix(in srgb,var(--ink) 8%,transparent);font-size:14px;font-weight:600;clip-path:var(--notch)}
+.replay:hover{background:color-mix(in srgb,var(--lilac) 18%,transparent)}
+
+/* works with */
+.with{padding:28px 0 8px}
+.with ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 36px}
+.with li{display:flex;align-items:center;gap:12px;font:700 clamp(22px,2.6vw,32px)/1.1 var(--disp);letter-spacing:-.02em;color:var(--soft)}
+.with li .agent{min-width:30px;height:22px;font-size:10px}
+.with p{margin:0;font:400 10px/1 var(--pix);color:var(--mute);flex-basis:100%}
+
+/* how it works: one correction, three moments */
+.how{padding:clamp(80px,12vh,140px) 0}
+.how h2 span{color:var(--lilac)}
+.relay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px;margin-top:48px;align-items:stretch}
+.step{position:relative;display:flex;flex-direction:column;gap:14px}
+.step>small{display:flex;align-items:center;gap:10px;font:400 10px/1.4 var(--pix);color:var(--mute)}
+.step:not(:last-child)::after{content:"";position:absolute;top:50%;right:-44px;width:44px;height:2px;background:repeating-linear-gradient(90deg,var(--dusk) 0 4px,transparent 4px 8px);transition:background .4s ease}
+.relay.on .step:not(:last-child)::after{background:var(--lilac)}
+.win{flex:1;display:flex;flex-direction:column;gap:12px;padding:18px;background:#1b161c;clip-path:var(--notch8);font-size:15px;line-height:1.45}
+.win .me{align-self:flex-end;max-width:88%;padding:10px 13px;background:var(--lilac);color:var(--bg);font-weight:600;clip-path:var(--notch)}
+.win .ai{color:var(--soft)}
+.term{font:13.5px/1.7 var(--mono);color:#d9d4df}
+.term div{white-space:pre-wrap;min-height:1.7em}
+.term .p::before{content:"$ ";color:var(--lilac)}
+.term .dim{color:#7c7083}
+.term .mem{color:var(--lilac)}
+.term .ok{color:var(--bone)}
+.term .bad{color:var(--tape)}
+.term .ln{opacity:0;transform:translateY(4px);transition:opacity .35s var(--out),transform .35s var(--out)}
+.term .ln.on{opacity:1;transform:none}
+.slot{flex:1;display:grid;place-items:center;padding:18px;background:#1b161c;clip-path:var(--notch8)}
+.slot .card,.slot .sealed{max-width:210px}
+.relay-note{margin:26px 0 0;color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.relay-note button{border:0;background:none;padding:0;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--dusk);text-underline-offset:5px}
+
+/* the workspace, live */
+.ws{padding:clamp(60px,10vh,120px) 0 clamp(80px,12vh,140px)}
+.ws .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 40px}
+.frame{margin-top:36px;background:var(--rail);clip-path:var(--notch8)}
+.fbar{display:flex;align-items:center;gap:6px;padding:10px;overflow-x:auto;scrollbar-width:none}
+.fbar button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:600;font-size:15px;white-space:nowrap;clip-path:var(--notch);transition:background-color .15s ease,color .15s ease}
+.fbar button:hover{color:var(--ink)}
+.fbar button[aria-pressed=true]{background:var(--raise2);color:var(--ink)}
+.fbar button[aria-pressed=true] .px{color:var(--lilac)}
+.fbar a{margin-left:auto;font-size:14px;color:var(--soft);white-space:nowrap;padding:0 8px}
+.frame iframe{display:block;width:100%;height:min(780px,82vh);border:0;background:var(--bg)}
+.ws .note{margin:14px 0 0;font-size:14px;color:var(--mute)}
+
+/* daylight: trust, price, questions */
+.day{--ink2:#2a2129;--soft2:#5d4f58;--lil2:#6A4ED6;background:var(--bone);color:var(--ink2)}
+.day .lede{color:var(--soft2)}
+.trust{padding:clamp(80px,12vh,140px) 0 clamp(60px,8vh,100px)}
+.anat{display:grid;grid-template-columns:minmax(0,1fr) 280px minmax(0,1fr);grid-template-rows:repeat(3,auto);gap:22px 64px;align-items:center;margin-top:56px}
+.anat .hold{grid-column:2;grid-row:1/4;display:grid;place-items:center}
+.anat .card{max-width:280px;box-shadow:none;filter:drop-shadow(0 24px 30px rgba(42,33,41,.28))}
+.anat .card .c-title{font-size:24px}
+.call{position:relative;max-width:34ch}
+.call b{display:block;font:720 24px/1.1 var(--disp);letter-spacing:-.02em;margin-bottom:6px}
+.call p{margin:0;color:var(--soft2);font-size:16px}
+.call::after{content:"";position:absolute;top:14px;width:52px;height:2px;background:repeating-linear-gradient(90deg,var(--ink2) 0 4px,transparent 4px 8px)}
+.call::before{content:"";position:absolute;top:10px;width:10px;height:10px;transform:rotate(45deg);background:var(--lil2)}
+.call.left{grid-column:1;justify-self:end;text-align:right}
+.call.left::after{right:-62px}.call.left::before{right:-70px}
+.call.right{grid-column:3;justify-self:start}
+.call.right::after{left:-62px}.call.right::before{left:-70px}
+.price{padding:clamp(60px,8vh,100px) 0}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px;align-items:stretch}
+.plan{display:flex;flex-direction:column;gap:10px;padding:28px 26px}
+.plan.pro{background:#E3D9FB;clip-path:var(--notch8)}
+.plan h3{margin:0;font:650 17px/1.2 var(--sans)}
+.plan .amt{font:760 clamp(52px,6vw,80px)/.9 var(--disp);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.plan .amt small{font:600 18px/1 var(--sans);letter-spacing:0;color:var(--soft2)}
+.plan p{margin:0;color:var(--soft2)}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.plan:not(.pro) .btn{background:var(--ink2);color:var(--bone)}
+.allplans{margin-top:20px}
+.faq{padding:clamp(40px,6vh,80px) 0 clamp(80px,12vh,140px)}
+.faq .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px}
+.qs{display:grid;gap:6px}
+.qs details{clip-path:var(--notch);transition:background-color .2s ease}
+.qs details[open]{background:rgba(106,78,214,.08)}
+.qs summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px;padding:12px 18px;cursor:pointer;font:700 clamp(19px,1.9vw,23px)/1.2 var(--disp);letter-spacing:-.015em}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary:hover{color:var(--lil2)}
+.qs summary .px{color:var(--lil2);transition:transform .25s var(--out)}
+.qs details[open] summary .px{transform:rotate(45deg)}
+.qs details p{margin:0;padding:0 18px 20px;color:var(--soft2);max-width:60ch}
+.qs a{color:var(--ink2);text-decoration-color:var(--lil2);text-underline-offset:4px}
+
+/* the end: the brain on its floor */
+.outro{position:relative;padding:clamp(90px,14vh,160px) 0 150px;overflow:hidden}
+.outro h2{font-size:clamp(44px,7vw,96px);max-width:14ch}
+.outro h2 span{color:var(--lilac)}
+.outro .cta{margin-top:34px}
+.floor{position:absolute;left:0;right:0;bottom:0;height:96px;display:grid;grid-template-rows:24px 24px 24px 1fr;pointer-events:none}
+.floor i:nth-child(1){background:conic-gradient(from 90deg at 4px 4px,transparent 75%,var(--floor) 0) 0 0/12px 12px}
+.floor i:nth-child(2){background:conic-gradient(from 90deg at 4px 4px,transparent 75%,var(--floor) 0) 0 0/8px 8px}
+.floor i:nth-child(3){background:conic-gradient(var(--floor) 25%,transparent 0 50%,var(--floor) 0 75%,transparent 0) 0 0/8px 8px}
+.floor i:nth-child(4){background:var(--floor)}
+.outro .pal{position:absolute;right:max(6vw,24px);bottom:44px;width:clamp(96px,11vw,150px);image-rendering:pixelated}
+footer{background:var(--floor);padding:10px 0 40px;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:30px}
+footer h3{font:400 10px/1 var(--pix);color:var(--soft);margin:12px 0 14px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{text-decoration:none;color:var(--soft)}
+footer a:hover{color:var(--ink)}
+footer .co{color:var(--soft);max-width:30ch}
+footer .co p{margin:8px 0 0}
+footer small{display:block;margin-top:34px;color:#a99bb0;font-size:13px}
+
+@media (max-width:1020px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr)}
+ .nav{display:none}
+ .relay{grid-template-columns:minmax(0,1fr);gap:40px;max-width:560px}
+ .step:not(:last-child)::after{top:auto;bottom:-40px;right:auto;left:28px;width:2px;height:40px;background:repeating-linear-gradient(180deg,var(--dusk) 0 4px,transparent 4px 8px)}
+ .relay.on .step:not(:last-child)::after{background:var(--lilac)}
+ .anat{display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+ .anat .hold{order:-1;align-self:stretch;place-items:start}
+ .anat .card{max-width:250px}
+ .call.left,.call.right{grid-column:1;justify-self:start;text-align:left;padding-left:24px}
+ .call::after{display:none}
+ .call.left::before,.call.right::before{left:0;right:auto;top:9px}
+ .plans{grid-template-columns:minmax(0,1fr);max-width:520px}
+ .faq .wrap{grid-template-columns:minmax(0,1fr)}
+ footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+ footer .co{grid-column:1/-1}
+}
+@media (max-width:560px){
+ .wrap{width:calc(100% - 36px)}
+ .top .end a:not(.btn){display:none}
+ .gkey{padding-left:16px}
+ .narr img{width:40px}
+ .bub{margin-bottom:22px}
+ .replay{margin-bottom:22px}
+ .gbar{flex-wrap:wrap}
+ .frame iframe{height:720px}
+ .gpanel .cv{height:clamp(320px,92vw,420px)}
+ .fbar a{display:none}
+ .outro .pal{width:84px;bottom:40px}
+ .outro{padding-bottom:170px}
+ .win,.slot{padding:14px}
+ .term{font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <a class="mark" href="#top"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
+  <nav class="nav" aria-label="Sections">
+   <a href="#how">How it works</a>
+   <a href="#workspace">Workspace</a>
+   <a href="#trust">Your call</a>
+   <a href="#pricing">Pricing</a>
+   <a href="https://www.lamlab.ai/docs">Docs</a>
+  </nav>
+  <div class="end"><a href="https://www.lamlab.ai/sign-in">Sign in</a><a class="btn small" href="https://www.lamlab.ai/start?intent=personal">Start free</a></div>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="top" aria-labelledby="hero-h">
+ <div class="wrap">
+  <div>
+   <h1 id="hero-h"><span>You taught it once.</span> <span class="k" id="keeps">Cognitum keeps the lesson.</span></h1>
+   <p class="lede">Shared memory for coding agents. The lessons your team approves carry across Claude Code, Cursor, Codex and Gemini CLI.</p>
+   <div class="cta"><a class="btn" href="https://www.lamlab.ai/start?intent=personal">Try Cognitum free</a><a class="link" href="workspace.html">Explore the workspace</a></div>
+   <p class="by">By <a href="https://www.lamlab.ai/">LAM Lab</a> · <a href="https://www.lamlab.ai/cognition/install">Setup and supported agents</a></p>
+  </div>
+  <figure class="gpanel" style="margin:0" aria-labelledby="g-cap">
+   <div class="cv"><canvas id="garden" tabindex="0" role="img" aria-label="A memory garden for a sample repository. Lessons appear as diamonds that grow taller each time an agent recalls them, sink in orange when forgotten, and stay pale while they wait for approval."></canvas></div>
+   <figcaption class="sr" id="g-cap">How a sample repository’s memory grew from October to today</figcaption>
+   <div class="gbar">
+    <div class="narr"><img src="pocket-brain-hero.png" alt="" width="52" height="59"><p class="bub" id="bub" aria-live="polite"><span class="d">checkout-service</span>Watch what this repository learned.</p></div>
+    <button class="replay" id="replay" type="button"><span data-i="play" data-s="10"></span>Replay</button>
+   </div>
+   <div class="gkey" aria-hidden="true"><span><i class="dm" style="--c:#C9B6FF"></i>Upheld, taller with every recall</span><span><i class="dm hollow" style="--c:#F2EBDD"></i>Learning</span><span><i class="dm" style="--c:#E4A09E"></i>Fading</span><span><i class="dm" style="--c:#FF8A3D"></i>Forgotten</span></div>
+  </figure>
+ </div>
+</section>
+
+<section class="with" aria-label="Works with">
+ <div class="wrap"><ul id="with"></ul></div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-h">
+ <div class="wrap">
+  <h2 id="how-h">Correct it once. <span>Every agent remembers.</span></h2>
+  <p class="lede">New session, different agent, same repository. It already knows.</p>
+  <div class="relay" id="relay">
+   <div class="step"><small><span class="agent" style="--a:#E8AE8C">CC</span>Monday · Claude Code</small>
+    <div class="win"><p class="me" style="margin:0">Don’t commit before npm test passes.</p><p class="ai" style="margin:0">Got it. I’ll suggest that as a lesson for checkout-service.</p></div></div>
+   <div class="step"><small><span class="agent" style="--a:#C9B6FF">TM</span>Monday · your review</small>
+    <div class="slot" id="slot"></div></div>
+   <div class="step"><small><span class="agent" style="--a:#F2EBDD">CX</span>Thursday · Codex</small>
+    <div class="win term" id="term" aria-live="polite"></div></div>
+  </div>
+  <p class="relay-note" id="relayNote">Nothing becomes a team rule until someone says yes. Try it.</p>
+ </div>
+</section>
+
+<section class="ws" id="workspace" aria-labelledby="ws-h">
+ <div class="wrap">
+  <div class="head"><div><h2 id="ws-h">Somewhere to ask. Something to check.</h2><p class="lede">Ask why an agent did something, then open the lesson behind the answer.</p></div></div>
+  <div class="frame">
+   <div class="fbar" role="group" aria-label="Show in the workspace">
+    <button type="button" data-view="conversation" aria-pressed="false"><span data-i="ask"></span>Ask</button>
+    <button type="button" data-view="memory" aria-pressed="true"><span data-i="memory"></span>Memory</button>
+    <button type="button" data-view="skills" aria-pressed="false"><span data-i="skills"></span>Skills</button>
+    <button type="button" data-view="activity" aria-pressed="false"><span data-i="activity"></span>Activity</button>
+    <a href="workspace.html" class="link">Open full screen</a>
+   </div>
+   <iframe id="wsFrame" title="Cognitum workspace, a sample with made-up records" loading="lazy" src="workspace.html?embed=1&amp;view=memory"></iframe>
+  </div>
+  <p class="note">A read-only sample with made-up records. Nothing you change in it is saved.</p>
+ </div>
+</section>
+
+<div class="day">
+ <section class="trust" id="trust" aria-labelledby="trust-h">
+  <div class="wrap">
+   <h2 id="trust-h">Your project. Your call.</h2>
+   <p class="lede">The assistant can explain what’s saved. It can’t turn a suggestion into a team rule on its own.</p>
+   <div class="anat">
+    <div class="hold" id="anatCard"></div>
+    <div class="call left" style="grid-row:1"><b>Approval first</b><p>A correction becomes guidance only when someone approves it.</p></div>
+    <div class="call right" style="grid-row:2"><b>One repository</b><p>Ask inside the project you mean, not across unrelated ones.</p></div>
+    <div class="call left" style="grid-row:3"><b>A record you can open</b><p>See the original lesson, who approved it, and every time an agent used it.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="price" id="pricing" aria-labelledby="price-h">
+  <div class="wrap">
+   <h2 id="price-h">Free to start. Pay when it sticks.</h2>
+   <p class="lede">Try it on one repository. Upgrade when your agents stop repeating mistakes.</p>
+   <div class="plans">
+    <div class="plan"><h3>Free</h3><div class="amt">$0</div><p>25 new skills a month</p><a class="btn small" href="https://www.lamlab.ai/start?intent=personal">Start free</a></div>
+    <div class="plan pro"><h3>Pro</h3><div class="amt">$9.99<small>/mo</small></div><p>Unlimited · 14 days free</p><a class="btn small ink" href="https://www.lamlab.ai/pricing">Try Pro</a></div>
+    <div class="plan"><h3>Teams</h3><div class="amt">$199</div><p>Managed rollout for 5 or more people</p><a class="btn small" href="https://www.lamlab.ai/pricing">Talk to us</a></div>
+   </div>
+   <a class="link allplans" href="https://www.lamlab.ai/pricing">See all plans</a>
+  </div>
+ </section>
+
+ <section class="faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+   <div><h2 id="faq-h" style="font-size:clamp(36px,4.4vw,56px)">A few practical questions.</h2><p class="lede">Setting up? <a class="link" style="min-height:0" href="https://www.lamlab.ai/cognition/install">Read the guide.</a></p></div>
+   <div class="qs">
+    <details><summary>Which coding agents can I connect?<span data-i="plus"></span></summary><p>Claude Code, Cursor, Codex and Gemini CLI. Follow the <a href="https://www.lamlab.ai/cognition/install">current setup guide</a> for your agent.</p></details>
+    <details><summary>What does the installer change?<span data-i="plus"></span></summary><p>It updates agent configuration and adds managed instructions. Depending on the agent it can also write local credentials, a proxy and an install receipt. Review the current guide before connecting.</p></details>
+    <details><summary>Does every correction get saved?<span data-i="plus"></span></summary><p>No. You review the proposed lesson and decide whether to approve it. You can also manage or remove individual lessons.</p></details>
+    <details><summary>What does it cost?<span data-i="plus"></span></summary><p>There are Free, Pro and Teams plans. <a href="https://www.lamlab.ai/pricing">Compare them</a> for details.</p></details>
+    <details><summary>Is Ask Cognitum live?<span data-i="plus"></span></summary><p>Not in the live product yet. The workspace on this page is a separate, read-only prototype with sample records.</p></details>
+   </div>
+  </div>
+ </section>
+</div>
+
+<section class="outro" aria-labelledby="end-h">
+ <div class="wrap">
+  <h2 id="end-h">Give your agents a memory <span>they can share.</span></h2>
+  <div class="cta"><a class="btn" href="https://www.lamlab.ai/start?intent=personal">Start free</a><a class="link" href="https://www.lamlab.ai/cognition/install">Read the setup guide</a></div>
+ </div>
+ <div class="floor" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <img class="pal" src="pocket-brain-hero.png" alt="" width="150" height="170">
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <div class="co"><a class="mark" href="#top"><img src="brain.png" alt="" width="30" height="26">Cognitum</a><p>Shared memory for coding agents. By LAM Lab.</p></div>
+  <div><h3>Product</h3><ul><li><a href="#how">How it works</a></li><li><a href="#workspace">Workspace</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">Questions</a></li></ul></div>
+  <div><h3>Developers</h3><ul><li><a href="https://www.lamlab.ai/docs">Docs</a></li><li><a href="https://www.lamlab.ai/cognition/install">Installer</a></li><li><a href="https://www.lamlab.ai/science">Science</a></li><li><a href="https://www.lamlab.ai/sign-in">Sign in</a></li></ul></div>
+  <div><h3>Company</h3><ul><li><a href="https://www.lamlab.ai/">LAM Lab</a></li><li><a href="https://www.lamlab.ai/privacy">Privacy</a></li><li><a href="https://www.lamlab.ai/terms">Terms</a></li><li><a href="https://www.lamlab.ai/cognitum/what-we-did.html">What we did</a></li></ul></div>
+ </div>
+ <div class="wrap"><small>© 2026 LAM Lab · Design preview</small></div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+"use strict";
+const { REPOS, AGENTS, STATES, NOW, fmt, esc, sentence, icon, agentBadge, card, tilt, Garden } = Cog;
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const later = (fn, ms) => setTimeout(fn, reduced ? 0 : ms);
+document.querySelectorAll("[data-i]").forEach(el => el.outerHTML = icon(el.dataset.i, +(el.dataset.s || 20)));
+
+/* the headline: the lesson comes back, letter by letter, in lilac */
+(() => {
+  const el = $("keeps"), text = el.textContent; el.textContent = ""; el.setAttribute("aria-label", text);
+  const ls = [];
+  text.split(" ").forEach((word, i, all) => {
+    const w = document.createElement("span"); w.className = "w"; w.setAttribute("aria-hidden", "true");
+    [...word].forEach(ch => { const l = document.createElement("span"); l.className = "lt gone"; l.textContent = ch; w.append(l); ls.push(l); });
+    el.append(w); if (i < all.length - 1) el.append(" ");
+  });
+  ls.forEach((l, k) => later(() => l.className = "lt back", 500 + k * 45));
+})();
+
+/* hero garden, narrated by the brain */
+const repo = REPOS.checkout, mems = repo.records.filter(r => r.kind === "memory");
+let recalls = 0;
+const garden = new Garden($("garden"), {
+  records: mems, top: 28, bottom: 18, yaw: -.4,
+  onEvent: ev => { $("bub").innerHTML = `<span class="d">${fmt(ev.t)}</span>${sentence(ev)}`; },
+  onAmbient: (r, a) => { $("bub").innerHTML = `<span class="d">just now</span>${AGENTS[a].name} recalled <b>${esc(r.title)}</b>`; },
+  onEnd: () => { $("bub").innerHTML = `<span class="d">${fmt(NOW)} · today</span>${mems.filter(r => Cog.stateAt(r) === "upheld").length} lessons upheld. Each one grows when an agent uses it.`; },
+  onPick: () => { location.href = "workspace.html?view=memory"; },
+});
+new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); garden.t = garden.t0; garden.play(11000); } }, { threshold: .3 }).observe($("garden"));
+$("replay").addEventListener("click", () => { garden.t = garden.t0; garden.play(11000); });
+
+/* works with */
+$("with").innerHTML = ["cc", "cu", "cx", "gm"].map(a => `<li>${agentBadge(a)}${AGENTS[a].name}</li>`).join("") + `<li style="font:400 10px/1 var(--pix);color:var(--mute)">one shared memory</li>`;
+
+/* how it works: approve the lesson and watch Codex use it three days later */
+const lesson = repo.records.find(r => r.id === "MEM-042");
+let decided = false, touched = false;
+function relay(state) {
+  const slot = $("slot"), term = $("term");
+  $("relay").classList.toggle("on", state === "approved");
+  if (state === "waiting") {
+    slot.innerHTML = `<div class="sealed"><span class="seal"><span>New lesson</span><span>MEM-042</span></span><img class="emb" src="brain.png" alt=""><span class="open" style="cursor:default"><small>From Claude Code</small><b>${esc(lesson.title)}</b></span><span class="acts"><button class="btn small" type="button" data-r="approved">Approve</button><button class="btn small ghost" type="button" data-r="rejected" style="background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);box-shadow:none">Not this</button></span></div>`;
+    term.innerHTML = `<div class="p">git commit -m "fix: invoice export"</div><div class="dim">Waiting on Monday’s decision…</div>`;
+    $("relayNote").innerHTML = "Nothing becomes a team rule until someone says yes. Try it.";
+    return;
+  }
+  decided = true;
+  const ok = state === "approved";
+  if (ok) { slot.innerHTML = card(lesson, { tag: "div" }); slot.firstElementChild.classList.add("just"); }
+  else slot.innerHTML = `<div class="sealed" style="opacity:.55"><span class="seal"><span>Not saved</span><span>MEM-042</span></span><img class="emb" src="brain.png" alt="" style="filter:grayscale(1)"><span class="open"><small>You said no</small><b>${esc(lesson.title)}</b></span></div>`;
+  const lines = ok
+    ? [["p", 'git commit -m "fix: invoice export"'], ["mem", "Recalled MEM-042 · run tests before every commit"], ["dim", "npm test"], ["ok", "24 passed"], ["ok", "[main 4f2a91c] fix: invoice export"]]
+    : [["p", 'git commit -m "fix: invoice export"'], ["dim", "[main 4f2a91c] fix: invoice export"], ["bad", "3 tests failing on main"], ["bad", "Same mistake as Monday."]];
+  term.innerHTML = lines.map(([c, t]) => `<div class="ln ${c}">${esc(t)}</div>`).join("");
+  [...term.children].forEach((d, i) => later(() => d.classList.add("on"), 500 + i * 420));
+  $("relayNote").innerHTML = (ok ? "Approved once on Monday. Codex used it on Thursday without being told." : "Without the lesson, Thursday repeats Monday.") + ` <button type="button" data-r="waiting">Try it again</button>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) { touched = true; relay(b.dataset.r); } });
+relay("waiting");
+new IntersectionObserver(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); later(() => { if (!touched && !decided) relay("approved"); }, 5000); } }, { threshold: .6 }).observe($("slot"));
+
+/* workspace frame */
+document.querySelectorAll(".fbar [data-view]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".fbar [data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("wsFrame").src = "workspace.html?embed=1&view=" + b.dataset.view;
+}));
+
+/* the card under the light */
+$("anatCard").innerHTML = card(lesson, { tag: "div" });
+tilt(document.body);
+
+/* the bar knows where you are */
+const links = [...document.querySelectorAll(".nav a[href^='#']")];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id));
+}), { rootMargin: "-45% 0px -50% 0px" });
+["top", "how", "workspace", "trust", "pricing", "faq"].forEach(id => spy.observe($(id)));
+</script>
+</body>
+</html>

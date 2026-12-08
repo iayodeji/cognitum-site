@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Workspace · Cognitum</title>
+<link rel="icon" href="brain.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* The workspace: a sample of what a repository remembers.
+   Operate surface. Plum night, lilac for what is kept, tape orange for what is let go,
+   bone for what is new. Pixel details from the brain; cards for the collection. */
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scrollbar-color:#4a3d4e transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;caret-color:var(--lilac)}
+::selection{background:var(--lilac);color:var(--bg)}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+[hidden]{display:none!important}
+.px{flex:none;display:block}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;z-index:99;left:12px;top:-60px;padding:10px 14px;background:var(--lilac);color:var(--bg);font-weight:650;text-decoration:none}
+.skip:focus{top:12px}
+kbd{font:400 10px/1 var(--pix);color:var(--mute);padding:4px 5px 3px;background:color-mix(in srgb,var(--ink) 7%,transparent);clip-path:var(--notch)}
+
+/* shell */
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.rail{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:18px;padding:20px 16px 16px;background:var(--rail);overflow-y:auto;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 4px;text-decoration:none;font:780 21px/1 var(--disp);letter-spacing:-.03em}
+.brand img{width:30px;image-rendering:pixelated}
+.repo{position:relative}
+.repo-btn{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;background:var(--raise);text-align:left;clip-path:var(--notch);transition:background-color .15s ease}
+.repo-btn:hover{background:var(--raise2)}
+.repo-btn .px{color:var(--lilac)}
+.repo-btn span{flex:1}
+.repo-btn small{display:block;font:400 10px/1.4 var(--pix);color:var(--mute)}
+.repo-btn b{display:block;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repo-btn[aria-expanded=true] .px:last-child{transform:rotate(180deg)}
+.repo-menu{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);padding:6px;background:var(--raise2);clip-path:var(--notch);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.repo-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px;border:0;background:none;text-align:left;font-weight:600}
+.repo-menu button:hover,.repo-menu button[aria-selected=true]{background:color-mix(in srgb,var(--lilac) 14%,transparent)}
+.repo-menu small{font:400 10px/1 var(--pix);color:var(--mute)}
+.new{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;background:var(--lilac);color:var(--bg);font-weight:680;clip-path:var(--notch);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);transition:transform .12s var(--out),filter .15s ease}
+.new:hover{filter:brightness(1.06)}
+.new:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.nav{display:grid;gap:2px}
+.tab{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--soft);font-weight:600;font-size:15px;text-align:left;clip-path:var(--notch);transition:background-color .15s ease,color .15s ease}
+.tab:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tab[aria-current=page]{color:var(--ink);background:var(--raise2)}
+.tab[aria-current=page] .px{color:var(--lilac)}
+.tab span{flex:1}
+.tab em{font:normal 600 12px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--mute)}
+.tab .wait{display:inline-flex;align-items:center;gap:5px;font:400 10px/1 var(--pix);color:var(--bg);background:var(--bone);padding:4px 6px 3px;clip-path:var(--notch)}
+.recent h2{font:400 10px/1 var(--pix);color:var(--mute);margin:0 0 8px;padding:0 12px}
+.recent button,.mrecent button{display:block;width:100%;padding:8px 12px;border:0;background:none;text-align:left;color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:var(--notch)}
+.recent button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.recent button[aria-current=true]{color:var(--ink);background:color-mix(in srgb,var(--lilac) 10%,transparent)}
+.recent p{padding:0 12px;margin:0;color:var(--mute);font-size:14px}
+.rail-foot{margin-top:auto;display:grid;gap:12px;padding:0 4px}
+.rail-foot a{display:flex;align-items:center;gap:10px;padding:8px 8px;text-decoration:none;color:var(--soft);font-size:14px}
+.rail-foot a:hover{color:var(--ink)}
+.sample{display:flex;align-items:center;gap:8px;margin:0;padding:10px 8px 0;font:400 12.5px/1.45 var(--sans);color:var(--mute)}
+.sample i{width:6px;height:6px;background:var(--lilac);flex:none}
+.embedded .rail-foot a{display:none}
+
+main{min-width:0;outline:none}
+.view{padding:36px clamp(20px,4vw,56px) 72px;max-width:1240px;margin:0 auto}
+.vhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px;margin-bottom:22px}
+.vhead h1{font:760 clamp(36px,4.6vw,56px)/.96 var(--disp);letter-spacing:-.035em;margin:0}
+.vhead p{margin:8px 0 0;color:var(--soft);font-size:16px;max-width:52ch}
+
+/* buttons shared */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:0;background:var(--lilac);color:var(--bg);font-weight:680;font-size:14px;clip-path:var(--notch);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22);transition:transform .12s var(--out),filter .15s ease}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}
+.btn.ghost{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);box-shadow:none}
+.btn.ghost:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.btn.warn{background:color-mix(in srgb,var(--tape) 18%,transparent);color:#ffc49c;box-shadow:none}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;border:0;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-size:14px;font-weight:560;clip-path:var(--notch);transition:background-color .15s ease,transform .12s var(--out)}
+.chip:hover{background:color-mix(in srgb,var(--lilac) 18%,transparent)}
+.chip:active{transform:translateY(1px)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=false] .dm{opacity:.45}
+/* ask */
+.ask{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;max-width:860px;padding-bottom:0}
+.land{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4vh 0 28px}
+.land .mascot{width:88px;image-rendering:pixelated;margin:0 0 18px -6px;animation:bob 3.2s var(--out) infinite}
+@keyframes bob{0%,100%{transform:none}45%{transform:translateY(-6px)}}
+.land h1{font:760 clamp(34px,5vw,58px)/.98 var(--disp);letter-spacing:-.035em;margin:0;max-width:16ch;text-wrap:balance}
+.land h1 span{color:var(--lilac)}
+.glance{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.glance .chip{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 45%,transparent)}
+.glance .chip:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.glance b{font-variant-numeric:tabular-nums}
+.composer{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:14px 0 18px;background:var(--bg)}
+.landing{justify-content:center}
+.landing .land{flex:none}
+.landing .composer{position:static;margin-top:0;padding-top:22px}
+.box{display:flex;align-items:flex-end;gap:10px;padding:10px 10px 10px 16px;background:var(--raise);clip-path:var(--notch8);transition:background-color .15s ease}
+.box:focus-within{background:var(--raise2)}
+.box textarea{flex:1;resize:none;border:0;background:none;padding:9px 0;font-size:16px;line-height:1.45;max-height:160px;outline:none}
+.box textarea::placeholder{color:var(--mute)}
+.box .btn{min-height:44px}
+.cmeta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font:400 12.5px/1.4 var(--sans);color:var(--mute)}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mrecent{display:none}
+.convo{display:grid;gap:44px;padding-top:12px}
+.turn{display:grid;gap:16px;animation:rise .4s var(--out)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.you{justify-self:end;max-width:min(78%,520px);margin:0;padding:12px 16px;background:var(--lilac);color:var(--bg);font-weight:600;font-size:16px;clip-path:var(--notch8)}
+.read{display:flex;align-items:center;gap:12px;font:400 10px/1.4 var(--pix);color:var(--mute)}
+.tiles{display:flex;flex-wrap:wrap;gap:3px;max-width:60%}
+.tiles i{width:9px;height:12px;background:color-mix(in srgb,var(--ink) 10%,transparent);transition:background-color .2s ease,transform .2s var(--out)}
+.tiles i.scan{background:var(--ink);transform:translateY(-2px)}
+.tiles i.hit{background:var(--c)}
+.ans{display:grid;gap:14px}
+.who{display:flex;align-items:center;gap:8px;font:400 10px/1 var(--pix);color:var(--lilac)}
+.who img{width:22px;image-rendering:pixelated}
+.ans h2{font:720 clamp(26px,3vw,34px)/1.08 var(--disp);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.ans>p{margin:0;font-size:17px;line-height:1.55;color:var(--soft);max-width:62ch}
+.ans>p b{color:var(--ink);font-weight:600}
+.hide{opacity:0}
+.show{animation:rise .45s var(--out) both}
+/* the evidence trail: how a lesson got here */
+.trail{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;position:relative}
+.trail li{position:relative;padding:28px 18px 0 0;display:grid;gap:6px;align-content:start}
+.trail li::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:color-mix(in srgb,var(--lilac) 40%,transparent)}
+.trail li:last-child::before{right:auto;width:12px}
+.trail li::after{content:"";position:absolute;left:1px;top:4px;width:10px;height:10px;transform:rotate(45deg);background:var(--c)}
+.trail li.k-learning::after{background:var(--bg);box-shadow:inset 0 0 0 2px var(--c)}
+.trail .tv{display:flex;align-items:center;gap:8px;font:400 10px/1 var(--pix);color:var(--c)}
+.trail .tt{font-size:14px;line-height:1.45;color:var(--soft)}
+.trail button.tt{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--dusk);text-underline-offset:4px}
+.srcs{display:flex;flex-wrap:wrap;gap:10px}
+.mini{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border:0;background:var(--raise);text-align:left;clip-path:var(--notch8);transition:background-color .15s ease,transform .15s var(--out)}
+.mini:hover{background:var(--raise2);transform:translateY(-2px)}
+.mini .art{width:40px;height:48px;display:grid;place-items:center;background:var(--dith);--d:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 0 0 2px var(--c);color:var(--c)}
+.mini small{display:block;font:400 9px/1.4 var(--pix);color:var(--mute)}
+.mini b{display:block;font-weight:650;font-size:14px;max-width:24ch}
+.follow{display:flex;flex-wrap:wrap;gap:8px}
+.follow .chip{min-height:34px;font-size:13px}
+
+/* memory garden */
+.garden{background:#1b161c;clip-path:var(--notch8)}
+.stage{position:relative;height:clamp(380px,58vh,580px);overflow:hidden}
+.garden canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline:none}
+.garden canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--lilac)}
+.legend{position:absolute;left:16px;top:16px;right:16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:none}
+.legend .chip{flex:none}
+.legend .chip{pointer-events:auto;min-height:34px;font-size:13px;background:rgba(27,22,28,.82)}
+.legend .chip[aria-pressed=true]{background:rgba(42,34,43,.95);color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent)}
+.legend .chip b{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:600}
+.hint{position:absolute;right:16px;bottom:12px;font:400 10px/1.4 var(--pix);color:var(--mute);pointer-events:none;text-align:right}
+.gfoot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:12px 28px;padding:14px 16px 16px;background:#201a21}
+.time{display:flex;align-items:center;gap:12px}
+.time .play{width:40px;height:40px;display:grid;place-items:center;border:0;background:var(--lilac);color:var(--bg);clip-path:var(--notch)}
+.time input{flex:1;height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.time input::-webkit-slider-runnable-track{height:6px;background:color-mix(in srgb,var(--lilac) 22%,transparent)}
+.time input::-moz-range-track{height:6px;background:color-mix(in srgb,var(--lilac) 22%,transparent)}
+.time input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:20px;margin-top:-7px;background:var(--lilac);border:0;border-radius:0}
+.time input::-moz-range-thumb{width:14px;height:20px;background:var(--lilac);border:0;border-radius:0}
+.time output{font:400 10px/1 var(--pix);color:var(--ink);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.say{margin:0;min-height:42px;font-size:14px;line-height:1.45;color:var(--soft)}
+.say b{color:var(--ink);font-weight:600}
+.say .d{display:block;font:400 10px/1.6 var(--pix);color:var(--lilac)}
+
+/* collection */
+.coll{margin-top:44px}
+.chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px}
+.chead h2{font:740 28px/1 var(--disp);letter-spacing:-.025em;margin:0}
+.bar{display:flex;gap:3px;margin-top:12px;width:min(360px,100%)}
+.bar i{height:10px;background:var(--c)}
+.bar i.hollow{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+.bar-k{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--soft)}
+.bar-k span{display:inline-flex;align-items:center;gap:7px}
+.find{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;background:var(--raise);clip-path:var(--notch);color:var(--mute);width:min(300px,100%)}
+.find input{flex:1;border:0;background:none;outline:none;font-size:15px;color:var(--ink)}
+.find:focus-within{background:var(--raise2);color:var(--lilac)}
+.find input::placeholder{color:var(--mute)}
+.shelf{margin-top:34px}
+.shelf h3{display:flex;align-items:center;gap:10px;font:650 17px/1.2 var(--sans);margin:0 0 4px}
+.shelf h3 em{font:normal 400 10px/1 var(--pix);color:var(--mute)}
+.shelf>p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px}
+.empty{padding:22px;background:var(--raise);clip-path:var(--notch8);color:var(--soft)}
+details.shelf summary{list-style:none;cursor:pointer;display:inline-flex}
+details.shelf summary::-webkit-details-marker{display:none}
+details.shelf summary h3::after{content:"Show";font:400 10px/1 var(--pix);color:var(--lilac);margin-left:4px}
+details.shelf[open] summary h3::after{content:"Hide"}
+
+/* activity */
+.live{display:inline-flex;align-items:center;gap:8px;font:400 10px/1 var(--pix);color:var(--lilac);padding:7px 9px 6px;background:color-mix(in srgb,var(--lilac) 12%,transparent);clip-path:var(--notch)}
+.live i{width:6px;height:6px;background:var(--lilac);animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.sum{font:600 clamp(20px,2.3vw,26px)/1.3 var(--disp);letter-spacing:-.015em;margin:0 0 24px;max-width:36ch;color:var(--soft)}
+.sum b{color:var(--ink)}
+.sum .l{color:var(--lilac)}.sum .o{color:var(--tape)}.sum .n{color:var(--bone)}
+.heat{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;padding:20px 20px 16px;background:var(--raise);clip-path:var(--notch8)}
+.heat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 40px;align-items:start}
+.hcol{display:grid;gap:14px}
+.hgrid{display:grid;grid-auto-flow:column;grid-template-rows:14px repeat(7,16px);grid-auto-columns:16px;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hgrid .m{font:400 9px/14px var(--pix);color:var(--mute);white-space:nowrap;grid-row:1}
+.hgrid button{position:relative;width:16px;height:16px;padding:0;border:0;background:color-mix(in srgb,var(--lilac) var(--lv,6%),#241d25);transition:transform .12s var(--out)}
+.hgrid button:hover{transform:scale(1.25);z-index:1}
+.hgrid button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.hgrid button.fg::after{content:"";position:absolute;right:0;top:0;width:5px;height:5px;background:var(--tape)}
+.hgrid button.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.hgrid .blank{width:16px;height:16px}
+.hkey{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--soft)}
+.most h3{font:400 10px/1 var(--pix);color:var(--mute);margin:2px 0 12px}
+.most ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.most li button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:0;border:0;background:none;text-align:left;color:var(--ink);font-size:14px;font-weight:600}
+.most li button:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--lilac)}
+.most b{font:600 13px/1.4 var(--sans);color:var(--soft);font-variant-numeric:tabular-nums}
+.most i{grid-column:1/-1;display:flex;gap:2px;height:8px}
+.most i em{flex:0 0 6px;background:var(--lilac)}
+.most i em.c{background:color-mix(in srgb,var(--lilac) 18%,transparent)}
+.hkey span{display:flex;align-items:center;gap:6px}
+.hkey i{width:12px;height:12px;display:inline-block;background:color-mix(in srgb,var(--lilac) var(--lv),#241d25)}
+.hkey i.fg{background:var(--tape)}
+.afil{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px}
+.feed{list-style:none;margin:0;padding:0}
+.feed .dayh{font:400 10px/1 var(--pix);color:var(--mute);padding:26px 0 10px 40px}
+.ev{position:relative;display:grid;grid-template-columns:28px 54px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px 8px 0;clip-path:var(--notch);transition:background-color .15s ease}
+.ev::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--lilac) 16%,transparent)}
+.ev .nd{position:relative;justify-self:center;width:10px;height:10px;transform:rotate(45deg);background:var(--c)}
+.ev.k-learned .nd{background:var(--bg);box-shadow:inset 0 0 0 2px var(--c)}
+.ev time{font:500 13px/1 var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.ev p{margin:0;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft);line-height:1.35}
+.ev p b{color:var(--ink);font-weight:600}
+.ev .open{border:0;background:none;padding:0 0 0 2px;text-align:left;color:inherit;font:inherit;line-height:1.35}
+.ev .open:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--c)}
+.ev .id{font:400 10px/1 var(--pix);color:var(--c);white-space:nowrap}
+.ev:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.ev.fresh{animation:land .7s var(--out)}
+@keyframes land{0%{opacity:0;transform:translateY(-10px);background:color-mix(in srgb,var(--lilac) 20%,transparent)}100%{opacity:1;transform:none}}
+.more{margin:18px 0 0 40px}
+
+/* the card viewer */
+dialog{padding:0;border:0;background:none;color:var(--ink);max-width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:visible}
+dialog::backdrop{background:rgba(14,10,15,.72)}
+.vw{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding:26px;background:var(--raise);clip-path:var(--notch8);max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:thin}
+dialog[open] .vw{animation:pick .45s var(--out)}
+dialog[open] .vw .card{animation:lift .6s var(--out)}
+@keyframes pick{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lift{from{transform:perspective(900px) rotateY(-28deg) rotateX(8deg) translateY(24px)}to{transform:perspective(900px)}}
+.vw .card{max-width:270px;cursor:default}
+.vw .card .c-title{font-size:23px}
+.vd{display:grid;gap:18px;align-content:start}
+.vd h2{font:740 30px/1.02 var(--disp);letter-spacing:-.03em;margin:0;text-wrap:balance}
+.vd .rule{margin:0;font-size:17px;line-height:1.55}
+.vd .why{margin:0;padding:12px 14px;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--ink);font-size:15px;clip-path:var(--notch)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0;font-size:14px}
+.facts dt{font:400 10px/1.9 var(--pix);color:var(--mute)}
+.facts dd{margin:0;color:var(--soft)}
+.beat h3,.vd .rel h3{font:400 10px/1 var(--pix);color:var(--mute);margin:0 0 10px}
+.beats{display:flex;gap:2px;align-items:flex-end;height:30px}
+.beats i{flex:1;max-width:8px;height:6px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.beats i.on{height:30px;background:var(--c)}
+.beats i.ap{height:18px;background:var(--bone)}
+.beat p{margin:8px 0 0;font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between}
+.rel .srcs{gap:8px}
+.vacts{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+.vx{position:absolute;right:10px;top:10px;width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--soft)}
+.vx:hover{color:var(--ink)}
+
+.toast{position:fixed;z-index:60;left:50%;bottom:24px;transform:translate(-50%,20px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--bone);color:var(--bg);font-weight:600;font-size:14px;clip-path:var(--notch);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s var(--out)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast img{width:24px;image-rendering:pixelated}
+
+/* phones and narrow panes: the rail becomes a top bar and a tab bar */
+.tabbar{display:none}
+@media (max-width:880px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .rail{position:sticky;z-index:15;height:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;background:rgba(26,21,26,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow:visible}
+ .brand span{display:none}
+ .brand{padding:0}
+ .repo{flex:1}
+ .repo-btn{padding:7px 10px}
+ .new,.nav,.recent,.rail-foot{display:none}
+ .view{padding:24px 18px 110px}
+ .ask{min-height:calc(100dvh - 60px);padding-bottom:64px}
+ .composer{bottom:64px}
+ .land{padding-top:2vh}
+ .mrecent{display:block;margin-top:26px}
+ .mrecent h2{font:400 10px/1 var(--pix);color:var(--mute);margin:0 0 6px}
+ .mrecent button{padding:8px 0;clip-path:none}
+ .tabbar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px max(6px,env(safe-area-inset-bottom));background:rgba(26,21,26,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ .tabbar button{position:relative;display:grid;justify-items:center;gap:4px;min-height:50px;padding:6px 0 4px;border:0;background:none;color:var(--mute);font:400 10px/1 var(--pix)}
+ .tabbar button[aria-current=page]{color:var(--ink)}
+ .tabbar button[aria-current=page] .px{color:var(--lilac)}
+ .tabbar .wait{position:absolute;top:4px;left:calc(50% + 8px);min-width:14px;height:14px;padding:3px 3px 0;background:var(--bone);color:var(--bg);font:400 8px/1 var(--pix)}
+ .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -18px;padding:4px 18px 10px;scrollbar-width:none}
+ .grid>*{flex:0 0 172px;scroll-snap-align:start}
+ .trail{grid-auto-flow:row;gap:0}
+ .trail li{padding:0 0 16px 28px}
+ .trail li::before{left:5px;right:auto;top:12px;bottom:0;width:2px;height:auto}
+ .trail li:last-child::before{display:none}
+ .trail li::after{top:4px}
+ .gfoot{grid-template-columns:minmax(0,1fr)}
+ .stage{height:400px}
+ .hint{display:none}
+ .vw{grid-template-columns:minmax(0,1fr);padding:20px;gap:20px}
+ .vw .card{max-width:200px;margin:0 auto}
+ .ev{grid-template-columns:24px 46px minmax(0,1fr);gap:10px}
+ .heat{grid-template-columns:minmax(0,1fr)}
+ .ev .id{display:none}
+ .toast{bottom:84px}
+}
+@media (max-width:420px){
+ .stage{height:330px}
+ .legend .chip{min-height:30px;padding:0 9px;font-size:12px}
+ .vhead h1{font-size:36px}
+ .you{max-width:88%}
+ .tiles{max-width:48%}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<div class="shell">
+ <aside class="rail" id="rail" aria-label="Workspace">
+  <a class="brand" href="index.html" target="_top"><img src="brain.png" alt="" width="30" height="26"><span>Cognitum</span></a>
+  <div class="repo">
+   <button class="repo-btn" id="repoBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="repoMenu"><span data-i="repo"></span><span><small>Repository</small><b id="repoName"></b></span><span data-i="down"></span></button>
+   <div class="repo-menu" id="repoMenu" role="listbox" aria-label="Repository" hidden></div>
+  </div>
+  <button class="new" id="newQ" type="button" title="New question (N)"><span data-i="plus"></span>New question</button>
+  <nav class="nav" aria-label="Views">
+   <button class="tab" type="button" data-tab="ask" title="Ask (1)"><span data-i="ask"></span><span>Ask</span></button>
+   <button class="tab" type="button" data-tab="memory" title="Memory (2)"><span data-i="memory"></span><span>Memory</span><em id="cMem"></em></button>
+   <button class="tab" type="button" data-tab="skills" title="Skills (3)"><span data-i="skills"></span><span>Skills</span><em id="cSkl"></em></button>
+   <button class="tab" type="button" data-tab="activity" title="Activity (4)"><span data-i="activity"></span><span>Activity</span><em id="cAct"></em></button>
+  </nav>
+  <section class="recent" aria-labelledby="recentH"><h2 id="recentH">Recent questions</h2><div id="threads"></div></section>
+  <div class="rail-foot">
+   <a href="index.html" target="_top"><span data-i="home"></span>Back to website</a>
+   <p class="sample"><i></i>Sample workspace. Changes stay in this tab.</p>
+  </div>
+ </aside>
+
+ <main id="main" tabindex="-1">
+  <section class="view ask landing" id="v-ask" aria-label="Ask">
+   <div class="land" id="land">
+    <img class="mascot" src="pocket-brain-hero.png" alt="" width="88" height="100">
+    <h1 id="askH">Ask what <span id="askRepo"></span> remembers.</h1>
+    <div class="glance" id="glance"></div>
+   </div>
+   <div class="convo" id="convo" aria-live="polite"></div>
+   <form class="composer" id="askForm">
+    <label class="sr" for="q">Ask this repository’s memory</label>
+    <div class="box"><textarea id="q" rows="1" maxlength="400" placeholder="Ask about a rule or a skill" enterkeyhint="send"></textarea><button class="btn" type="submit">Ask<span data-i="send"></span></button></div>
+    <div class="cmeta"><span id="cmetaRepo"></span><span>Enter to ask · / to focus</span></div>
+    <div class="prompts" id="prompts"></div>
+    <div class="mrecent" id="mrecentWrap"><h2>Recent questions</h2><div id="mthreads"></div></div>
+   </form>
+  </section>
+
+  <section class="view" id="v-memory" aria-labelledby="memH" hidden>
+   <header class="vhead"><div><h1 id="memH">Memory</h1><p>What this repository has learned, still upholds, and has let go of.</p></div></header>
+   <div class="garden" id="gardenBox">
+    <div class="stage"><canvas id="garden" tabindex="0" role="img"></canvas>
+     <div class="legend" id="legend" role="group" aria-label="Show in the garden"></div>
+     <p class="hint">Drag to turn · tap a diamond to open it</p></div>
+    <div class="gfoot"><p class="say" id="say" aria-live="polite"></p>
+     <div class="time"><button class="play" id="play" type="button" aria-label="Replay how it grew"></button><label class="sr" for="when">Memory on this day</label><input type="range" id="when" min="0" max="100" step="1"><output id="whenOut" for="when"></output></div></div>
+   </div>
+   <div class="coll">
+    <div class="chead"><div><h2>Your collection</h2><div class="bar" id="memBar" aria-hidden="true"></div><div class="bar-k" id="memKey"></div></div><label class="find"><span data-i="search"></span><span class="sr">Find a memory</span><input id="memFind" type="search" placeholder="Find a memory" autocomplete="off"></label></div>
+    <div id="memShelves"></div>
+   </div>
+  </section>
+
+  <section class="view" id="v-skills" aria-labelledby="sklH" hidden>
+   <header class="vhead"><div><h1 id="sklH">Skills</h1><p>Step-by-step routines every agent here can pick up and run.</p></div><label class="find"><span data-i="search"></span><span class="sr">Find a skill</span><input id="sklFind" type="search" placeholder="Find a skill" autocomplete="off"></label></header>
+   <div class="chead"><div><div class="bar" id="sklBar" aria-hidden="true"></div><div class="bar-k" id="sklKey"></div></div></div>
+   <div id="sklShelves"></div>
+  </section>
+
+  <section class="view" id="v-activity" aria-labelledby="actH" hidden>
+   <header class="vhead"><div><h1 id="actH">Activity</h1></div><span class="live"><i></i>Live sample</span></header>
+   <p class="sum" id="sum"></p>
+   <div class="heat" id="heat"></div>
+   <div class="afil" id="afil" role="group" aria-label="Filter by agent"></div>
+   <ol class="feed" id="feed"></ol>
+   <button class="btn ghost more" id="more" type="button">Show older</button>
+  </section>
+ </main>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Views">
+ <button type="button" data-tab="ask"><span data-i="ask"></span>Ask</button>
+ <button type="button" data-tab="memory"><span data-i="memory"></span>Memory<span class="wait" id="mwMem" hidden></span></button>
+ <button type="button" data-tab="skills"><span data-i="skills"></span>Skills<span class="wait" id="mwSkl" hidden></span></button>
+ <button type="button" data-tab="activity"><span data-i="activity"></span>Activity</button>
+</nav>
+
+<dialog id="viewer" aria-labelledby="vTitle"><div class="vw" id="vw"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="shared.js"></script>
+<script>
+"use strict";
+const { REPOS, AGENTS, STATES, NOW, DAY, fmt, clock, esc, stateAt, recallsAt, events, sentence, icon, sigil, agentBadge, card, tilt, Garden } = Cog;
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const params = new URLSearchParams(location.search);
+if (params.get("embed") === "1") document.documentElement.classList.add("embedded");
+document.querySelectorAll("[data-i]").forEach(el => el.outerHTML = icon(el.dataset.i, +(el.dataset.s || 20)));
+
+let scope = params.get("repo") === "design" ? "design" : "checkout", view = "ask", seq = 0;
+const repo = () => REPOS[scope];
+const recs = kind => repo().records.filter(r => !kind || r.kind === kind);
+const byId = id => repo().records.find(r => r.id === id);
+const stamp = () => NOW - 9e4 + (++seq) * 1000;
+const WEEK = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+/* threads: recent questions per repository */
+const thread = (r, turns = []) => ({ id: Math.random().toString(36).slice(2), repo: r, turns });
+const threads = [thread("checkout", ["Why did Codex run the tests?"]), thread("checkout", ["How do we handle refunds?"]), thread("design", ["What did we decide about colour?"])];
+let current = thread(scope);
+
+/* answers come only from the sample records of the chosen repository */
+function resolve(raw) {
+  const q = raw.toLowerCase(), all = recs();
+  const other = Object.entries(REPOS).find(([k, v]) => k !== scope && q.includes(v.name));
+  if (other || /\b(delete|remove|drop|send|email|execute|push|weather|capital of|salary|budget|password)\b|run the command|deploy (it )?now/.test(q))
+    return { title: "That’s outside what I can see.", copy: `I only read <b>${repo().name}</b>’s memory, skills and recall history. This sample can’t take actions or look into other repositories.`, ids: [] };
+  const list = (st, title, line) => { const hit = all.filter(r => stateAt(r) === st); return hit.length ? { title: title(hit.length), copy: hit.map(line).join("<br>"), ids: hit.map(r => r.id), go: st } : null; };
+  if (/review|stale|fading|out of date|outdated|check again/.test(q)) return list("fading", n => `${n} need${n === 1 ? "s" : ""} a fresh look.`, r => `<b>${esc(r.title)}</b>: ${esc(r.why)}`) || { title: "Nothing is fading.", copy: "Every upheld record has been confirmed recently.", ids: [] };
+  if (/forg[eo]t|let go|retired|dropped|stopped remembering/.test(q)) return list("forgotten", n => `It let go of ${n} thing${n === 1 ? "" : "s"} on purpose.`, r => `<b>${esc(r.title)}</b>: ${esc(r.why)}`) || { title: "Nothing forgotten yet.", copy: "", ids: [] };
+  if (/waiting|pending|approv|new lesson|what.*(new|learn)/.test(q)) return list("learning", n => `${n} new lesson${n === 1 ? " is" : "s are"} waiting for a yes.`, r => `<b>${esc(r.title)}</b>: ${esc(r.origin)}`) || { title: "Nothing is waiting.", copy: "Every proposed lesson has been reviewed.", ids: [] };
+  if (/(which|what|list|show).{0,24}skills?\b/.test(q)) { const s = all.filter(r => r.kind === "skill" && stateAt(r) === "upheld"); return { title: `${s.length} skill${s.length === 1 ? "" : "s"} in use.`, copy: s.map(r => `<b>${esc(r.title)}</b>: ${esc(r.steps.join(", "))}.`).join("<br>"), ids: s.map(r => r.id), go: "skills" }; }
+  const agent = ["cc", "cx", "cu", "gm"].find(k => q.includes(AGENTS[k].name.toLowerCase().split(" ")[0]));
+  const scored = all.map(r => ({ r, s: (r.re.test(q) ? 2 : 0) + (r.kind === "memory" ? .5 : 0) + (stateAt(r) === "upheld" ? .3 : 0) - (stateAt(r) === "forgotten" ? 1 : 0) + (agent && r.recallList.some(x => x.agent === agent) ? .4 : 0) }))
+    .filter(x => x.s >= 2).sort((a, b) => b.s - a.s);
+  if (!scored.length) return { title: `Nothing in ${repo().name}’s memory covers that.`, copy: "Try one of the questions below, or switch repository at the top.", ids: [] };
+  const r = scored[0].r, ids = [r.id, ...(r.related || []).filter(byId)], st = stateAt(r);
+  if (agent && /\bwhy\b/.test(q)) {
+    const mine = r.recallList.filter(x => x.agent === agent), last = mine[mine.length - 1];
+    if (last) return { title: `${AGENTS[agent].name} was following ${r.id}.`, copy: `“${esc(r.rule)}” ${AGENTS[agent].name} has recalled it <b>${mine.length} time${mine.length === 1 ? "" : "s"}</b>, last on ${fmt(last.t)} at ${clock(last.t)}.`, ids, trail: r, agent };
+  }
+  const lead = { learning: "Not saved yet: ", fading: "This one is fading: ", forgotten: "This was forgotten: " }[st] || "";
+  return { title: (st === "upheld" ? r.title : lead + r.title) + ".", copy: esc(r.rule), ids, trail: r };
+}
+
+function trailHTML(r, agent) {
+  const st = stateAt(r), steps = [];
+  steps.push({ k: "learning", c: STATES.learning.color, v: "Learned", d: r.t.learned, a: r.from, t: esc(r.origin) });
+  if (r.t.approved) steps.push({ k: "upheld", c: STATES.upheld.color, v: "Approved", d: r.t.approved, t: r.you?.approved ? "You said yes, so every agent can use it." : "A maintainer said yes, so every agent can use it." });
+  const pool = agent ? r.recallList.filter(x => x.agent === agent) : r.recallList, last = pool[pool.length - 1];
+  if (last) steps.push({ k: "upheld", c: STATES.upheld.color, v: "Recalled", d: last.t, a: last.agent, t: `${AGENTS[last.agent].name} used it. ${r.recallList.length} recall${r.recallList.length === 1 ? "" : "s"} so far.` });
+  if (st === "fading") steps.push({ k: "fading", c: STATES.fading.color, v: "Fading", d: r.t.faded, t: esc(r.why) });
+  if (st === "forgotten") steps.push({ k: "forgotten", c: STATES.forgotten.color, v: "Forgotten", d: r.t.forgot, t: esc(r.why) });
+  if (st === "learning") steps.push({ k: "learning", c: STATES.learning.color, v: "Waiting", d: null, t: `<button class="tt" type="button" data-open="${r.id}">Waiting for your yes. Open it to decide.</button>` });
+  return `<ol class="trail" aria-label="How ${esc(r.id)} got here">${steps.map(s => `<li class="k-${s.k}" style="--c:${s.c}"><span class="tv">${s.v}${s.d ? " · " + fmt(s.d) : ""}${s.a ? agentBadge(s.a) : ""}</span>${s.t.startsWith("<button") ? s.t : `<span class="tt">${s.t}</span>`}</li>`).join("")}</ol>`;
+}
+const mini = r => { const st = stateAt(r); return `<button class="mini" type="button" data-open="${r.id}" style="--c:${STATES[st].color}"><span class="art">${sigil(r.topic, 24)}</span><span><small>${r.id} · ${STATES[st].label}</small><b>${esc(r.title)}</b></span></button>`; };
+
+function renderAsk() {
+  const land = !current.turns.length;
+  $("v-ask").classList.toggle("landing", land);
+  $("land").hidden = !land;
+  $("askRepo").textContent = repo().name;
+  $("cmetaRepo").textContent = "Reading " + repo().name;
+  const count = st => recs().filter(r => stateAt(r) === st).length;
+  $("glance").innerHTML = [["learning", n => `${n} waiting for your yes`], ["upheld", n => `${n} upheld`], ["fading", n => `${n} fading`], ["forgotten", n => `${n} forgotten`]]
+    .map(([st, f]) => count(st) ? `<button class="chip" type="button" data-glance="${st}" style="--c:${STATES[st].color}"><i class="dm${st === "learning" ? " hollow" : ""}"></i><span>${f(`<b>${count(st)}</b>`)}</span></button>` : "").join("");
+  $("prompts").innerHTML = land ? repo().prompts.map(p => `<button class="chip" type="button" data-ask="${esc(p)}">${esc(p)}</button>`).join("") : "";
+  const mine = threads.filter(t => t.repo === scope && t !== current);
+  $("mrecentWrap").hidden = !land || !mine.length;
+  const convo = $("convo"); convo.innerHTML = "";
+  current.turns.forEach((raw, i) => convo.append(turnEl(raw, i === current.turns.length - 1 && current.fresh)));
+  current.fresh = false;
+}
+function turnEl(raw, animate) {
+  const a = resolve(raw), el = document.createElement("article"); el.className = "turn";
+  const tiles = recs().map(r => `<i data-id="${r.id}" style="--c:${STATES[stateAt(r)].color}"></i>`).join("");
+  const hits = a.ids.length;
+  el.innerHTML = `<p class="you">${esc(raw)}</p>
+<div class="read"><span class="tiles">${tiles}</span><span class="rt">${animate && !reduced ? "Reading memory…" : `Read ${recs().length} records · ${hits} answer${hits === 1 ? "s" : ""} this`}</span></div>
+<div class="ans${animate && !reduced ? " hide" : ""}"><span class="who"><img src="brain.png" alt="">Cognitum</span><h2>${esc(a.title)}</h2>${a.copy ? `<p>${a.copy}</p>` : ""}${a.trail ? trailHTML(a.trail, a.agent) : ""}${a.ids.length ? `<div class="srcs">${a.ids.map(id => mini(byId(id))).join("")}</div>` : ""}<div class="follow">${followUps(a).map(p => `<button class="chip" type="button" data-ask="${esc(p)}">${esc(p)}</button>`).join("")}${a.go ? `<button class="chip" type="button" data-go="${a.go}">Open in ${a.go === "skills" ? "Skills" : "Memory"}</button>` : ""}</div></div>`;
+  const tilesEl = el.querySelectorAll(".tiles i");
+  const done = () => { tilesEl.forEach(t => { t.classList.remove("scan"); if (a.ids.includes(t.dataset.id)) t.classList.add("hit"); }); };
+  if (animate && !reduced) {
+    tilesEl.forEach((t, i) => setTimeout(() => { t.classList.add("scan"); setTimeout(() => t.classList.remove("scan"), 120); }, i * 38));
+    setTimeout(() => {
+      done(); el.querySelector(".rt").textContent = `Read ${recs().length} records · ${hits} answer${hits === 1 ? "s" : ""} this`;
+      const ans = el.querySelector(".ans"); ans.classList.remove("hide"); ans.classList.add("show");
+    }, tilesEl.length * 38 + 180);
+  } else done();
+  return el;
+}
+function followUps(a) {
+  const asked = new Set(current.turns.map(t => t.toLowerCase()));
+  return repo().prompts.filter(p => !asked.has(p.toLowerCase())).slice(0, 2);
+}
+function ask(raw) {
+  const q = raw.trim(); if (!q) return;
+  if (!current.turns.length) {
+    const dupe = threads.findIndex(t => t.repo === scope && t.turns[0].toLowerCase() === q.toLowerCase());
+    if (dupe > -1) threads.splice(dupe, 1);
+    threads.unshift(current);
+  }
+  current.turns.push(q); current.fresh = true;
+  $("q").value = ""; grow();
+  renderAsk(); renderThreads();
+  requestAnimationFrame(() => $("convo").lastElementChild?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }));
+}
+function renderThreads() {
+  const mine = threads.filter(t => t.repo === scope);
+  const html = mine.length ? mine.slice(0, 7).map(t => `<button type="button" data-thread="${t.id}" title="${esc(t.turns[0])}" aria-current="${t === current && view === "ask"}">${esc(t.turns[0])}</button>`).join("") : "<p>No questions yet.</p>";
+  $("threads").innerHTML = html;
+  $("mthreads").innerHTML = mine.filter(t => t !== current).slice(0, 4).map(t => `<button type="button" data-thread="${t.id}">${esc(t.turns[0])}</button>`).join("");
+}
+
+/* collection: shelves of cards, sealed lessons first */
+function sealed(r) {
+  return `<div class="sealed" data-id="${r.id}"><span class="seal"><span>New ${r.kind === "skill" ? "skill" : "lesson"}</span><span>${r.id}</span></span><img class="emb" src="brain.png" alt="">
+<button class="open" type="button" data-open="${r.id}"><small>From ${AGENTS[r.from].name}</small><b>${esc(r.title)}</b><span>${agentBadge(r.from)}Proposed ${fmt(r.t.learned)}</span></button>
+<span class="acts"><button class="btn" type="button" data-act="approve" data-id="${r.id}">Approve</button><button class="btn ghost" type="button" data-act="reject" data-id="${r.id}">Not this</button></span></div>`;
+}
+function bar(list, barEl, keyEl, words) {
+  const order = ["upheld", "learning", "fading", "forgotten"], n = st => list.filter(r => stateAt(r) === st).length;
+  $(barEl).innerHTML = order.flatMap(st => Array.from({ length: n(st) }, () => `<i class="${st === "learning" ? "hollow" : ""}" style="--c:${STATES[st].color};flex:1"></i>`)).join("");
+  $(keyEl).innerHTML = `<span><b>${list.length}</b>&nbsp;${words}</span>` + order.filter(n).map(st => `<span><i class="dm${st === "learning" ? " hollow" : ""}" style="--c:${STATES[st].color}"></i>${n(st)} ${STATES[st].label.toLowerCase()}</span>`).join("");
+}
+function shelves(kind, host, find) {
+  const q = $(find).value.trim().toLowerCase();
+  const list = recs(kind).filter(r => !q || [r.id, r.title, r.rule, r.topic].join(" ").toLowerCase().includes(q));
+  const of = st => list.filter(r => stateAt(r) === st);
+  const noun = kind === "skill" ? "skill" : "lesson";
+  const up = of("upheld").sort((a, b) => recallsAt(b) - recallsAt(a));
+  let html = "";
+  if (of("learning").length) html += `<section class="shelf"><h3>Waiting for your yes <em>${of("learning").length}</em></h3><p>Nothing is saved until someone approves it. Approve to add the card to the collection.</p><div class="grid">${of("learning").map(sealed).join("")}</div></section>`;
+  html += `<section class="shelf"><h3>Upheld <em>${up.length}</em></h3><p>${kind === "skill" ? "Routines agents run here. The more they’re used, the rarer the card." : "Agents recall these in new sessions. Every recall makes the card stronger."}</p>${up.length ? `<div class="grid">${up.map(r => card(r)).join("")}</div>` : `<p class="empty">No upheld ${noun}s match.</p>`}</section>`;
+  if (of("fading").length) html += `<section class="shelf"><h3>Fading <em>${of("fading").length}</em></h3><p>Not confirmed for a while. Keep it if it’s still true, or let it go.</p><div class="grid">${of("fading").map(r => card(r)).join("")}</div></section>`;
+  if (of("forgotten").length) html += `<details class="shelf"${q ? " open" : ""}><summary><h3>Forgotten <em>${of("forgotten").length}</em></h3></summary><p>Let go on purpose, with the reason kept. Agents won’t recall these.</p><div class="grid">${of("forgotten").map(r => card(r)).join("")}</div></details>`;
+  if (q && !list.length) html = `<p class="empty" style="margin-top:28px">No ${noun}s match “${esc(q)}”.</p>`;
+  $(host).innerHTML = html;
+  bar(recs(kind), kind === "skill" ? "sklBar" : "memBar", kind === "skill" ? "sklKey" : "memKey", kind === "skill" ? "skills" : "memories");
+}
+
+/* the garden */
+let garden = null, gardenRepo = null, shown = new Set(["learning", "upheld", "fading", "forgotten"]);
+function renderGarden() {
+  const list = recs("memory");
+  if (!garden) {
+    garden = new Garden($("garden"), {
+      onPick: openCard,
+      onTime: t => { $("when").value = Math.round((t - garden.t0) / DAY); $("whenOut").textContent = fmt(t); syncPlay(); },
+      onEvent: ev => say(ev),
+      onEnd: () => { syncPlay(); $("say").innerHTML = `<span class="d">${fmt(NOW)} · now</span>${list.filter(r => stateAt(r) === "upheld").length} upheld, growing each time an agent recalls one.`; },
+      onAmbient: (r, a) => { if (!garden.playing) $("say").innerHTML = `<span class="d">just now</span>${AGENTS[a].name} recalled <b>${esc(r.title)}</b>`; },
+    });
+  }
+  if (gardenRepo !== scope) {
+    gardenRepo = scope; garden.setRecords(list);
+    $("when").max = Math.round((NOW - garden.t0) / DAY);
+    $("legend").innerHTML = ["upheld", "learning", "fading", "forgotten"].map(st => `<button class="chip" type="button" data-show="${st}" aria-pressed="${shown.has(st)}" style="--c:${STATES[st].color}"><i class="dm${st === "learning" ? " hollow" : ""}"></i>${STATES[st].label}<b data-n="${st}"></b></button>`).join("");
+    garden.t = garden.t0; garden.play(9000);
+  } else garden.setRecords(list);
+  $("legend").querySelectorAll("[data-n]").forEach(b => b.textContent = list.filter(r => stateAt(r) === b.dataset.n).length);
+  const n = st => list.filter(r => stateAt(r) === st).length;
+  $("garden").setAttribute("aria-label", `Memory garden for ${repo().name}: ${n("upheld")} upheld, ${n("learning")} learning, ${n("fading")} fading, ${n("forgotten")} forgotten. Every memory is also listed as a card below.`);
+}
+function say(ev) {
+  const line = sentence(ev);
+  $("say").innerHTML = `<span class="d">${fmt(ev.t)}</span>${line}`;
+}
+function syncPlay() { $("play").innerHTML = icon(garden && garden.playing ? "pause" : "play", 20); $("play").setAttribute("aria-label", garden && garden.playing ? "Pause" : "Replay how it grew"); }
+
+/* activity */
+let agentFilter = null, dayFilter = null, feedLimit = 30, liveTimer = 0, liveCount = 0;
+function renderActivity() {
+  const ev = events(recs()).reverse();
+  const month = ev.filter(e => e.t > NOW - 30 * DAY);
+  const c = k => month.filter(e => e.kind === k).length;
+  $("sum").innerHTML = `In the last 30 days, agents recalled memory <b class="l">${c("recalled")} times</b>, learned <b class="n">${c("learned")} new lesson${c("learned") === 1 ? "" : "s"}</b> and let go of <b class="o">${c("forgot")}</b>.`;
+  // heatmap: one square a day, Monday at the top
+  const start = (() => { const d = new Date(Cog.day("09-28")); return d.getTime(); })();
+  const days = Math.floor((NOW - start) / DAY) + 1, cols = Math.ceil(days / 7);
+  const per = {}; ev.forEach(e => { const k = Math.floor((e.t - start) / DAY); (per[k] ||= []).push(e); });
+  let cells = "";
+  for (let w = 0; w < cols; w++) {
+    const firstOf = [0, 1, 2, 3, 4, 5, 6].map(d => start + (w * 7 + d) * DAY).find(t => new Date(t).getUTCDate() === 1);
+    cells += `<span class="m" style="grid-column:${w + 1}">${firstOf ? fmt(firstOf).split(" ")[1] : ""}</span>`;
+    for (let d = 0; d < 7; d++) {
+      const k = w * 7 + d, t = start + k * DAY;
+      if (k >= days) { cells += `<span class="blank" style="grid-column:${w + 1};grid-row:${d + 2}"></span>`; continue; }
+      const list = per[k] || [], n = list.length, lv = n === 0 ? 6 : n === 1 ? 28 : n <= 3 ? 48 : n <= 5 ? 72 : 100;
+      const fg = list.some(e => e.kind === "forgot");
+      cells += `<button type="button" style="grid-column:${w + 1};grid-row:${d + 2};--lv:${lv}%" class="${fg ? "fg" : ""}${k === days - 1 ? " today" : ""}" data-day="${k}" aria-pressed="${dayFilter === k}" title="${WEEK[new Date(t).getUTCDay()]} ${fmt(t)}: ${n} event${n === 1 ? "" : "s"}${fg ? ", something forgotten" : ""}" aria-label="${fmt(t)}: ${n} events"></button>`;
+    }
+  }
+  const top = recs().map(r => ({ r, n: r.recallList.filter(x => x.t > NOW - 30 * DAY).length })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 4);
+  const most = top.length ? `<div class="most"><h3>Leaned on most this month</h3><ol>${top.map(x => `<li><button type="button" data-open="${x.r.id}"><span>${esc(x.r.title)}</span><b>${x.n}</b><i aria-hidden="true">${Array.from({ length: top[0].n }, (_, i) => `<em class="${i < x.n ? "" : "c"}"></em>`).join("")}</i></button></li>`).join("")}</ol></div>` : "";
+  $("heat").innerHTML = `<div class="hcol"><div class="hgrid">${cells}</div><div class="hkey"><span>Less <i style="--lv:6%"></i><i style="--lv:28%"></i><i style="--lv:48%"></i><i style="--lv:72%"></i><i style="--lv:100%"></i> More</span><span><i class="fg"></i>Something was forgotten</span></div></div>${most}`;
+  // filters
+  const counts = a => ev.filter(e => e.agent === a).length;
+  $("afil").innerHTML = `<button class="chip" type="button" data-agent="" aria-pressed="${!agentFilter}">Everyone</button>` + ["cc", "cx", "cu", "gm", "team"].filter(counts).map(a => `<button class="chip" type="button" data-agent="${a}" aria-pressed="${agentFilter === a}">${agentBadge(a)}${a === "team" ? "You and the team" : AGENTS[a].name}</button>`).join("") + (dayFilter !== null ? `<button class="chip" type="button" data-day="clear" aria-pressed="true">${fmt(start + dayFilter * DAY)} ×</button>` : "");
+  const list = ev.filter(e => (!agentFilter || e.agent === agentFilter) && (dayFilter === null || Math.floor((e.t - start) / DAY) === dayFilter));
+  let html = "", lastDay = null;
+  for (const e of list.slice(0, feedLimit)) {
+    const k = Math.floor((e.t - start) / DAY);
+    if (k !== lastDay) { lastDay = k; const t = start + k * DAY; html += `<li class="dayh">${k === days - 1 ? "Today" : k === days - 2 ? "Yesterday" : WEEK[new Date(t).getUTCDay()] + " " + fmt(t)}</li>`; }
+    const col = { learned: STATES.learning.color, approved: STATES.upheld.color, recalled: STATES.upheld.color, faded: STATES.fading.color, forgot: STATES.forgotten.color, kept: STATES.upheld.color }[e.kind];
+    html += `<li class="ev k-${e.kind}${e.fresh ? " fresh" : ""}" style="--c:${col}"><span class="nd"></span><time>${e.t > NOW - 12e4 ? "now" : clock(e.t)}</time><p>${agentBadge(e.agent)}<button class="open" type="button" data-open="${e.r.id}">${sentence(e)}</button></p><span class="id">${e.r.id}</span></li>`;
+    e.fresh = false;
+  }
+  $("feed").innerHTML = html || `<li class="empty">Nothing matches those filters.</li>`;
+  $("more").hidden = list.length <= feedLimit;
+}
+function goLive() {
+  clearInterval(liveTimer);
+  if (reduced || view !== "activity") return;
+  liveTimer = setInterval(() => {
+    if (document.hidden || view !== "activity" || liveCount > 8) return;
+    const pool = recs().filter(r => stateAt(r) === "upheld" && r.recallList.length);
+    const r = pool[Math.floor(Math.random() * pool.length)], a = r.recallList[Math.floor(Math.random() * r.recallList.length)].agent;
+    r.recallList.push({ agent: a, t: stamp(), live: true }); liveCount++;
+    renderActivity();
+    const first = $("feed").querySelector(".ev"); if (first && !agentFilter && dayFilter === null) first.classList.add("fresh");
+  }, 6500);
+}
+
+/* the card viewer */
+function openCard(id) {
+  const r = byId(id); if (!r) return;
+  const st = stateAt(r), n = recallsAt(r), c = STATES[st].color;
+  const span = Math.max(1, Math.ceil((NOW - r.t.learned) / DAY)), cols = Math.min(span, 40), per = span / cols;
+  const beats = Array.from({ length: cols }, (_, i) => {
+    const a = r.t.learned + i * per * DAY, b = a + per * DAY;
+    const on = r.recallList.some(x => x.t >= a && x.t < b), ap = r.t.approved && r.t.approved >= a && r.t.approved < b;
+    return `<i class="${on ? "on" : ap ? "ap" : ""}"></i>`;
+  }).join("");
+  const acts = {
+    learning: `<button class="btn" type="button" data-act="approve" data-id="${id}">Approve</button><button class="btn ghost" type="button" data-act="reject" data-id="${id}">Not this</button>`,
+    upheld: `<button class="btn warn" type="button" data-act="forget" data-id="${id}">Forget it</button>`,
+    fading: `<button class="btn" type="button" data-act="keep" data-id="${id}">Still true</button><button class="btn warn" type="button" data-act="forget" data-id="${id}">Forget it</button>`,
+    forgotten: `<button class="btn ghost" type="button" data-act="restore" data-id="${id}">Bring it back</button>`,
+  }[st];
+  const rel = (r.related || []).map(byId).filter(Boolean);
+  $("vw").style.setProperty("--c", c);
+  $("vw").innerHTML = `${card(r, { tag: "div" })}
+<div class="vd"><button class="vx" type="button" data-close aria-label="Close">${icon("x", 20)}</button>
+<h2 id="vTitle">${esc(r.title)}</h2>
+<p class="rule">${esc(r.rule)}</p>
+${r.steps ? `<ol class="c-steps" style="font-size:15px;gap:6px;margin:0;padding:0;list-style:none">${r.steps.map((s, i) => `<li style="display:flex;gap:10px"><em style="font:400 10px/1.9 var(--pix);color:var(--c)">${i + 1}</em>${esc(s)}</li>`).join("")}</ol>` : ""}
+${r.why && (st === "fading" || st === "forgotten") ? `<p class="why">${esc(r.why)}</p>` : ""}
+<dl class="facts"><dt>Where from</dt><dd>${esc(r.origin)}</dd><dt>Status</dt><dd>${STATES[st].label}: ${STATES[st].verb.toLowerCase()}</dd><dt>Repository</dt><dd>${repo().name}</dd><dt>Record</dt><dd>${r.id} · learned ${fmt(r.t.learned)}${r.t.approved ? ", approved " + fmt(r.t.approved) : ""}</dd></dl>
+<div class="beat"><h3>Recalls since it was learned</h3><div class="beats" aria-hidden="true">${beats}</div><p><span>${fmt(r.t.learned)}</span><span>${n} recall${n === 1 ? "" : "s"}</span><span>${fmt(NOW)}</span></p></div>
+${rel.length ? `<div class="rel"><h3>Connected</h3><div class="srcs">${rel.map(mini).join("")}</div></div>` : ""}
+<div class="vacts">${acts}</div></div>`;
+  if (!$("viewer").open) $("viewer").showModal();
+  $("vw").scrollTop = 0;
+}
+
+/* changes in the sample stay in this tab */
+function act(kind, id) {
+  const r = byId(id); if (!r) return;
+  r.you ||= {};
+  const t = stamp();
+  if (kind === "approve") { r.t.approved = t; r.you.approved = true; toast(`Approved. Every agent in ${repo().name} can recall it now.`); }
+  if (kind === "reject") { r.t.forgot = t; r.why = "You said no, so it was never saved."; r.you.forgot = true; toast("Not saved. Agents won’t recall it."); }
+  if (kind === "forget") { r.t.forgot = t; r.why = "You let it go just now."; r.you.forgot = true; toast("Forgotten, with the reason kept."); }
+  if (kind === "keep") { r.t.faded = null; r.t.kept = t; toast("Kept. It’s upheld again."); }
+  if (kind === "restore") { r.t.forgot = null; r.why = null; r.you.forgot = false; toast("Back in memory."); }
+  if ($("viewer").open) $("viewer").close();
+  refresh();
+  const el = document.querySelector(`.card[data-id="${id}"]`);
+  if (el && (kind === "approve" || kind === "keep") && !reduced) { el.classList.add("just"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+}
+let toastT = 0;
+function toast(msg) { $("toast").innerHTML = `<img src="brain.png" alt="">${esc(msg)}`; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 3200); }
+
+/* views */
+function counts() {
+  const wait = k => recs(k).filter(r => stateAt(r) === "learning").length;
+  const live = k => recs(k).filter(r => stateAt(r) !== "forgotten").length;
+  $("cMem").innerHTML = wait("memory") ? `<span class="wait">${wait("memory")} new</span>` : live("memory");
+  $("cSkl").innerHTML = wait("skill") ? `<span class="wait">${wait("skill")} new</span>` : live("skill");
+  $("mwMem").hidden = !wait("memory"); $("mwMem").textContent = wait("memory");
+  $("mwSkl").hidden = !wait("skill"); $("mwSkl").textContent = wait("skill");
+  $("cAct").textContent = events(recs()).filter(e => e.t > NOW - 30 * DAY).length;
+}
+function refresh() {
+  counts(); renderThreads();
+  if (view === "ask") renderAsk();
+  if (view === "memory") { shelves("memory", "memShelves", "memFind"); renderGarden(); }
+  if (view === "skills") shelves("skill", "sklShelves", "sklFind");
+  if (view === "activity") renderActivity();
+}
+function go(next, focus) {
+  view = next;
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-current", b.dataset.tab === view ? "page" : "false"));
+  ["ask", "memory", "skills", "activity"].forEach(v => $("v-" + v).hidden = v !== view);
+  document.title = `${{ ask: "Ask", memory: "Memory", skills: "Skills", activity: "Activity" }[view]} · ${repo().name} · Cognitum`;
+  refresh(); goLive();
+  if (focus) $("main").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+function setRepo(next) {
+  scope = next; current = thread(scope);
+  $("repoName").textContent = repo().name;
+  $("repoMenu").innerHTML = Object.entries(REPOS).map(([k, v]) => `<button type="button" role="option" data-repo="${k}" aria-selected="${k === scope}"><span>${v.name}</span><small>${v.records.filter(r => stateAt(r) !== "forgotten").length} records</small></button>`).join("");
+  go(view);
+}
+
+/* wiring */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a"); if (!t) return;
+  const d = t.dataset;
+  if (d.tab) { if (d.tab === "ask" && view === "ask" && current.turns.length) { current = thread(scope); } go(d.tab, true); }
+  else if (d.ask) ask(d.ask);
+  else if (d.open) openCard(d.open);
+  else if (t.classList.contains("card") && !t.closest("dialog")) openCard(d.id);
+  else if (d.act) act(d.act, d.id);
+  else if (d.close !== undefined) $("viewer").close();
+  else if (d.thread) { current = threads.find(x => x.id === d.thread) || current; go("ask"); }
+  else if (d.glance) go(d.glance === "learning" ? (recs("memory").some(r => stateAt(r) === "learning") ? "memory" : "skills") : "memory");
+  else if (d.go) go(d.go);
+  else if (d.repo) { $("repoMenu").hidden = true; $("repoBtn").setAttribute("aria-expanded", "false"); setRepo(d.repo); }
+  else if (d.show) { shown.has(d.show) ? shown.delete(d.show) : shown.add(d.show); if (!shown.size) ["learning", "upheld", "fading", "forgotten"].forEach(s => shown.add(s)); $("legend").querySelectorAll("[data-show]").forEach(b => b.setAttribute("aria-pressed", shown.has(b.dataset.show))); garden.setFilter(shown.size === 4 ? null : shown); }
+  else if (d.agent !== undefined) { agentFilter = d.agent || null; feedLimit = 30; renderActivity(); }
+  else if (d.day !== undefined) { dayFilter = d.day === "clear" || +d.day === dayFilter ? null : +d.day; feedLimit = 30; renderActivity(); }
+});
+$("repoBtn").addEventListener("click", () => { const open = $("repoMenu").hidden; $("repoMenu").hidden = !open; $("repoBtn").setAttribute("aria-expanded", open); if (open) $("repoMenu").querySelector("[aria-selected=true]")?.focus(); });
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".repo")) { $("repoMenu").hidden = true; $("repoBtn").setAttribute("aria-expanded", "false"); } });
+$("newQ").addEventListener("click", () => { current = thread(scope); go("ask"); $("q").focus(); });
+$("askForm").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
+const grow = () => { const q = $("q"); q.style.height = "auto"; q.style.height = Math.min(160, q.scrollHeight) + "px"; };
+$("q").addEventListener("input", grow);
+$("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(e.target.value); } });
+$("memFind").addEventListener("input", () => shelves("memory", "memShelves", "memFind"));
+$("sklFind").addEventListener("input", () => shelves("skill", "sklShelves", "sklFind"));
+$("more").addEventListener("click", () => { feedLimit += 40; renderActivity(); });
+$("play").addEventListener("click", () => { garden.playing ? garden.pause() : garden.play(9000); syncPlay(); });
+$("when").addEventListener("input", e => { const v = +e.target.value, max = +e.target.max; garden.setTime(v >= max ? NOW : garden.t0 + v * DAY); syncPlay(); });
+$("viewer").addEventListener("click", e => { if (e.target === $("viewer")) $("viewer").close(); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea, select") || $("viewer").open || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tabs = { 1: "ask", 2: "memory", 3: "skills", 4: "activity" };
+  if (tabs[e.key]) { go(tabs[e.key], true); }
+  else if (e.key === "/") { e.preventDefault(); if (view === "ask") $("q").focus(); else ($("v-" + view).querySelector("input[type=search]") || $("q")).focus(); }
+  else if (e.key.toLowerCase() === "n") { e.preventDefault(); current = thread(scope); go("ask"); $("q").focus(); }
+  else if (e.key === "Escape") { $("repoMenu").hidden = true; }
+});
+tilt(document.body);
+
+const start = params.get("view");
+if (start === "conversation") { current = threads[0]; }
+setRepo(scope);
+go(["memory", "skills", "activity"].includes(start) ? start : "ask");
+</script>
+</body>
+</html>
