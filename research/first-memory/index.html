@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trial first memory</title>
-<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and the one setup change that would fix it. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track, ending in numbered action items. An onboarding drop-off or activation funnel write-up.">
+<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and the one setup change that would fix it. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track, ending in what is done so far and numbered action items still to do. An onboarding drop-off or activation funnel write-up.">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -116,7 +116,11 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 .list{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px;font-size:15px;line-height:1.45}
 .list li{position:relative;padding-left:22px}
 .list li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;background:var(--c,var(--mem))}
-.acts{list-style:none;counter-reset:a;padding:0;margin:22px 0 0;display:grid;gap:14px}
+.done{gap:14px;color:var(--soft)}
+.done li::before{top:6px;width:10px;height:10px}
+.done b{display:block;color:var(--ink);font:650 17px/1.35 var(--sans)}
+.done a{color:var(--mem);text-underline-offset:3px}
+.acts{list-style:none;counter-reset:a;padding:0;margin:20px 0 0;display:grid;gap:11px}
 .acts li{counter-increment:a;position:relative;padding-left:34px;font-size:15px;line-height:1.45;color:var(--soft)}
 .acts li::before{content:counter(a);position:absolute;left:0;top:2px;font:400 15px/1.4 var(--pix);color:var(--mem)}
 .acts b{display:block;color:var(--ink);font:650 17px/1.35 var(--sans)}
@@ -142,7 +146,8 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  .facts dd{margin-bottom:12px}
  .units{gap:18px 20px}
 }
-@media (max-width:380px){.sq{grid-template-columns:repeat(var(--n,7),10px);gap:3px}.sq i{width:10px;height:10px}.mark span{display:none}}
+@media (max-width:380px){.sq{grid-template-columns:repeat(var(--n,7),10px);gap:3px}.sq i{width:10px;height:10px}}
+@media (max-width:480px){.mark span{display:none}}
 @media (max-height:700px){.scene{padding-bottom:156px}.brain img{width:58px}.bubble{max-width:180px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}}
 </style>
@@ -180,7 +185,7 @@ h2{font-size:clamp(32px,4.8vw,54px)}
   <p class="say">One square per person who started a trial, by where they stopped.</p>
   <div class="units" id="units"></div>
   <p class="say">Of the 8 who connected, <b>4 saved a first memory and 2 got a recall that found something.</b> Recall isn't the bottleneck. Getting connected is.</p>
-  <p class="note">8 ever connected; 7 did it inside the 14-day trial.</p>
+  <p class="note">8 ever connected; 7 did it inside the 14-day trial. Of the 29 who never made a key, 19 left at setup's first question, which coding agent, without picking one.</p>
  </div>
 </section>
 
@@ -216,7 +221,7 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 <section class="scene" data-say="Meet people in the chat they already use.">
  <div class="col">
   <h2 tabindex="-1">The one change: lead setup with the connector</h2>
-  <p class="say">Make the first choice on setup <b>Add Cognitum to Claude or ChatGPT</b>: one link, sign in, approve. No key, no terminal. It ends on <code>What do you remember about me?</code> in the same sitting.</p>
+  <p class="say">Make the first choice on setup <b>Add Cognitum to Claude or ChatGPT</b>, with the same phone walkthrough the signup site already has: paste one link in Connectors, sign in, approve. No key, no terminal. It ends on <code>What do you remember about me?</code> in the same sitting.</p>
   <p class="say">Keep the terminal install as the second choice, for coding agents.</p>
  </div>
 </section>
@@ -250,16 +255,28 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  </div>
 </section>
 
+<section class="scene" data-say="That's real ground covered.">
+ <div class="col">
+  <h2 tabindex="-1">Done so far</h2>
+  <ul class="list done">
+   <li><b>Set people up by hand on their phones.</b>Added Cognitum to Claude and ChatGPT as a custom connector, one person at a time. It works, but it's about six steps plus a warning screen in ChatGPT, because Cognitum isn't verified with Anthropic or OpenAI yet.</li>
+   <li><b>Built the signup site around that walkthrough.</b><a href="https://iayodeji.github.io/cognitum-site/">iayodeji.github.io/cognitum-site</a> shows students and everyday visitors each tap on a phone, no terminal.</li>
+   <li><b>Found where trial starters stop.</b>This page: 51 of 59 stop before connecting, most at the first setup question.</li>
+   <li><b>Tracked 35 setup, connector and dashboard steps in PostHog.</b>Including picking an agent and approving the connector, with a saved funnel from signup to a useful recall.</li>
+  </ul>
+ </div>
+</section>
+
 <section class="scene" data-say="Write it down. I'll remember it.">
  <div class="col">
-  <h2 tabindex="-1">Action items</h2>
+  <h2 tabindex="-1">Still to do</h2>
   <ol class="acts">
-   <li><b>Decide: lead setup with the connector.</b>Make Add Cognitum to Claude or ChatGPT the first choice on setup, and the terminal install the second.</li>
-   <li><b>Add a <code>connector_connected</code> event.</b>Fire it when connector sign-in finishes. Without it the test can't be counted.</li>
-   <li><b>Add an event for picking an agent on setup.</b>PostHog can't see the steps between signup and a key, which is where 28 people leave.</li>
-   <li><b>Test the connector on phones.</b>Add it from the Claude and ChatGPT phone apps. 28 of 59 signed up on a phone.</li>
-   <li><b>Send each signup-site room to its own door.</b>Pass the room on the sign-up link so students and everyday visitors land on the connector step.</li>
-   <li><b>Run the 50/50 test on setup.</b>Read it with the numbers in How we'll know it worked.</li>
+   <li><b>Decide: lead setup with the connector.</b>Put the signup site's phone walkthrough on setup as the first choice, and the terminal install second.</li>
+   <li><b>Get Cognitum verified with Anthropic and OpenAI.</b>Then people add it from the Claude and ChatGPT directories instead of pasting a link by hand.</li>
+   <li><b>Add a <code>connector_connected</code> event in the app.</b>PostHog counts clicks on Allow; only the app can confirm the connection worked, and the test needs that.</li>
+   <li><b>Add an <code>agent_picked</code> event in the app.</b>PostHog tracks it from clicks for now; a code event won't break when the button text changes.</li>
+   <li><b>Send each signup-site room to its own door.</b>Pass the room on the sign-up link so students and everyday visitors land on the connector step, not the coding-agent list.</li>
+   <li><b>Run the 50/50 test on setup.</b>Read it with How we'll know it worked and the saved Trial setup funnel in PostHog.</li>
    <li><b>Check onboarding emails.</b>None are set up in PostHog; confirm in the email provider whether any go out.</li>
    <li><b>Then fix what happens after connecting.</b>6 of the 8 who connected never got a recall that found something.</li>
   </ol>
