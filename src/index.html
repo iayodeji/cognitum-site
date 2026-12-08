@@ -731,6 +731,8 @@ const DEST={students:'https://www.lamlab.ai/sign-up',everyday:'https://www.lamla
 /* Where this page lives. Shares link back here with #students, #builders… so friends get the same room. Empty: shares fall back to the closest lamlab.ai page. */
 const PAGE_URL='__PAGE_URL__';
 const SHARE={students:'https://www.lamlab.ai/sign-up',everyday:'https://www.lamlab.ai/sign-up',builders:'https://www.lamlab.ai/start',teams:'https://www.lamlab.ai/team-brain'};
+/* Tag lamlab.ai links so PostHog can count the signups this site sends, by room */
+const tag=(u,room,medium='signup-site')=>u+(u.includes('?')?'&':'?')+'utm_source=cognitum-site&utm_medium='+medium+'&utm_campaign='+room;
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 const S=Object.assign({seg:null,name:'',course:'',last:0,visits:0},saved||{});
 const returning=!!(saved&&saved.seg);
@@ -775,9 +777,9 @@ function paint(){
  $('steps').innerHTML=s.steps.map(t=>`<li><span>${t}</span></li>`).join('');
  $('planNote').textContent=s.plan;
  const wm=walkMode(),dv=S.seg==='builders';$('walk').hidden=!wm;$('dev').hidden=!dv;$('steps').hidden=wm||dv;$('planNote').hidden=wm||dv;if(dv&&typeof renderDev==='function')renderDev();
- if(typeof X!=='undefined'){const sh=x().share,link=PAGE_URL?PAGE_URL+'#'+S.seg:SHARE[S.seg];$('share').innerHTML=px('right')+'<span>'+esc(sh[0])+'</span>';$('share').href='https://wa.me/?text='+encodeURIComponent(sh[1]+' '+link)}if(wm&&typeof renderWalk==='function')renderWalk();
+ if(typeof X!=='undefined'){const sh=x().share,link=PAGE_URL?PAGE_URL+'#'+S.seg:tag(SHARE[S.seg],S.seg,'share');$('share').innerHTML=px('right')+'<span>'+esc(sh[0])+'</span>';$('share').href='https://wa.me/?text='+encodeURIComponent(sh[1]+' '+link)}if(wm&&typeof renderWalk==='function')renderWalk();
  renderStory();
- $('cta').textContent=s.cta;$('cta').href=s.ctaHref||DEST[S.seg]||'https://www.lamlab.ai/sign-up';
+ $('cta').textContent=s.cta;$('cta').href=s.ctaHref||tag(DEST[S.seg]||'https://www.lamlab.ai/sign-up',S.seg);
  const back=S.seg==='builders'?`Still working on ${c}?`:S.seg==='students'||!S.seg?`Still on ${c}?`:'Shall we carry on?';
  $('preview').textContent=`Welcome back${S.name?', '+S.name:''}. ${back}`;
  $('same').innerHTML=`${esc(s.same)} <b>${esc(s.mems(c)[0])}</b> is already there.`;
@@ -1205,7 +1207,7 @@ const DEV={
 };
 let devK='claude',devKey='';
 const devCmd=()=>`curl -fsSL https://lamlab.ai/api/install/${devK} | COGNITION_KEY=${devKey||'cog_me_xxx'} bash`;
-function devNote(t){$('devKeyNote').innerHTML=t||(devKey?(devKey.startsWith('cog_')?'Your key is in. It stays in this tab and is never sent anywhere.':'Hmm, Cognitum keys start with <code>cog_</code>.'):'Paste your key into the lilac box. No key yet? <a href="https://www.lamlab.ai/start?intent=personal" target="_blank" rel="noopener">Get one free</a>.')}
+function devNote(t){$('devKeyNote').innerHTML=t||(devKey?(devKey.startsWith('cog_')?'Your key is in. It stays in this tab and is never sent anywhere.':'Hmm, Cognitum keys start with <code>cog_</code>.'):'Paste your key into the lilac box. No key yet? <a href="https://www.lamlab.ai/start?intent=personal&amp;utm_source=cognitum-site&amp;utm_medium=signup-site&amp;utm_campaign=builders" target="_blank" rel="noopener">Get one free</a>.')}
 function renderDev(){
  const d=DEV[devK];
  $('devTabs').innerHTML=Object.keys(DEV).map(k=>`<button type="button" data-dev="${k}" aria-pressed="${k===devK}">${DEV[k].n}</button>`).join('');

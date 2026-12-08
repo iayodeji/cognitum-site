@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trial first memory</title>
-<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and the one setup change that would fix it. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track, ending in what is done so far, numbered action items still to do, and the main goal. An onboarding drop-off or activation funnel write-up.">
+<meta name="claude:search" content="A short research report on why people who start a Cognitum free trial rarely reach a first useful memory, and what would fix it for developers and chat users. Readers step through one finding at a time on a plum stage with a pixel brain mascot: unit charts of 59 trial signups, bars of watched session recordings, and the numbers to track, ending in what is done so far, numbered action items still to do, and the main goal. An onboarding drop-off or activation funnel write-up.">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJYAAACCCAYAAACkRjFvAAACaUlEQVR4nO3dMYoUQRiAUUfExMhsQ6M1MRQ08CaC4C0UDAWPIQrexGCFDU3caEMzIxOT8QAWOm7P193TvBcvQ/Xw8VNbFNO7/X5/a82uL3/mC3zw+N7u1NaydreXXgDbJCwSwiIhLBLCIiEsEsIiISwSwiKxW+rkfY5TbJY7yTexSAiLhLBICIuEsEgIi4SwSAiLhLBI3Fl6Af/y/duvpZewSmcP7y69hL8ysUgIi4SwSAiLxKRrMxeffuRXX66+Xh31884fnR/180ZOcc0jT5/fv/GVGxOLhLBICIuEsEis/uT90I3rsTfMTGNikRAWCWGREBaJxTbvW95sH/sfjinf1VKn9iYWCWGREBYJYZEYbt7nuA7D+h3aweh6jYlFQlgkhEVCWCQ2c23mFG352UwsEsIiISwSwiIhLBLCIiEsEsIiISwSi528b/nUGROLiLBICIuEsEis/trMyMs3zw76u/dvP8crmWYrzzFiYpEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFondh1cXf/wcoPvo/I/R79CbWCSERUJYJIRFYnjn/dCXAtnkb9uUl0OZWCSERUJYJIRFQlgkhEVCWCSERUJYJHb7/c1fpupNrNs2enPqoUwsEsIiISwSwiIxafM+hY3/PKZswKcwsUgIi4SwSAiLhLBICIuEsEgIi4SwSCx28j7y8fWXfDEv3j1Z5CR6ZMvPa2KREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBaJ4e+8z2GOKyOMv+c5rtKYWCSERUJYJIRFQlgkhEVCWCSERUJYJH4DNbBolKmL03YAAAAASUVORK5CYII=">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -132,6 +132,18 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 .st a{color:var(--mem);text-underline-offset:3px}
 .goaln{margin:0 0 14px;font:400 22px/1 var(--pix);color:var(--mem)}
 .big.mem b{color:var(--mem)}
+.bars.tight{gap:8px}
+.bars.tight li{grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.2em;column-gap:12px;row-gap:2px;align-items:center}
+.bars.tight .lab{display:contents}
+.bars.tight .lab span{font-size:15px}
+.bars.tight .track{order:2;height:14px}
+.bars.tight .lab b{order:3;text-align:right;font-size:17px}
+.bars.tight small{order:4;grid-column:1/-1}
+@media (max-width:480px){.bars.tight li{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2em}}
+.tbl{width:100%;border-collapse:collapse;margin:22px 0 0;font-size:15px}
+.tbl th{font:400 10px/1.4 var(--pix);color:var(--soft);text-align:left;padding:0 0 8px}
+.tbl td{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--faded) 35%,transparent)}
+.tbl th+th,.tbl td+td{text-align:right;font-variant-numeric:tabular-nums}
 .src{font-size:13px;color:var(--soft);margin:26px 0 0;max-width:70ch}
 
 .next{position:fixed;z-index:6;left:max(4vw,16px);bottom:44px;min-height:44px;padding:0 10px;border:0;background:none;color:var(--ink);cursor:pointer;font:400 11px/1 var(--pix);text-decoration:underline;text-decoration-color:var(--mem);text-underline-offset:6px}
@@ -169,7 +181,7 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  <div class="col">
   <h1 tabindex="-1">The setup asks for a terminal. Most people never open one.</h1>
   <div class="big"><b>45 of 59</b><span>people who started a trial since 26 November never ran the install.</span></div>
-  <p class="say">So Cognitum never got the chance to remember anything for them. The fix: start setup with the no-terminal connector for Claude or ChatGPT.</p>
+  <p class="say">So Cognitum never got the chance to remember anything for them. For developers on laptops, the core audience, the fix is the install itself: 6 of the 9 who ran it hit the product's own checks and never got through, mostly on Windows.</p>
   <button class="btn" type="button" data-go="1">See the evidence</button>
   <p class="note">Research note, 8 December 2026. Counts only, no personal data.</p>
  </div>
@@ -215,9 +227,27 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  </div>
 </section>
 
+<section class="scene" data-say="They ran the command. I still didn't hear them.">
+ <div class="col">
+  <h2 tabindex="-1">Developers try, and the install fails them</h2>
+  <p class="say">The 31 trial starters who signed up on a computer, and how many were still going at each step.</p>
+  <ul class="bars tight" id="devbars"></ul>
+  <p class="say"><b>Why installs failed</b> (last 30 days, all real users): the page couldn't confirm the agent connected or couldn't read the key's status in 13 cases, 10 of them on Windows. The key step stopped people because a key already existed (7 cases) or a new workspace would start empty (9).</p>
+ </div>
+</section>
+
+<section class="scene" data-say="Tag it, or I can't tell where it came from.">
+ <div class="col">
+  <h2 tabindex="-1">Where trial starters come from</h2>
+  <table class="tbl"><thead><tr><th>First link</th><th>Signed up</th><th>Connected</th></tr></thead><tbody id="src"></tbody></table>
+  <p class="say">No link is tagged ini, so people you sent yourself sit in the 35 with no source. The signup site's buttons had no tag either, so it shows as 1 signup; they're tagged now.</p>
+  <p class="note">Our read: ansh brought the most tagged signups and none connected. Install links went 2 for 2, and that's the developer audience.</p>
+ </div>
+</section>
+
 <section class="scene" data-say="Two doors. Setup shows one.">
  <div class="col">
-  <h2 tabindex="-1">Setup offers one door, and it's a terminal</h2>
+  <h2 tabindex="-1">For chat users, setup offers one door: a terminal</h2>
   <div class="door">
    <p class="yes"><span class="who">Our signup site tells students and everyday visitors</span><q>Add Cognitum and sign in. No terminal, no files.</q></p>
    <p class="no"><span class="who">Then sign-up lands them on setup, which says</span><q>For Claude Code, Cursor, Codex and Gemini CLI.</q><code>curl -fsSL https://lamlab.ai/api/install/… | bash</code></p>
@@ -226,11 +256,12 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  </div>
 </section>
 
-<section class="scene" data-say="Meet people in the chat they already use.">
+<section class="scene" data-say="Make the door open when they knock.">
  <div class="col">
-  <h2 tabindex="-1">The one change: lead setup with the connector</h2>
-  <p class="say">Make the first choice on setup <b>Add Cognitum to Claude or ChatGPT</b>, with the same phone walkthrough the signup site already has: paste one link in Connectors, sign in, approve. No key, no terminal. It ends on <code>What do you remember about me?</code> in the same sitting.</p>
-  <p class="say">Keep the terminal install as the second choice, for coding agents.</p>
+  <h2 tabindex="-1">The one change: make the install finish and confirm itself</h2>
+  <p class="say">For developers, start with Windows. <b>Fix the final check</b> so a working install shows as connected (<code>agent_not_connected</code>, <code>key_status_unavailable</code>), and <b>let people past the key and workspace warnings</b> instead of stopping them (<code>key_exists</code>, <code>new_workspace_would_start_empty</code>).</p>
+  <p class="say">Keep the connector second on setup, for people who use Claude or ChatGPT in a browser or on a phone.</p>
+  <p class="note">Our read: this is the only leak among developers with a known cause, and it hits the people who tried hardest. The bigger drop, 13 of 31 leaving at the first question, has no known cause yet; agent-picking tracking will show it.</p>
  </div>
 </section>
 
@@ -239,10 +270,10 @@ h2{font-size:clamp(32px,4.8vw,54px)}
   <h2 tabindex="-1">How we'll know it worked</h2>
   <div class="stats">
    <div class="stat"><b>12%</b><p>connect within 14 days today (7 of 59), by agent or connector. Aim for 30%.</p></div>
-   <div class="stat"><b>3%</b><p>get a recall that finds something within 14 days (2 of 59). This should rise with it.</p></div>
-   <div class="stat"><b>80</b><p>signups in each arm of a 50/50 flag on setup to see 12% become 30%. At about 4.5 signups a day: 5 weeks, then 14 days to read.</p></div>
+   <div class="stat"><b>3 of 9</b><p>developers who ran the installer got through. Aim for nearly all.</p></div>
+   <div class="stat"><b>60</b><p>signups after the revamp, about 2 weeks at 4.5 a day, would show 12% becoming 30% in a before-and-after. Mark the launch date in PostHog.</p></div>
   </div>
-  <p class="note">Split every number by phone and computer. Rerun the same replay review on the new cohort: the share ending at the terminal hand-off, 20 of 38 today, should fall.</p>
+  <p class="note">Split every number by phone and computer, and check the mix is similar before and after: a tweet or a new link can fool a before-and-after. Rerun the same replay review after launch.</p>
  </div>
 </section>
 
@@ -254,7 +285,6 @@ h2{font-size:clamp(32px,4.8vw,54px)}
    <li>Google sign-in stuck loading in 3 recordings.</li>
    <li>A React error on setup, with rage clicks.</li>
    <li>Keys page says no keys right after one is made.</li>
-   <li>6 installs failed and never succeeded.</li>
    <li><code>aha_reached</code> counts a skill that helped, not a recall.</li>
    <li>4 of 17 recalls came back empty.</li>
    <li>The app mixes Cognitum and Cognition.</li>
@@ -269,7 +299,8 @@ h2{font-size:clamp(32px,4.8vw,54px)}
   <ul class="list done">
    <li><b>Set people up by hand on their phones.</b>Added Cognitum to Claude and ChatGPT as a custom connector, one person at a time. It works, but it's about six steps plus a warning screen in ChatGPT, because Cognitum isn't verified with Anthropic or OpenAI yet.</li>
    <li><b>Built the signup site around that walkthrough.</b><a href="https://iayodeji.github.io/cognitum-site/">iayodeji.github.io/cognitum-site</a> shows students and everyday visitors each tap on a phone, no terminal.</li>
-   <li><b>Found where trial starters stop.</b>This page: 51 of 59 stop before connecting, most at the first setup question.</li>
+   <li><b>Found where trial starters stop, and why developers' installs fail.</b>This page: 51 of 59 stop before connecting; for developers, the product's own install checks, mostly on Windows.</li>
+   <li><b>Tagged the signup site's buttons.</b>Its sign-up and share links now say they came from the signup site and which room. Live once this branch is merged.</li>
    <li><b>Tracked 35 setup, connector and dashboard steps in PostHog.</b>Including picking an agent and approving the connector, with a saved funnel from signup to a useful recall.</li>
   </ul>
  </div>
@@ -279,23 +310,25 @@ h2{font-size:clamp(32px,4.8vw,54px)}
  <div class="col">
   <h2 tabindex="-1">Still to do</h2>
   <ol class="acts">
-   <li><b>Decide: lead setup with the connector. <span class="tag nc">Not code</span></b>Put the signup site's phone walkthrough first on setup, the terminal install second. Building it is part of item 6.</li>
-   <li><b>Get Cognitum verified with Anthropic and OpenAI. <span class="tag both">Both</span></b>Then people add it from the Claude and ChatGPT directories, not by pasting a link.<span class="st"><i>Started.</i> Checklist, draft listing and test cases are ready: <a href="https://github.com/iayodeji/cognitum-site/blob/ccr-12583441-fruztv/research/first-memory/directory-submission.md">directory-submission.md</a>.</span></li>
-   <li><b>Add a <code>connector_connected</code> event in the app. <span class="tag">Code</span></b>Only the app can confirm a connector connection worked.<span class="st"><i>Blocked.</i> Needs the lamlab.ai app repo. PostHog counts clicks on Allow meanwhile.</span></li>
-   <li><b>Add an <code>agent_picked</code> event in the app. <span class="tag">Code</span></b>A code event won't break when the button text changes.<span class="st"><i>Blocked.</i> Needs the app repo. PostHog tracks it from clicks meanwhile.</span></li>
-   <li><b>Send each signup-site room to its own door. <span class="tag">Code</span></b>Pass the room on the sign-up link so students and everyday visitors land on the connector step.</li>
-   <li><b>Run the 50/50 test on setup. <span class="tag both">Both</span></b>Read it with How we'll know it worked.<span class="st"><i>Started.</i> Draft test in PostHog; setup must read the flag <code>setup-connector-first</code> to launch.</span></li>
-   <li><b>Check onboarding emails in Resend. <span class="tag nc">Not code</span></b>Get access to the Resend account, then see which emails go out after signup, and when.</li>
+   <li><b>Fix the install for developers, Windows first. <span class="tag">Code</span></b>Make the final check confirm a working install, and let people past the key and workspace warnings.</li>
+   <li><b>Offer the connector second on setup. <span class="tag">Code</span></b>Use the signup site's phone walkthrough, and send students and everyday visitors straight to it.</li>
+   <li><b>Get Cognitum verified with Anthropic and OpenAI. <span class="tag both">Both</span></b>Then chat users add it from the directories, not by pasting a link.<span class="st"><i>Started.</i> Checklist and draft listing: <a href="https://github.com/iayodeji/cognitum-site/blob/ccr-12583441-fruztv/research/first-memory/directory-submission.md">directory-submission.md</a>.</span></li>
+   <li><b>Add an <code>agent_picked</code> event in the app. <span class="tag">Code</span></b>It will show why 13 of 31 developers leave at the first question.<span class="st"><i>Blocked.</i> Needs the app repo; PostHog tracks it from clicks meanwhile.</span></li>
+   <li><b>Add a <code>connector_connected</code> event in the app. <span class="tag">Code</span></b>Only the app can confirm a connector connection worked.<span class="st"><i>Blocked.</i> Needs the app repo.</span></li>
+   <li><b>Share a tagged link. <span class="tag nc">Not code</span></b>Use <code>lamlab.ai/sign-up?utm_source=ini</code> every time you share, so your own signups can be counted.</li>
+   <li><b>Ask who ansh is. <span class="tag nc">Not code</span></b>9 signups, 0 connected.</li>
+   <li><b>Compare before and after the revamp. <span class="tag nc">Not code</span></b>Mark the launch date and watch the PostHog funnel.<span class="st"><i>Note.</i> The draft 50/50 test isn't needed if the revamp goes to everyone; delete it once you're sure.</span></li>
+   <li><b>Check onboarding emails in Resend. <span class="tag nc">Not code</span></b>Get access to the account, then see which emails go out after signup, and when.</li>
   </ol>
  </div>
 </section>
 
 <section class="scene" data-say="This is the one that counts.">
  <div class="col">
-  <p class="goaln">8 <span class="tag both">Both</span></p>
+  <p class="goaln">10 <span class="tag both">Both</span></p>
   <h2 tabindex="-1">The main goal: a recall that finds something</h2>
   <div class="big mem"><b>2 of 59</b><span>trial starters asked Cognitum what it remembers and got a real answer.</span></div>
-  <p class="say">6 of the 8 who connected never did. Items 1 to 7 get people connected; this one makes connecting worth it.</p>
+  <p class="say">6 of the 8 who connected never did. Items 1 to 9 get people connected; this one makes connecting worth it.</p>
   <p class="say"><b>First step:</b> watch what those 6 did after connecting, in their recordings and the Saved a first memory step of the PostHog funnel. Then fix the first recall.</p>
  </div>
 </section>
@@ -318,7 +351,12 @@ const RE=[[20,'lost','Stopped at the hand-off to a terminal','9 saw or copied th
  [11,'fail','Left before picking an agent','They went idle, browsed pricing or marketing pages, or chose Finish later.'],
  [4,'fail','Hit an error or a stuck sign-in',''],
  [3,'fail','Picked an agent, never made a key','']];
-$('bars').innerHTML=RE.map(([n,c,t,s])=>`<li class="${c}" title="${n} of 38 recordings"><div class="lab"><span>${t}</span><b>${n}</b></div><div class="track" aria-hidden="true"><div class="fill" style="--w:${(n/38*100).toFixed(1)}%"></div></div><small>${s}</small></li>`).join('');
+const barRows=(rows,total)=>rows.map(([n,c,t,x])=>`<li class="${c}" title="${n} of ${total}"><div class="lab"><span>${t}</span><b>${n}</b></div><div class="track" aria-hidden="true"><div class="fill" style="--w:${(n/total*100).toFixed(1)}%"></div></div><small>${x}</small></li>`).join('');
+$('bars').innerHTML=barRows(RE,38);
+const DEVF=[[31,'mem','Signed up on a computer',''],[18,'mem','Picked an agent',''],[17,'mem','Made a key',''],[13,'mem','Copied the install command',''],[9,'mem','Ran the installer',''],[3,'mem','Installer succeeded','6 of the 9 never got through.'],[5,'mem','Connected','2 of them without the installer.']];
+$('devbars').innerHTML=barRows(DEVF,31);
+const SRC=[['No source recorded',35,3],['ansh',9,0],['referral',6,0],['andy',2,1],['install',2,2],['X (t.co)',2,0],['LinkedIn',1,1],['ChatGPT',1,1],['Google',1,0]];
+$('src').innerHTML=SRC.map(([w,n,c])=>`<tr><td>${w}</td><td>${n}</td><td>${c}</td></tr>`).join('');
 
 const DEV=[['a computer',5,6,20],['a phone',3,0,25]];
 $('dev').innerHTML=DEV.map(([t,ok,fail,never])=>`<figure aria-label="Signed up on ${t}: ${ok} connected, ${fail} install failed, ${never} never ran the install"><div class="sq">${sq(ok,'mem')+sq(fail,'fail')+sq(never,'lost')}</div><figcaption><b>${ok} of ${ok+fail+never}</b>signed up on ${t} and connected</figcaption></figure>`).join('');
