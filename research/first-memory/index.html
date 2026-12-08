@@ -239,9 +239,9 @@ h2{font-size:clamp(32px,4.8vw,54px)}
 <section class="scene" data-say="Tag it, or I can't tell where it came from.">
  <div class="col">
   <h2 tabindex="-1">Where trial starters come from</h2>
-  <table class="tbl"><thead><tr><th>First link</th><th>Signed up</th><th>Connected</th></tr></thead><tbody id="src"></tbody></table>
-  <p class="say">No link is tagged ini, so people you sent yourself sit in the 35 with no source. The signup site's buttons had no tag either, so it shows as 1 signup; they're tagged now.</p>
-  <p class="note">Our read: ansh brought the most tagged signups and none connected. Install links went 2 for 2, and that's the developer audience.</p>
+  <table class="tbl"><thead><tr><th>First tagged link</th><th>Signed up</th><th>Connected</th></tr></thead><tbody id="src"></tbody></table>
+  <p class="say"><b>Your link</b> (<code>utm_content=ini</code>): counting anyone who came through it at any point, 7 of the 59, 5 of them on phones. 1 connected. ansh's link brought 10 and andy's 2, 1 connected each. The signup site's buttons had no tag, so it shows as 1 signup; they're tagged now.</p>
+  <p class="note">Our read: the people from your link are people you know, so a message from you is the fastest way to more first memories. Install links went 2 for 2, and that's the developer audience.</p>
  </div>
 </section>
 
@@ -315,8 +315,8 @@ h2{font-size:clamp(32px,4.8vw,54px)}
    <li><b>Get Cognitum verified with Anthropic and OpenAI. <span class="tag both">Both</span></b>Then chat users add it from the directories, not by pasting a link.<span class="st"><i>Started.</i> Checklist and draft listing: <a href="https://github.com/iayodeji/cognitum-site/blob/ccr-12583441-fruztv/research/first-memory/directory-submission.md">directory-submission.md</a>.</span></li>
    <li><b>Add an <code>agent_picked</code> event in the app. <span class="tag">Code</span></b>It will show why 13 of 31 developers leave at the first question.<span class="st"><i>Blocked.</i> Needs the app repo; PostHog tracks it from clicks meanwhile.</span></li>
    <li><b>Add a <code>connector_connected</code> event in the app. <span class="tag">Code</span></b>Only the app can confirm a connector connection worked.<span class="st"><i>Blocked.</i> Needs the app repo.</span></li>
-   <li><b>Share a tagged link. <span class="tag nc">Not code</span></b>Use <code>lamlab.ai/sign-up?utm_source=ini</code> every time you share, so your own signups can be counted.</li>
-   <li><b>Ask who ansh is. <span class="tag nc">Not code</span></b>9 signups, 0 connected.</li>
+   <li><b>Follow up with the 6 from your link who didn't connect. <span class="tag nc">Not code</span></b>4 are on phones (2 made a key), 2 on computers (1 install failed). You already set people up by hand.</li>
+   <li><b>Ask ansh's pilot group what stopped them. <span class="tag nc">Not code</span></b>10 signups through the pilot_dec26 link, 1 connected.</li>
    <li><b>Compare before and after the revamp. <span class="tag nc">Not code</span></b>Mark the launch date and watch the PostHog funnel.<span class="st"><i>Note.</i> The draft 50/50 test isn't needed if the revamp goes to everyone; delete it once you're sure.</span></li>
    <li><b>Check onboarding emails in Resend. <span class="tag nc">Not code</span></b>Get access to the account, then see which emails go out after signup, and when.</li>
   </ol>
@@ -355,7 +355,7 @@ const barRows=(rows,total)=>rows.map(([n,c,t,x])=>`<li class="${c}" title="${n} 
 $('bars').innerHTML=barRows(RE,38);
 const DEVF=[[31,'mem','Signed up on a computer',''],[18,'mem','Picked an agent',''],[17,'mem','Made a key',''],[13,'mem','Copied the install command',''],[9,'mem','Ran the installer',''],[3,'mem','Installer succeeded','6 of the 9 never got through.'],[5,'mem','Connected','2 of them without the installer.']];
 $('devbars').innerHTML=barRows(DEVF,31);
-const SRC=[['No source recorded',35,3],['ansh',9,0],['referral',6,0],['andy',2,1],['install',2,2],['X (t.co)',2,0],['LinkedIn',1,1],['ChatGPT',1,1],['Google',1,0]];
+const SRC=[['No source recorded',35,3],['ansh (pilot_dec26)',9,0],['referral, incl. your nov-cohort link',6,0],['andy (pilot_dec26)',2,1],['install',2,2],['X (t.co)',2,0],['LinkedIn',1,1],['ChatGPT',1,1],['Google',1,0]];
 $('src').innerHTML=SRC.map(([w,n,c])=>`<tr><td>${w}</td><td>${n}</td><td>${c}</td></tr>`).join('');
 
 const DEV=[['a computer',5,6,20],['a phone',3,0,25]];
