@@ -436,7 +436,7 @@ dialog[open] .vw{animation:pick .35s var(--out)}
 .c-shared{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;line-height:1.3;color:var(--lilac)}
 .c-shared i{width:6px;height:6px;flex:none;background:var(--lilac)}
 /* one screen at a time: snap to each view and to its main blocks */
-html{scroll-snap-type:y mandatory;scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
+html{scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
 .view,#v-memory .coll,#v-activity .logp{scroll-snap-align:start}
 #v-memory .stage{height:max(260px,calc(100dvh - var(--top) - var(--foot) - 300px))}
 @media (max-width:760px){#v-memory .stage{height:max(240px,calc(100dvh - var(--top) - var(--foot) - 360px))}}
@@ -445,13 +445,13 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--top);scroll-padding-b
 <body>
 <a class="skip" href="#main">Skip to workspace</a>
 <header class="top">
- <a class="brand" href="index.html" target="_top"><img src="brain.png" alt="" width="22" height="19"><span>Cognitum</span></a>
+ <a class="brand" href="v2-landing.html" target="_top"><img src="brain.png" alt="" width="22" height="19"><span>Cognitum</span></a>
  <div class="repo">
   <button class="repo-btn" id="repoBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="repoMenu"><span data-i="repo" data-s="16"></span><span id="repoName"></span><span data-i="down" data-s="14"></span></button>
   <div class="repo-menu" id="repoMenu" role="listbox" aria-label="Repository" hidden></div>
  </div>
  <div class="crumb" id="crumb"></div>
- <div class="end"><span class="tag"><i></i>Sample data</span><a href="setup.html" target="_top"><span data-i="plus" data-s="14"></span>Connect agents</a></div>
+ <div class="end"><span class="tag"><i></i>Sample data</span><a href="v2-setup.html" target="_top"><span data-i="plus" data-s="14"></span>Connect agents</a></div>
 </header>
 <div class="shell">
  <aside class="rail" id="rail" aria-label="Workspace">
@@ -464,8 +464,8 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:var(--top);scroll-padding-b
   </nav>
   <section class="recent" aria-labelledby="recentH"><h2 class="cap" id="recentH">Recent questions</h2><div id="threads"></div></section>
   <div class="rail-foot">
-   <a href="setup.html" target="_top"><span data-i="plus" data-s="16"></span>Connect your agents</a>
-   <a href="index.html" target="_top"><span data-i="home" data-s="16"></span>Back to website</a>
+   <a href="v2-setup.html" target="_top"><span data-i="plus" data-s="16"></span>Connect your agents</a>
+   <a href="v2-landing.html" target="_top"><span data-i="home" data-s="16"></span>Back to website</a>
   </div>
  </aside>
 

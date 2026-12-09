@@ -80,7 +80,7 @@ function renderAsk() {
   $("land").hidden = !land;
   $("askRepo").textContent = repo().name;
   $("cmetaRepo").textContent = "Reading " + repo().name;
-  const count = st => recs().filter(r => stateAt(r) === st).length;
+  const count = st => recs("memory").filter(r => stateAt(r) === st).length;
   $("glance").innerHTML = [["learning", n => `${n} ${COPY.wait}`], ["upheld", n => `${n} approved`], ["fading", n => `${n} need a check`], ["forgotten", n => `${n} dropped`]]
     .map(([st, f]) => count(st) ? `<button class="chip" type="button" data-glance="${st}" style="--c:${STATES[st].color}"><i class="dm${st === "learning" ? " hollow" : ""}"></i><span>${f(`<b>${count(st)}</b>`)}</span></button>` : "").join("");
   $("prompts").innerHTML = land ? repo().prompts.map(p => `<button class="chip" type="button" data-ask="${esc(p)}">${esc(p)}</button>`).join("") : "";
@@ -270,7 +270,7 @@ function act(kind, id) {
   r.you ||= {};
   const t = stamp();
   if (kind === "approve") { r.t.approved = t; r.you.approved = true; toast(`Approved. Every agent in ${repo().name} can use it now.`); }
-  if (kind === "reject") { r.t.forgot = t; r.why = "You said no, so it was never saved."; r.you.forgot = true; toast("Dropped. Nothing was saved."); }
+  if (kind === "reject") { r.t.forgot = t; r.why = "You dropped it just now."; r.you.forgot = true; toast("Dropped. Nothing was saved."); }
   if (kind === "forget") { r.t.forgot = t; r.why = "You dropped it just now."; r.you.forgot = true; toast("Dropped, with the reason kept."); }
   if (kind === "keep") { r.t.faded = null; r.t.kept = t; toast("Kept. It’s approved again."); }
   if (kind === "restore") { r.t.forgot = null; r.why = null; r.you.forgot = false; toast("Back in memory."); }
@@ -388,3 +388,53 @@ window.v2Extras = function () {
   document.getElementById("milesN").textContent = `${M.filter(m => m[2]).length} of 4 done`;
 };
 window.v2Extras();
+
+/* v2 Jack flow: carry what happened in setup (v2-setup.html) into this dashboard */
+const FLOW_KEY = "cognitum-v2-flow";
+const FLOW_AGENTS = { claude: "Claude", chatgpt: "ChatGPT", "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Your coding agent" };
+let FLOW = null;
+try { FLOW = JSON.parse(localStorage.getItem(FLOW_KEY) || "null"); } catch (_) {}
+if (FLOW && (params.get("flow") === "1" || FLOW.ws)) {
+  const recsC = REPOS.checkout.records;
+  const dup = FLOW.memory && recsC.find(r => r.id !== "MEM-001" && r.rule === FLOW.memory.rule);
+  if (FLOW.approved && FLOW.memory && !dup) {
+    const r = { id: "MEM-001", kind: "memory", topic: "conventions", from: "team", learned: "12-09", approved: "12-09", terms: "memory|remember",
+      title: FLOW.memory.title, rule: FLOW.memory.rule, origin: "You approved this during setup." };
+    Cog.prep(r);
+    if (!r.t) { r.t = { learned: NOW - 36e5, approved: NOW - 18e5, faded: null, forgot: null }; r.recallList = []; }
+    recsC.unshift(r);
+  }
+  const agents = (FLOW.agents || []).map(a => FLOW_AGENTS[a] || a);
+  const chromeFlow = () => {
+    if (FLOW.ws) {
+      const rn = document.getElementById("repoName"); if (rn) rn.textContent = FLOW.ws;
+      const ar = document.getElementById("askRepo"); if (ar && view === "ask") ar.textContent = FLOW.ws;
+    }
+    const st = document.getElementById("status");
+    if (st) { const first = st.querySelector("span.ok"); if (first) first.childNodes.forEach(n => { if (n.nodeType === 3 && /agents connected/.test(n.textContent)) n.textContent = `${agents.length} agent${agents.length === 1 ? "" : "s"} connected`; });
+      const ags = st.querySelector(".ags"); if (ags) { const SH = { "Claude": "CL", "ChatGPT": "GP", "Claude Code": "CC", "Codex": "CX", "Cursor": "CU", "Gemini CLI": "GE" };
+      ags.innerHTML = agents.map(a => `<span class="agent" title="${esc(a)}">${esc(SH[a] || a.slice(0, 2).toUpperCase())}</span>`).join(""); } }
+  };
+  const baseExtras = window.v2Extras;
+  window.v2Extras = function () {
+    baseExtras && baseExtras();
+    const list = document.getElementById("mlist"); if (!list) return;
+    const approvedMem = !!FLOW.approved;
+    const M = [
+      ["Sign up", FLOW.email ? `Signed up as ${FLOW.email}.` : "Add your email.", !!FLOW.signedUp],
+      ["Name your workspace", FLOW.ws ? `Your workspace is ${FLOW.ws}.` : "Name your workspace.", !!FLOW.workspaceNamed],
+      ["Connect your agent", agents.length ? `${agents.join(" and ")} connected.` : "Connect an agent.", agents.length > 0],
+      ["Approve your first memory", FLOW.dropped ? "You dropped it. Nothing was saved." : approvedMem ? "Your first memory is approved." : "Approve it in setup.", approvedMem],
+    ];
+    list.innerHTML = M.map(([t, d, done], i) => `<li data-done="${done}"><span class="mk">${done ? "&#10003;" : i + 1}</span><span><b>${esc(t)}</b><small>${esc(done ? "Done. " + d : d)}</small></span></li>`).join("");
+    document.getElementById("milesN").textContent = `${M.filter(m => m[2]).length} of 4 done`;
+    chromeFlow();
+    const cm = document.getElementById("cmetaRepo"); if (cm && FLOW.ws) cm.textContent = "Reading " + FLOW.ws;
+    const sl = document.querySelector(".slist");
+    if (sl && FLOW.approved && FLOW.memory) {
+      const mid = sl.children[1]; if (mid) mid.innerHTML = `<span class="si">&#10003;</span><span><button class="lk" type="button" data-open="MEM-001">You approved: ${esc(FLOW.memory.title)}</button></span>`;
+    }
+  };
+}
+if (FLOW && (params.get("flow") === "1" || FLOW.ws)) { refresh(); }
+

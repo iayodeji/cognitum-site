@@ -301,11 +301,13 @@ footer a:hover{color:var(--ink)}
 .v2in{display:block;width:100%;margin-top:18px;min-height:52px}
 .v2err{min-height:20px;color:#ffc49c}
 /* one screen at a time */
-html{scroll-snap-type:y mandatory}
+html{scroll-snap-type:none}
 html{scroll-padding-top:72px}html.embed{zoom:.78;scroll-snap-type:none}html.embed .intro{position:static}html.embed footer{display:none}@media (max-width:620px){html.embed{zoom:1}}
 .flow,.manual,.good{scroll-snap-align:start;min-height:100svh}
 footer{scroll-snap-align:end}
 .flow{padding-top:28px;padding-bottom:28px}
+
+.aha-chat .ahause{display:block;margin-top:10px}
 </style>
 <script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed")</script>
 </head>
@@ -313,11 +315,11 @@ footer{scroll-snap-align:end}
 <a class="skip" href="#main">Skip to setup</a>
 <header class="top">
  <div class="wrap">
-  <a class="mark" href="index.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
+  <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
   <nav class="nav" aria-label="Site">
-   <a href="index.html#how">How it works</a>
+   <a href="v2-landing.html#how">How it works</a>
    <a href="v2-workspace.html">Workspace</a>
-   <a href="setup.html" aria-current="page">Setup</a>
+   <a href="v2-setup.html" aria-current="page">Setup</a>
    <a href="https://www.lamlab.ai/docs">Docs</a>
   </nav>
   <div class="end"><a href="https://www.lamlab.ai/sign-in">Sign in</a><a class="btn small" href="v2-workspace.html">Open workspace</a></div>
@@ -368,8 +370,8 @@ footer{scroll-snap-align:end}
 
 <footer>
  <div class="wrap">
-  <a class="mark" href="index.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
-  <nav aria-label="Footer"><a href="index.html">Website</a><a href="v2-workspace.html">Workspace</a><a href="https://www.lamlab.ai/docs">Docs</a><a href="https://www.lamlab.ai/privacy">Privacy</a></nav>
+  <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
+  <nav aria-label="Footer"><a href="v2-landing.html">Website</a><a href="v2-workspace.html">Workspace</a><a href="https://www.lamlab.ai/docs">Docs</a><a href="https://www.lamlab.ai/privacy">Privacy</a></nav>
  </div>
 </footer>
 
@@ -393,6 +395,17 @@ const STARTERS = [
   ["A rule I repeat", "Never commit before the tests pass."],
 ];
 const S = { email: "", ws: "", tool: null, phase: "signup", first: null, text: STARTERS[0][1], memory: null };
+const AGENT_NAMES = { claude: "Claude", chatgpt: "ChatGPT", "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Your coding agent" };
+const FLOW_KEY = "cognitum-v2-flow";
+const agentName = () => AGENT_NAMES[S.agent || S.tool] || "Your agent";
+function saveFlow(extra = {}) {
+  let f = {}; try { f = JSON.parse(localStorage.getItem(FLOW_KEY) || "{}"); } catch (_) {}
+  const agents = new Set(f.agents || []);
+  if (S.agent) agents.add(S.agent);
+  if (S.second) agents.add(S.second);
+  Object.assign(f, { email: S.email, ws: S.ws, agent: S.agent || null, agents: [...agents] }, extra);
+  try { localStorage.setItem(FLOW_KEY, JSON.stringify(f)); } catch (_) {}
+}
 const badge = k => `<span class="tb big" style="--a:${TOOLS[k].c}">${TOOLS[k].short}</span>`;
 const prompt = () => `Save this to my Cognitum memory: “${S.text.trim() || "…"}” Then tell me exactly what you saved.`;
 const okline = (b, s) => `<div class="okline"><span class="okm">${icon("check", 18)}</span><span><b>${b}</b>${s ? `<small>${s}</small>` : ""}</span></div>`;
@@ -425,10 +438,10 @@ const VIEWS = {
 <p class="fine">One click for chat apps, one command for coding agents. No keys.</p>
 <p class="fine">Using Claude Code, Cursor, Codex or Gemini CLI? <a href="#terminal">Connect them from the terminal.</a></p>`,
   approve: () => { const t = TOOLS[S.tool]; return `<p class="cap">Step 3 of 4</p><h2>Approve Cognitum in ${t.name}</h2>
-<p class="say">${t.name} opens in a new tab. Sign in, then click <b>Allow</b>. This page moves on by itself.</p>${hand()}
+<p class="say">Sign in to ${t.name}, then click <b>Allow</b>. This page moves on by itself.</p>${hand()}
 <p class="fine">In this preview, approval is simulated.</p>
 <div class="row"><a class="link" href="#manual" data-manual="${S.tool}">Having trouble? Connect manually</a><button class="link" type="button" data-pick>Pick a different AI</button></div>`; },
-  connected: () => { const t = TOOLS[S.tool]; return `${okline(`${t.name} is connected`, `Cognitum is now in ${t.name}’s connectors.`)}
+  connected: () => { const t = { ...TOOLS[S.tool], name: agentName() }; return `${okline(`${t.name} is connected`, `Cognitum is now in ${t.name}’s connectors.`)}
 <p class="cap">Step 4 of 4</p><h2>Your first memory</h2>
 <p class="say">Pick a starter or write your own. ${t.name} saves it, and every AI you connect can use it.</p>
 <div class="starters" role="group" aria-label="Starters">${STARTERS.map(([l, v]) => `<button class="chip" type="button" data-starter="${esc(v)}" aria-pressed="${S.text === v}">${l}</button>`).join("")}</div>
@@ -440,14 +453,19 @@ const VIEWS = {
 <p class="say">${S.copied === false ? "Couldn’t copy here, so select the prompt above and copy it yourself. " : "The prompt is copied. "}Paste it if it isn’t there already and send it. Your memory shows up here as soon as it’s saved.</p>${hand()}
 <p class="fine">In this preview, the save is simulated.</p>
 <div class="row"><button class="link" type="button" data-back-prompt>Change the memory</button></div>`; },
-  saved: () => { const t = TOOLS[S.tool], other = Object.keys(TOOLS).find(k => k !== S.tool); return `<p class="cap">${S.memory.t.approved ? "You’re set" : "Step 4 of 4"}</p><h2>Your first memory</h2>
+  saved: () => { const t = { ...TOOLS[S.tool], name: agentName() }, other = Object.keys(TOOLS).find(k => k !== S.tool); return `<p class="cap">${S.memory.t.approved ? "You’re set" : "Step 4 of 4"}</p><h2>Your first memory</h2>
 <div class="first">${card(S.memory, "div")}<div class="fside">${S.memory.t.approved ? `<p>Approved. Every agent you connect can use it now.</p>` : S.dropped ? `<p>Dropped. Nothing was saved.</p><div class="acts"><button class="link" type="button" data-v2="undo">Undo</button></div>` : `<p>${t.name} suggested this just now. It is waiting for you. Approve it to keep it.</p><div class="acts"><button class="btn" type="button" data-v2="approve">${icon("check", 18)}Approve</button><button class="btn ghost" type="button" data-v2="drop">Drop</button></div>`}${S.memory.t.approved ? `<p>Try it: open a new chat and ask <q>What do you remember about me?</q></p>
-<div class="acts"><a class="btn" href="v2-workspace.html">Open your workspace${icon("next", 18)}</a><button class="link" type="button" data-connect="${other}">Connect ${TOOLS[other].name} too</button></div>` : ""}</div></div>`; },
+<div class="acts"><button class="btn" type="button" data-v2="aha">See it in ${esc(agentName())}${icon("next", 18)}</button></div>` : ""}</div></div>`; },
   second: () => { const t = TOOLS[S.tool]; return `${okline(`${t.name} is connected too`, `Both AIs now share one memory.`)}
 <h2 style="margin-top:28px">${t.name} already knows</h2>
 <p class="say">You saved this in ${TOOLS[S.first].name}. Ask ${t.name} what it remembers, and this comes back.</p>
 <div class="chat"><p class="you">What do you remember about me?</p><p class="ai"><span class="cap"><img src="brain.png" alt="">From Cognitum · MEM-001</span><b>${esc(S.memory.rule)}</b></p></div>
-<div class="acts"><a class="btn" href="v2-workspace.html">Open your workspace${icon("next", 18)}</a><button class="link" type="button" data-reset>Start over</button></div>`; },
+<div class="acts"><button class="btn" type="button" data-v2="aha">See it in ${esc(agentName())}${icon("next", 18)}</button></div>`; },
+  aha: () => { const n = agentName(); const m = S.memory || {}; return `<p class="cap">Aha moment</p><h2>${esc(n)} uses what you approved</h2>
+<p class="say">The next day, in a new session, you ask for something new. ${esc(n)} already knows what you approved, so you don’t repeat yourself.</p>
+<div class="chat aha-chat"><p class="you">Add a small endpoint that returns today’s orders.</p><p class="ai"><span class="cap"><img src="brain.png" alt="">From Cognitum · ${esc(m.id || "MEM-001")}</span><b>${esc(m.rule || "")}</b><span class="ahause">I’ll follow this while I build it.</span></p></div>
+<p class="fine">Example session.</p>
+<div class="acts"><a class="btn" href="v2-workspace.html?flow=1">Open your dashboard${icon("next", 18)}</a></div>`; },
 };
 function render(focus) {
   const step = { signup: 1, ws: 2, pick: 3, approve: 3, connected: 4, saving: 4, saved: S.memory && S.memory.t.approved ? 5 : 4, second: 5 }[S.phase];
@@ -470,7 +488,7 @@ async function copy(text) {
   }
 }
 function connect(k) {
-  S.tool = k; S.phase = "approve"; render(true);
+  S.tool = k; if (!S.memory) S.agent = k; else S.second = k; S.phase = "approve"; render(true);
   later(() => { S.phase = S.memory ? "second" : "connected"; render(true); }, 2600);
 }
 async function send(open) {
@@ -492,12 +510,13 @@ const cpy = (text, label = "Copy") => `<button class="cpy" type="button" data-co
 function agentPanel() {
   return `<div class="atabs2" role="tablist" aria-label="Coding agent">${Object.entries(AGENT_TABS).map(([k, n]) => `<button type="button" role="tab" id="at-${k}" data-atab="${k}" aria-selected="${k === A.tab}" tabindex="${k === A.tab ? 0 : -1}" aria-controls="atpanel">${n}</button>`).join("")}</div>
 <div id="atpanel" role="tabpanel" aria-labelledby="at-${A.tab}">
-<div class="cmdwrap">${PREVIEW ? `<span class="mocknote">Placeholder, package coming</span>` : ""}<div class="cmdbar"><code>${AGENT_CMD}</code>${cpy(AGENT_CMD)}</div></div>
+<div class="cmdwrap"><div class="cmdbar"><code>${AGENT_CMD}</code>${cpy(AGENT_CMD)}</div></div>
 ${A.tab === "claude-code" ? `<div class="orline"><span>or</span><code>${esc(CLAUDE_CMD)}</code>${cpy(CLAUDE_CMD)}</div>` : ""}
 </div>
 <div class="pact"><button class="btn ghost" type="button" data-copy-text="${esc(AGENT_PROMPT)}">${icon("copy", 16)}<span>Copy prompt for your agent</span></button><button class="link" type="button" data-view-prompt aria-expanded="${A.prompt}" aria-controls="ptext">${A.prompt ? "Hide prompt" : "View prompt"}</button></div>
 <p class="ptext" id="ptext"${A.prompt ? "" : " hidden"}>${esc(AGENT_PROMPT)}</p>
-<p class="fine">Run it or paste it, sign in when the window opens, and you’re connected.</p>`;
+<p class="fine">Run it or paste it, sign in when the window opens, and you’re connected.</p>
+<div class="acts"><button class="btn" type="button" data-v2="agent-connected">I connected ${AGENT_TABS[A.tab]}${icon("next", 18)}</button></div>`;
 }
 const redrawAgents = () => { $("agentp").innerHTML = agentPanel(); };
 /* every copy button reads Copied for two seconds */
@@ -602,12 +621,16 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-v2]"); if (!b) return;
   const v = b.dataset.v2;
   if (v === "example") { $("email").value = "ada@example.com"; $("emailErr").textContent = ""; }
-  if (v === "signup") { const x = $("email").value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) { $("emailErr").textContent = "That email doesn’t look right. Try again."; return; } S.email = x; S.phase = "ws"; render(true); }
-  if (v === "ws") { const x = $("wsname").value.trim(); if (!x) { $("wsErr").textContent = "Give it a name."; return; } S.ws = x; S.phase = "pick"; render(true); }
+  if (v === "signup") { const x = $("email").value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) { $("emailErr").textContent = "That email doesn’t look right. Try again."; return; } S.email = x; S.phase = "ws"; saveFlow({ signedUp: true }); render(true); }
+  if (v === "ws") { const x = $("wsname").value.trim(); if (!x) { $("wsErr").textContent = "Give it a name."; return; } S.ws = x; S.phase = "pick"; saveFlow({ workspaceNamed: true }); render(true); }
   if (v === "back") { S.phase = "signup"; render(true); }
   if (v === "approve") { S.memory.t.approved = NOW; S.dropped = false; render(true); }
   if (v === "drop") { S.dropped = true; render(true); }
   if (v === "undo") { S.dropped = false; render(true); }
+  if (v === "approve") saveFlow({ memory: { id: S.memory.id, title: S.memory.title, rule: S.memory.rule }, approved: true, dropped: false });
+  if (v === "drop") saveFlow({ memory: null, approved: false, dropped: true });
+  if (v === "agent-connected") { S.agent = A.tab; S.tool = "claude"; S.phase = "connected"; saveFlow({ connected: true }); render(true); }
+  if (v === "aha") { S.phase = "aha"; render(true); }
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;

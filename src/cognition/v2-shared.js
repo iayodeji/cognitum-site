@@ -5,7 +5,7 @@ const Cog = (() => {
   const YEAR = 2026, DAY = 864e5, TAU = Math.PI * 2;
   const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const day = s => Date.UTC(YEAR, +s.slice(0, 2) - 1, +s.slice(3, 5));
-  const NOW = day("12-08") + 18.5 * 36e5;
+  const NOW = day("12-09") + 15 * 36e5;
   const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const h01 = s => (hash(s) % 10007) / 10007;
   const fmt = t => { const d = new Date(t); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; };
@@ -72,10 +72,10 @@ const Cog = (() => {
         { id: "MEM-066", kind: "memory", title: "Retry payment calls 3 times at most", topic: "payments", from: "cx", learned: "12-06", terms: "retry|payment|backoff",
           rule: "Retry a failed payment call at most 3 times, waiting 1, 2, then 4 seconds. Then stop and surface the error.",
           origin: "Codex made the same retry fix in three sessions this week." },
-        { id: "MEM-072", kind: "memory", title: "Use pnpm, not npm", topic: "conventions", from: "cc", learned: "12-08", terms: "pnpm|npm|install|package|ci",
+        { id: "MEM-072", kind: "memory", title: "Use pnpm, not npm", topic: "conventions", from: "cc", learned: "12-09", terms: "pnpm|npm|install|package|ci",
           rule: "This repository installs packages with pnpm. Use pnpm in every command, including CI.",
           origin: "Claude Code fixed a CI install that ran npm ci. There is no package-lock.json here." },
-        { id: "MEM-070", kind: "memory", title: "Log order IDs, never card numbers", topic: "security", from: "cc", learned: "12-08", terms: "log|card|pii|order id",
+        { id: "MEM-070", kind: "memory", title: "Log order IDs, never card numbers", topic: "security", from: "cc", learned: "12-09", terms: "log|card|pii|order id",
           rule: "Logs may include order IDs. They never include card numbers, not even the last four digits.",
           origin: "You stopped Claude Code from logging a whole payment object." },
         { id: "SKL-008", kind: "skill", title: "Pre-commit check", topic: "tests", from: "team", learned: "11-20", approved: "11-20", terms: "skill|pre.?commit|verif|check",
@@ -564,5 +564,5 @@ ${body}
     }
   }
 
-  return { DAY, NOW, REPOS, AGENTS, STATES, day, fmt, clock, esc, stateAt, recallsAt, events, sentence, icon, sigil, agentBadge, card, tilt, Garden };
+  return { prep, DAY, NOW, REPOS, AGENTS, STATES, day, fmt, clock, esc, stateAt, recallsAt, events, sentence, icon, sigil, agentBadge, card, tilt, Garden };
 })();
