@@ -1,11 +1,12 @@
-// Opens the /cognition website and every workspace view at phone, tablet and desktop sizes,
+// Opens the /cognition website, the setup page and every workspace view (both iterations) at phone, tablet and desktop sizes,
 // with motion on and off. Fails on script errors or anything that makes the page scroll sideways.
 const { chromium } = require('playwright');
 const path = require('node:path');
 
 const DIR = 'file://' + path.resolve(__dirname, '../dist/cognition') + '/';
 const SIZES = [[320, 568], [360, 780], [390, 844], [820, 1180], [1024, 768], [1440, 900]];
-const PAGES = ['index.html', ...['conversation', 'memory', 'skills', 'activity'].flatMap(v => [`workspace.html?view=${v}`, `workspace.html?view=${v}&repo=design`])];
+const VIEWS = ['conversation', 'memory', 'skills', 'activity'];
+const PAGES = ['index.html', 'setup.html', ...VIEWS.flatMap(v => [`workspace.html?view=${v}`, `workspace.html?view=${v}&repo=design`, `workspace-2.html?view=${v}`])];
 
 (async () => {
   const browser = await chromium.launch();
