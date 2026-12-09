@@ -308,6 +308,26 @@ footer{scroll-snap-align:end}
 .flow{padding-top:28px;padding-bottom:28px}
 
 .aha-chat .ahause{display:block;margin-top:10px}
+html:not(.embed) .top .nav,html:not(.embed) .top .end{display:none}
+html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
+
+/* flow on mobile: keep the step list compact and the connect button on screen */
+@media (max-width:620px){
+ html:not(.embed) .trouble{display:none}
+ html:not(.embed) .intro .track{margin-top:0}
+ html:not(.embed) .stage{padding-top:18px}
+ .tools{margin-top:16px;gap:8px}
+ .tools>.tool{padding-top:10px;padding-bottom:10px}
+ .atabs2{flex-wrap:wrap;overflow:visible}
+ .agentp{gap:12px}
+ .agentp>.fine{display:none}
+ html:not(.embed)[data-phase=pick] .flow{padding-top:16px}
+ html:not(.embed)[data-phase=pick] .intro .track{display:none}
+ html:not(.embed)[data-phase=pick] .stage{padding-top:14px}
+ html:not(.embed)[data-phase=pick] .stage h2{margin-top:8px}
+ html:not(.embed)[data-phase=pick] .tools{margin-top:12px}
+ html:not(.embed)[data-phase=pick] .agentp{gap:10px}
+}
 </style>
 <script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed")</script>
 </head>
@@ -469,13 +489,18 @@ const VIEWS = {
 };
 function render(focus) {
   const step = { signup: 1, ws: 2, pick: 3, approve: 3, connected: 4, saving: 4, saved: S.memory && S.memory.t.approved ? 5 : 4, second: 5, aha: 5 }[S.phase];
+  document.documentElement.dataset.phase = S.phase;
   $("track").querySelectorAll("li").forEach((li, i) => { li.dataset.state = i + 1 < step ? "done" : i + 1 === step ? "now" : "todo"; li.querySelector("em").innerHTML = i + 1 < step ? icon("check", 14) : i + 1; });
   $("stage").innerHTML = VIEWS[S.phase]();
   if ($("pr")) syncPrompt();
   if (S.phase === "saved" && !reduced) $("stage").querySelector(".card")?.classList.add("just");
   if (focus) $("stage").querySelector("h2")?.setAttribute("tabindex", "-1"), $("stage").querySelector("h2")?.focus({ preventScroll: true });
   if (document.documentElement.classList.contains("embed")) { if (S.phase === "saved" || S.phase === "second" || innerWidth <= 620) $("stage").scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
-  else if (innerWidth <= 620 && MOBILE_TOP.has(S.phase) && S.scrolledFor !== S.phase) { S.scrolledFor = S.phase; $("stage").scrollIntoView({ block: "start" }); }
+  else if (innerWidth <= 620 && MOBILE_TOP.has(S.phase) && S.scrolledFor !== S.phase) { S.scrolledFor = S.phase; mobileTop(); }
+}
+function mobileTop() {
+  const hdr = document.querySelector(".top"); const off = (document.documentElement.classList.contains("embed") ? 0 : (hdr ? hdr.offsetHeight : 0)) + 12;
+  window.scrollTo(0, Math.max(0, $("stage").getBoundingClientRect().top + window.scrollY - off));
 }
 const MOBILE_TOP = new Set(["pick", "approve", "connected", "saving", "saved", "second", "aha"]);
 function syncPrompt() {
