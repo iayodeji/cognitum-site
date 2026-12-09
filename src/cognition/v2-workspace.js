@@ -163,7 +163,7 @@ function renderGarden() {
       onTime: t => { $("when").value = Math.round((t - garden.t0) / DAY); $("whenOut").textContent = fmt(t); syncPlay(); },
       onEvent: ev => { $("say").innerHTML = `<span class="d">${fmt(ev.t)}</span>${sentence(ev)}`; },
       onEnd: () => { syncPlay(); $("say").innerHTML = `<span class="d">${fmt(NOW)} · now</span>${list.filter(r => stateAt(r) === "upheld").length} upheld, growing each time an agent recalls one.`; },
-      onAmbient: (r, a) => { if (!garden.playing) $("say").innerHTML = `<span class="d">just now</span>${AGENTS[a].name} recalled <b>${esc(r.title)}</b>`; },
+      onAmbient: (r, a) => { if (!garden.playing) { const codes = flowAgentCodes(); const ag = codes && !codes.includes(a) ? codes[0] : a; $("say").innerHTML = `<span class="d">just now</span>${AGENTS[ag].name} recalled <b>${esc(r.title)}</b>`; } },
     });
   }
   if (gardenRepo !== scope) {
