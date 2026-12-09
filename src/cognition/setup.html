@@ -98,6 +98,38 @@ h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height
 .tool>span:nth-child(2){flex:1}
 .tool .px{color:var(--lilac);transition:transform .2s var(--out)}
 .tool:hover .px{transform:translateX(4px)}
+.tool .tb .px{color:var(--bg);transform:none}
+.tool[aria-expanded=true]{background:#3d3240}
+.tool[aria-expanded=true]>.px{transform:rotate(90deg)}
+/* connect your coding agent: tabs, a command to run, or a prompt to paste */
+.agentp{display:grid;gap:16px;padding:16px 20px 20px;background:var(--raise2);clip-path:var(--notch8);animation:in .35s var(--out) both}
+.atabs2{display:flex;gap:4px;padding:4px;background:var(--bg);clip-path:var(--notch);overflow-x:auto;scrollbar-width:none}
+.atabs2::-webkit-scrollbar{display:none}
+.atabs2 button{flex:none;min-height:36px;padding:0 12px;border:0;background:none;color:var(--soft);font-weight:600;font-size:14px;white-space:nowrap;clip-path:var(--notch);transition:background-color .15s ease,color .15s ease}
+.atabs2 button:hover{color:var(--ink)}
+.atabs2 button[aria-selected=true]{background:var(--raise2);color:var(--ink)}
+.cmdbar{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 12px;padding:8px 8px 8px 16px;background:#151116;clip-path:var(--notch);box-shadow:inset 0 0 0 1px var(--line)}
+.cmdbar code{flex:1 0 auto;font:500 15px/1.4 var(--mono);color:var(--bone);white-space:nowrap}
+.cmdbar code::before{content:"$ ";color:var(--lilac)}
+.cmdwrap{display:grid}
+.mocknote{justify-self:end;margin-right:10px;padding:4px 7px 3px;font:400 8px/1 var(--pix);color:var(--bg);background:var(--bone)}
+.cpy{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border:0;background:var(--raise2);color:var(--ink);font-weight:650;font-size:13px;clip-path:var(--notch);transition:background-color .15s ease}
+.cpy:hover{background:#3d3240}
+.cpy .px{color:var(--lilac)}
+.cpy.done{background:var(--lilac);color:var(--bg)}
+.cpy.done .px{color:var(--bg)}
+.orline{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
+.orline code{flex:1;font:450 12.5px/1.5 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+.orline .cpy{min-height:28px;padding:0 9px;font-size:12px}
+.pact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.pact .btn.ghost{min-height:44px;font-size:15px;padding:0 18px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.pact .btn.ghost:hover{background:#151116}
+.pact .btn.ghost .px{color:var(--lilac)}
+.pact .btn.done .px{color:var(--bg)}
+.pact .btn.done,.pact .btn.done:hover{background:var(--lilac);color:var(--bg);box-shadow:none}
+.pact .link{min-height:0;font-size:14px}
+.ptext{margin:0;padding:12px 14px;font:450 13.5px/1.6 var(--mono);color:var(--soft);background:#151116;clip-path:var(--notch);overflow-wrap:anywhere}
+.agentp .fine{margin:0;color:var(--soft)}
 .okline{display:flex;align-items:center;gap:14px;padding:12px 16px 12px 12px;background:color-mix(in srgb,var(--lilac) 12%,transparent);clip-path:var(--notch)}
 .okline .okm{display:grid;place-items:center;width:34px;height:34px;flex:none;background:var(--lilac);color:var(--bg);clip-path:var(--notch)}
 .okline b{display:block;font-weight:680;font-size:16px}
@@ -242,6 +274,13 @@ footer a:hover{color:var(--ink)}
  .stage{min-height:0;padding:24px 18px 26px}
  .tool{gap:14px;padding:14px}
  .tool b{font-size:19px}
+ .agentp{padding:12px 10px 16px}
+ .cmdbar{gap:8px 10px;padding:8px 6px 8px 12px}
+ .cmdbar code{font-size:13.5px}
+ .cpy{padding:0 10px;gap:6px}
+ .mocknote{margin-right:6px}
+ .orline{align-items:flex-start}
+ .orline>span{padding-top:2px}
  .tb.big{width:40px;height:40px}
  .first{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
  .first .card{width:180px}
@@ -254,6 +293,7 @@ footer a:hover{color:var(--ink)}
  .wmain{padding:14px 12px}
  .msteps button{font-size:15px}
 }
+@media (max-width:400px){.cmdbar code{font-size:13px}.cmdbar code::before{content:none}.pact .btn.ghost{width:100%}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
  html{scroll-behavior:auto}
@@ -359,7 +399,9 @@ function record() {
 
 const VIEWS = {
   pick: () => `<p class="cap">Step 1 of 3</p><h2>Which AI do you use?</h2>
-<div class="tools">${Object.keys(TOOLS).map(k => `<button class="tool" type="button" data-connect="${k}">${badge(k)}<span><b>Connect ${TOOLS[k].name}</b><small>${TOOLS[k].where}</small></span>${icon("next", 20)}</button>`).join("")}</div>
+<div class="tools">${Object.keys(TOOLS).map(k => `<button class="tool" type="button" data-connect="${k}">${badge(k)}<span><b>Connect ${TOOLS[k].name}</b><small>${TOOLS[k].where}</small></span>${icon("next", 20)}</button>`).join("")}
+<button class="tool" type="button" data-agents aria-expanded="${A.open}" aria-controls="agentp"><span class="tb big" style="--a:#A9C6EA">${icon("term", 22)}</span><span><b>Connect your coding agent</b><small>Claude Code, Codex, Cursor, Gemini CLI and more</small></span>${icon("next", 20)}</button>
+<div class="agentp" id="agentp"${A.open ? "" : " hidden"}>${agentPanel()}</div></div>
 <p class="fine">You sign in there and approve Cognitum. That’s the whole setup.</p>
 <p class="fine">Using Claude Code, Cursor, Codex or Gemini CLI? <a href="#terminal">Connect them from the terminal.</a></p>`,
   approve: () => { const t = TOOLS[S.tool]; return `<p class="cap">Step 2 of 3</p><h2>Approve Cognitum in ${t.name}</h2>
@@ -416,6 +458,36 @@ async function send(open) {
   S.copied = await copy(prompt());
   S.first = S.tool; S.phase = "saving"; render(true);
   later(() => { S.memory = record(); S.phase = "saved"; render(true); }, 2800);
+}
+
+/* connect your coding agent. The npx package isn't published yet: PREVIEW shows a note on its bar. */
+const PREVIEW = true;
+const AGENT_TABS = { "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Other agents" };
+const AGENT_CMD = "npx cognitum connect";
+const CLAUDE_CMD = `claude mcp add --transport http cognitum ${LINK}`;
+const AGENT_PROMPT = `Add an MCP server named "cognitum" using the URL ${LINK} (HTTP transport). Then start the OAuth sign-in for it so I can approve access.`;
+const A = { open: false, tab: "claude-code", prompt: false };
+const cpy = (text, label = "Copy") => `<button class="cpy" type="button" data-copy-text="${esc(text)}">${icon("copy", 14)}<span>${label}</span></button>`;
+function agentPanel() {
+  return `<div class="atabs2" role="tablist" aria-label="Coding agent">${Object.entries(AGENT_TABS).map(([k, n]) => `<button type="button" role="tab" id="at-${k}" data-atab="${k}" aria-selected="${k === A.tab}" tabindex="${k === A.tab ? 0 : -1}" aria-controls="atpanel">${n}</button>`).join("")}</div>
+<div id="atpanel" role="tabpanel" aria-labelledby="at-${A.tab}">
+<div class="cmdwrap">${PREVIEW ? `<span class="mocknote">Placeholder, package coming</span>` : ""}<div class="cmdbar"><code>${AGENT_CMD}</code>${cpy(AGENT_CMD)}</div></div>
+${A.tab === "claude-code" ? `<div class="orline"><span>or</span><code>${esc(CLAUDE_CMD)}</code>${cpy(CLAUDE_CMD)}</div>` : ""}
+</div>
+<div class="pact"><button class="btn ghost" type="button" data-copy-text="${esc(AGENT_PROMPT)}">${icon("copy", 16)}<span>Copy prompt for your agent</span></button><button class="link" type="button" data-view-prompt aria-expanded="${A.prompt}" aria-controls="ptext">${A.prompt ? "Hide prompt" : "View prompt"}</button></div>
+<p class="ptext" id="ptext"${A.prompt ? "" : " hidden"}>${esc(AGENT_PROMPT)}</p>
+<p class="fine">Run it or paste it, sign in when the window opens, and you’re connected.</p>`;
+}
+const redrawAgents = () => { $("agentp").innerHTML = agentPanel(); };
+/* every copy button reads Copied for two seconds */
+async function flashCopy(b) {
+  const label = b.querySelector("span:last-child"), was = b.dataset.was || label.textContent;
+  b.dataset.was = was;
+  const ok = await copy(b.dataset.copyText);
+  label.textContent = ok ? "Copied" : "Couldn’t copy";
+  if (!ok && b.closest(".pact") && !A.prompt) b.nextElementSibling.click();
+  b.classList.add("done"); clearTimeout(b._t);
+  b._t = setTimeout(() => { label.textContent = was; b.classList.remove("done"); }, 2000);
 }
 
 /* connect manually: desktop steps for Claude and ChatGPT, and the terminal installer */
@@ -485,7 +557,11 @@ function devNote(t) { $("devNote").innerHTML = t || (M.key ? (M.key.startsWith("
 document.addEventListener("click", async e => {
   const b = e.target.closest("button, a"); if (!b) return;
   const d = b.dataset;
-  if (d.connect) { connect(d.connect); if (b.closest(".fside")) $("stage").scrollIntoView({ block: "nearest" }); }
+  if (d.agents !== undefined) { A.open = !A.open; b.setAttribute("aria-expanded", A.open); $("agentp").hidden = !A.open; }
+  else if (d.atab) { A.tab = d.atab; redrawAgents(); $("at-" + A.tab).focus(); }
+  else if (d.copyText !== undefined) flashCopy(b);
+  else if (d.viewPrompt !== undefined) { A.prompt = !A.prompt; b.setAttribute("aria-expanded", A.prompt); b.textContent = A.prompt ? "Hide prompt" : "View prompt"; $("ptext").hidden = !A.prompt; }
+  else if (d.connect) { connect(d.connect); if (b.closest(".fside")) $("stage").scrollIntoView({ block: "nearest" }); }
   else if (d.pick !== undefined || d.reset !== undefined) { clearTimeout(timer); if (d.reset !== undefined) Object.assign(S, { first: null, memory: null }); S.phase = "pick"; render(true); }
   else if (d.manual) { clearTimeout(timer); M.tab = d.manual; M.i = 0; renderManual(); S.phase = "pick"; render(); }
   else if (d.starter) { S.text = d.starter; $("mem").value = S.text; syncPrompt(); }
@@ -506,6 +582,11 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.target.id === "mem" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(true); }
+  const at = e.target.closest("[data-atab]");
+  if (at && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    const keys = Object.keys(AGENT_TABS), n = keys.indexOf(at.dataset.atab) + (e.key === "ArrowRight" ? 1 : -1);
+    A.tab = keys[(n + keys.length) % keys.length]; redrawAgents(); $("at-" + A.tab).focus();
+  }
   const tab = e.target.closest("[data-mtab]");
   if (tab && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
     const tabs = [...document.querySelectorAll("[data-mtab]")], n = tabs.indexOf(tab) + (e.key === "ArrowRight" ? 1 : -1);
