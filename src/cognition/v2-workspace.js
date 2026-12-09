@@ -159,7 +159,7 @@ function renderGarden() {
   const list = recs("memory");
   if (!garden) {
     garden = new Garden($("garden"), {
-      records: list, onPick: openCard,
+      records: list, onPick: openCard, agents: flowAgentCodes(),
       onTime: t => { $("when").value = Math.round((t - garden.t0) / DAY); $("whenOut").textContent = fmt(t); syncPlay(); },
       onEvent: ev => { $("say").innerHTML = `<span class="d">${fmt(ev.t)}</span>${sentence(ev)}`; },
       onEnd: () => { syncPlay(); $("say").innerHTML = `<span class="d">${fmt(NOW)} · now</span>${list.filter(r => stateAt(r) === "upheld").length} upheld, growing each time an agent recalls one.`; },
@@ -199,7 +199,7 @@ function renderActivity() {
       if (k >= days) { cells += `<span class="blank" style="grid-column:${w + 1};grid-row:${d + 2}"></span>`; continue; }
       const list = per[k] || [], n = list.length, lv = [6, 28, 48, 48, 72, 72][n] ?? 100;
       const fg = list.some(e => e.kind === "forgot");
-      cells += `<button type="button" style="grid-column:${w + 1};grid-row:${d + 2};--lv:${lv}%" class="${fg ? "fg" : ""}${k === days - 1 ? " today" : ""}" data-day="${k}" aria-pressed="${dayFilter === k}" title="${WEEK[new Date(t).getUTCDay()]} ${fmt(t)}: ${n} event${n === 1 ? "" : "s"}${fg ? ", something dropped" : ""}" aria-label="${fmt(t)}: ${n} events"></button>`;
+      cells += `<button type="button" style="grid-column:${w + 1};grid-row:${d + 2};--lv:${lv}%" class="${fg ? "fg" : ""}${k === days - 1 ? " today" : ""}" data-day="${k}" aria-pressed="${dayFilter === k}" title="${WEEK[new Date(t).getUTCDay()]} ${fmt(t)}: ${n} event${n === 1 ? "" : "s"}${fg ? ", something dropped" : ""}" aria-label="${fmt(t)}: ${n} event${n === 1 ? "" : "s"}"></button>`;
     }
   }
   const top = recs().map(r => ({ r, n: r.recallList.filter(x => x.t > NOW - 30 * DAY).length })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 4);
@@ -393,6 +393,12 @@ window.v2Extras();
 /* v2 Jack flow: carry what happened in setup (v2-setup.html) into this dashboard */
 const FLOW_KEY = "cognitum-v2-flow";
 const SH_OF = n => ({ "Claude": "CL", "ChatGPT": "GP", "Claude Code": "CC", "Codex": "CX", "Cursor": "CU", "Gemini CLI": "GE" }[n] || n.slice(0, 2).toUpperCase());
+function flowAgentCodes() {
+  if (!(FLOW && (params.get("flow") === "1" || FLOW.ws))) return null;
+  const CODE = { "claude-code": "cc", codex: "cx", cursor: "cu", gemini: "gm" };
+  const list = (FLOW.agents || [FLOW.agent]).map(a => CODE[a]).filter(Boolean);
+  return list.length ? [...new Set(list)] : null;
+}
 const FLOW_AGENTS = { claude: "Claude", chatgpt: "ChatGPT", "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Your coding agent" };
 let FLOW = null;
 try { FLOW = JSON.parse(localStorage.getItem(FLOW_KEY) || "null"); } catch (_) {}
@@ -400,8 +406,8 @@ if (FLOW && (params.get("flow") === "1" || FLOW.ws)) {
   const recsC = REPOS.checkout.records;
   const dup = FLOW.memory && recsC.find(r => r.id !== "MEM-001" && r.rule === FLOW.memory.rule);
   if (FLOW.approved && FLOW.memory && !dup) {
-    const r = { id: "MEM-001", kind: "memory", topic: "conventions", from: "team", learned: "12-09", approved: "12-09", terms: "memory|remember",
-      title: FLOW.memory.title, rule: FLOW.memory.rule, origin: "You approved this during setup." };
+    const r = { id: "MEM-001", kind: "memory", topic: "conventions", from: ({ "claude-code": "cc", codex: "cx", cursor: "cu", gemini: "gm" }[FLOW.agent] || "cc"), learned: "12-09", approved: "12-09", terms: "memory|remember",
+      title: FLOW.memory.title, rule: FLOW.memory.rule, origin: "You approved this during setup.", you: { approved: true } };
     Cog.prep(r);
     if (!r.t) { r.t = { learned: NOW - 36e5, approved: NOW - 18e5, faded: null, forgot: null }; r.recallList = []; }
     recsC.unshift(r);

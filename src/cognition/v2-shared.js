@@ -488,7 +488,7 @@ ${body}
         ctx.beginPath(); ctx.moveTo(n.sx, n.sy); ctx.quadraticCurveTo(mid.x, mid.y, m.sx, m.sy); ctx.stroke();
       }
       // agents: four satellites on the outer ring
-      const ar = R + .2, agents = ["cc", "cx", "cu", "gm"].map((a, i) => { const ang = TAU / 8 + i * TAU / 4; return { a, p: this.proj(Math.cos(ang) * ar, .5, Math.sin(ang) * ar), g: this.proj(Math.cos(ang) * ar, 0, Math.sin(ang) * ar) }; });
+      const ar = R + .2, agents = (this.o.agents || ["cc", "cx", "cu", "gm"]).map((a, i) => { const ang = TAU / 8 + i * TAU / 4; return { a, p: this.proj(Math.cos(ang) * ar, .5, Math.sin(ang) * ar), g: this.proj(Math.cos(ang) * ar, 0, Math.sin(ang) * ar) }; });
       this.agentPos = Object.fromEntries(agents.map(g => [g.a, g.p]));
       const draws = [...this.nodes.map(n => ({ d: n.d, n })), ...agents.map(g => ({ d: g.p.d, g }))].sort((a, b) => a.d - b.d);
       const blink = this.reduced ? 1 : .6 + .4 * Math.sin(now / 280);
@@ -531,7 +531,8 @@ ${body}
       }
       // recall pulses travel from an agent to the memory it used
       for (const p of this.pulses) {
-        const a = this.agentPos[p.agent], n = p.n, f = p.t / p.dur;
+        const a = this.agentPos[p.agent] || Object.values(this.agentPos)[0], n = p.n, f = p.t / p.dur;
+        if (!a) continue;
         const cx = (a.x + n.sx) / 2, cy = Math.min(a.y, n.sy) - 40;
         ctx.fillStyle = AGENTS[p.agent].color;
         for (let i = 0; i < 6; i++) {

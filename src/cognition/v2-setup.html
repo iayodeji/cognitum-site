@@ -450,7 +450,7 @@ const VIEWS = {
 <p class="say">Just your email. No card needed.</p>
 <label class="sr" for="email">Email</label><input class="mem v2in" id="email" type="email" placeholder="you@company.com" autocomplete="email" value="${esc(S.email)}">
 <p class="fine v2err" id="emailErr"></p>
-<div class="acts"><button class="btn" type="button" data-v2="signup">Continue${icon("next", 18)}</button><button class="link" type="button" data-v2="example">Fill in a test email</button></div>`,
+<div class="acts"><button class="btn" type="button" data-v2="signup">Continue${icon("next", 18)}</button><button class="link" type="button" data-v2="example">Use ada@example.com</button></div>`,
   ws: () => `<p class="cap">Step 2 of 4</p><h2>Name your workspace</h2>
 <p class="say">Your memories and skills live here. Every agent you connect shares it.</p>
 <label class="sr" for="wsname">Workspace name</label><input class="mem v2in" id="wsname" type="text" autocomplete="off" value="${esc(S.ws || (S.email.split("@")[1] || "my-team").split(".")[0])}">
