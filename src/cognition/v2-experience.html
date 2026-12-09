@@ -627,6 +627,29 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
 .glow{inset:auto 0 0 30%;height:70%}
 
 @media (min-width:621px) and (max-height:860px){#sbList button{padding-top:5px;padding-bottom:5px}}
+
+/* hero: Ini's memory map (Garden from v2-shared.js), framed like his workspace memory map panel */
+.mapwrap{display:flex;flex-direction:column}
+.hgarden{--panel:#262027;--line:#3d333f;--raise:#2A222B;--raise2:#342A35;
+ --notch:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);
+ --notch8:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px);
+ --dith:conic-gradient(from 90deg at 2px 2px,transparent 75%,var(--d,rgba(201,182,255,.14)) 0) 0 0/4px 4px;
+ flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);clip-path:var(--notch8);box-shadow:inset 0 0 0 1px var(--line)}
+.hgarden .pbar{display:flex;align-items:center;gap:12px;height:32px;padding:0 14px;font:400 10px/1 var(--pix);color:var(--soft);text-transform:uppercase}
+.hgarden .pbar::after{content:"";flex:1;height:8px;order:1;background:var(--dith);--d:rgba(242,235,221,.09)}
+.hgarden .pbar .r{order:2;color:var(--mute)}
+.hgarden .pbar .mapex{position:static;order:3;text-transform:none}
+.hgarden .stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#1d181e;margin:0 1px 1px}
+.hgarden .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline:none}
+.hgarden .legend{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;pointer-events:none}
+.hgarden .legend .chip{flex:none;pointer-events:auto;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px;border:0;background:rgba(29,24,30,.9);color:var(--ink);font:560 12px/1 var(--sans);clip-path:var(--notch);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.hgarden .legend .chip[aria-pressed=true]{background:var(--raise2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
+.hgarden .legend .chip[aria-pressed=false] .dm{opacity:.45}
+.hgarden .legend .chip b{color:var(--soft);font-weight:500;font-family:var(--mono)}
+.hgarden .dm{width:9px;height:9px;transform:rotate(45deg);background:var(--c,var(--lilac));flex:none}
+.hgarden .dm.hollow{background:none;box-shadow:inset 0 0 0 1.5px var(--c)}
+@media (max-width:620px){.hgarden .pbar .r{display:none}}
+@media (max-width:620px){.hgarden .legend{flex-wrap:wrap;row-gap:4px}.hgarden .legend .chip{min-height:26px;padding:0 8px;font-size:11px;gap:5px}}
 </style>
 </head>
 <body>
@@ -670,14 +693,12 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
       </div>
     </div>
     <div class="mapwrap" id="heroMapWrap">
-      <canvas id="heroMap" aria-label="Map of saved memories and skills across three projects. Drag to turn it." role="img"></canvas>
-      <div class="maptip" id="heroTip"></div>
-      <span class="ex mapex">Example data</span>
-      <div class="maplegend">
-        <span><i></i>Memory</span>
-        <span><i class="sk"></i>Skill</span>
-        <span><i class="ln"></i>Shared with another project</span>
-      </div>
+      <section class="hgarden" aria-label="Memory map">
+       <div class="pbar"><span>Memory map</span><span class="r">Drag to rotate</span><span class="ex mapex">Example data</span></div>
+       <div class="stage"><canvas id="heroMap" tabindex="0" role="img" aria-label="Memory map for checkout-service. Drag to turn it."></canvas>
+        <div class="legend" id="heroLegend" role="group" aria-label="Show in the map"></div></div>
+      </section>
+    </div>
     </div>
   </div>
 </section>
@@ -796,168 +817,7 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
   </div>
 </footer>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
-<script>/* The memory map: projects sit on a tilted plane, memories rise above them (taller = reused more),
-   skills are diamonds, and arcs link a memory to every project it is shared with.
-   Canvas 2D, no libraries. Drag to turn. Nodes light up when approved or reused. */
-class MemMap {
-  constructor(cv, o = {}) {
-    this.cv = cv; this.ctx = cv.getContext("2d"); this.o = o;
-    this.tip = o.tip || null; this.yaw = o.yaw ?? -0.5; this.pitch = o.pitch ?? 0.52;
-    this.drag = null; this.hover = null; this.pulses = []; this.t = 0; this.last = 0; this.nextAmb = 1.5;
-    this.focus = null; this.visible = true;
-    this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.repos = [
-      { id: "web-app", a: Math.PI * 0.95, r: 0.62 },
-      { id: "checkout-service", a: Math.PI * 0.22, r: 0.66 },
-      { id: "design-system", a: Math.PI * 1.62, r: 0.6 },
-    ].map(p => ({ ...p, x: Math.cos(p.a) * p.r, z: Math.sin(p.a) * p.r }));
-    this.frame = this.frame.bind(this);
-    this.nodes = [];
-    (o.nodes || MemMap.DEFAULT).forEach(n => this.add(n, false));
-    new ResizeObserver(() => this.resize()).observe(cv);
-    new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; if (this.visible) this.kick(); }).observe(cv);
-    this.bind(); this.resize(); this.kick();
-  }
-  static seed(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; }
-  add(n, flash = true) {
-    const repo = this.repos.find(r => r.id === n.repo) || this.repos[0];
-    const a = MemMap.seed(n.title) * Math.PI * 2, d = 0.07 + MemMap.seed(n.title + "d") * 0.17;
-    const node = { ...n, x: repo.x + Math.cos(a) * d, z: repo.z + Math.sin(a) * d, h: 0.1 + Math.min(1, (n.reused || 0) / 14) * 0.42, flash: flash ? 1 : 0, grow: flash ? 0 : 1 };
-    this.nodes.push(node); if (flash) this.light(n.title); this.kick(); return node;
-  }
-  light(title) {
-    const n = this.nodes.find(x => x.title === title); if (!n) return;
-    n.flash = 1; (n.shared || []).forEach(rid => this.pulses.push({ n, rid, p: 0 })); this.kick();
-  }
-  setFocus(repo) { this.focus = repo; this.kick(); }
-  bind() {
-    const c = this.cv;
-    c.addEventListener("pointerdown", e => { this.drag = { x: e.clientX, yaw: this.yaw }; c.setPointerCapture(e.pointerId); });
-    c.addEventListener("pointermove", e => {
-      if (this.drag) { this.yaw = this.drag.yaw + (e.clientX - this.drag.x) * 0.008; this.kick(); }
-      const b = c.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
-      let best = null, bd = 18;
-      for (const n of this.nodes) { const d = Math.hypot(n.sx - mx, n.sy - my); if (d < bd) { bd = d; best = n; } }
-      if (best !== this.hover) { this.hover = best; this.showTip(best, mx, my); this.kick(); } else if (best) this.showTip(best, mx, my);
-    });
-    const end = () => { this.drag = null; };
-    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
-    c.addEventListener("pointerleave", () => { this.hover = null; this.showTip(null); });
-  }
-  showTip(n, x, y) {
-    if (!this.tip) return;
-    if (!n) { this.tip.classList.remove("on"); return; }
-    const sh = n.shared && n.shared.length ? `<br><small>Shared with ${n.shared.join(", ")}</small>` : "";
-    this.tip.innerHTML = `<b>${n.title}</b><small>${n.kind === "skill" ? "Skill" : "Memory"} in ${n.repo}. Reused ${n.reused || 0} times.</small>${sh}`;
-    const w = this.cv.clientWidth;
-    this.tip.style.left = Math.min(w - 250, Math.max(0, x + 14)) + "px"; this.tip.style.top = Math.max(0, y - 20) + "px";
-    this.tip.classList.add("on");
-  }
-  resize() {
-    const b = this.cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
-    if (!b.width) return;
-    this.cv.width = Math.round(b.width * dpr); this.cv.height = Math.round(b.height * dpr);
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.W = b.width; this.H = b.height;
-    this.S = Math.min(b.width * 0.46, b.height * 0.62); this.cx = b.width / 2; this.cy = b.height * (this.o.cy ?? 0.56);
-    this.kick();
-  }
-  proj(x, y, z) {
-    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
-    const rx = x * cy - z * sy, rz = x * sy + z * cy;
-    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    const yy = y * cp - rz * sp, zz = y * sp + rz * cp;
-    const f = 3.2 / (3.2 + zz);
-    return { x: this.cx + rx * this.S * f, y: this.cy - yy * this.S * f, f, z: zz };
-  }
-  kick() { if (!this.raf && this.visible) this.raf = requestAnimationFrame(this.frame); }
-  frame(ts) {
-    this.raf = 0;
-    const dt = Math.min(0.05, (ts - (this.last || ts)) / 1000); this.last = ts; this.t += dt;
-    if (!this.drag && !this.reduced) this.yaw += dt * 0.07;
-    if (!this.reduced) { this.nextAmb -= dt; if (this.nextAmb < 0 && this.o.ambient !== false) { this.nextAmb = 2.2 + Math.random() * 2.4; const pool = this.nodes.filter(n => n.kind === "memory"); const n = pool[Math.floor(Math.random() * pool.length)]; if (n) this.light(n.title); } }
-    this.nodes.forEach(n => { n.flash = Math.max(0, n.flash - dt * 0.7); n.grow = Math.min(1, n.grow + dt * 1.6); });
-    this.pulses.forEach(p => p.p += dt * 0.55); this.pulses = this.pulses.filter(p => p.p < 1);
-    this.draw();
-    if (this.visible && (!this.reduced || this.drag || this.pulses.length || this.nodes.some(n => n.flash > 0 || n.grow < 1))) this.raf = requestAnimationFrame(this.frame);
-  }
-  arc(n, rid) {
-    const r = this.repos.find(x => x.id === rid); if (!r) return null;
-    const a = this.proj(n.x, n.h * n.grow, n.z), b = this.proj(r.x, 0.06, r.z);
-    const mx = (n.x + r.x) / 2, mz = (n.z + r.z) / 2, c = this.proj(mx, 0.55 + n.h * .4, mz);
-    return { a, b, c };
-  }
-  draw() {
-    const g = this.ctx, W = this.W, H = this.H; if (!W) return;
-    g.clearRect(0, 0, W, H);
-    // floor glow
-    const fl = this.proj(0, 0, 0), rg = g.createRadialGradient(fl.x, fl.y, 10, fl.x, fl.y, this.S * 1.25);
-    rg.addColorStop(0, "rgba(165,140,240,0.10)"); rg.addColorStop(1, "rgba(165,140,240,0)");
-    g.fillStyle = rg; g.fillRect(0, 0, W, H);
-    // floor grid of soft dots
-    for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) {
-      const x = i / 6 * 1.05, z = j / 6 * 1.05; if (x * x + z * z > 1.15) continue;
-      const p = this.proj(x, 0, z); g.fillStyle = `rgba(242,235,221,${0.05 + 0.06 * (1 - (p.z + 1) / 2)})`;
-      g.fillRect(p.x - 0.8, p.y - 0.8, 1.6, 1.6);
-    }
-    // projects as soft discs
-    const sinp = Math.sin(this.pitch);
-    this.repos.forEach(r => {
-      const p = this.proj(r.x, 0, r.z), R = 0.3 * this.S * p.f, on = !this.focus || this.focus === r.id;
-      const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
-      gr.addColorStop(0, `rgba(201,182,255,${on ? 0.16 : 0.05})`); gr.addColorStop(1, "rgba(201,182,255,0)");
-      g.fillStyle = gr; g.beginPath(); g.ellipse(p.x, p.y, R, R * sinp, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = `rgba(242,235,221,${on ? 0.62 : 0.3})`; g.font = `500 ${this.W < 500 ? 10.5 : 12}px "JetBrains Mono Variable","JetBrains Mono",monospace`; g.textAlign = "center";
-      g.fillText(r.id, p.x, p.y + R * sinp + 16);
-    });
-    // shared arcs
-    this.nodes.forEach(n => (n.shared || []).forEach(rid => {
-      const k = this.arc(n, rid); if (!k) return;
-      g.strokeStyle = `rgba(201,182,255,${0.18 + n.flash * 0.5})`; g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(k.a.x, k.a.y); g.quadraticCurveTo(k.c.x, k.c.y, k.b.x, k.b.y); g.stroke();
-    }));
-    this.pulses.forEach(pl => {
-      const k = this.arc(pl.n, pl.rid); if (!k) return; const t = pl.p, u = 1 - t;
-      const x = u * u * k.a.x + 2 * u * t * k.c.x + t * t * k.b.x, y = u * u * k.a.y + 2 * u * t * k.c.y + t * t * k.b.y;
-      const gg = g.createRadialGradient(x, y, 0, x, y, 10); gg.addColorStop(0, "rgba(232,222,255,.95)"); gg.addColorStop(1, "rgba(201,182,255,0)");
-      g.fillStyle = gg; g.beginPath(); g.arc(x, y, 10, 0, Math.PI * 2); g.fill();
-    });
-    // nodes, far to near
-    const list = this.nodes.map(n => { const top = this.proj(n.x, n.h * n.grow, n.z), base = this.proj(n.x, 0, n.z); n.sx = top.x; n.sy = top.y; return { n, top, base }; }).sort((a, b) => b.top.z - a.top.z);
-    list.forEach(({ n, top, base }) => {
-      const on = !this.focus || this.focus === n.repo, depth = 0.55 + 0.45 * (1 - (top.z + 1) / 2), al = (on ? 1 : 0.35) * depth;
-      const col = n.kind === "skill" ? [228, 160, 158] : [201, 182, 255];
-      g.strokeStyle = `rgba(${col},${0.22 * al})`; g.lineWidth = 1; g.beginPath(); g.moveTo(base.x, base.y); g.lineTo(top.x, top.y); g.stroke();
-      g.fillStyle = `rgba(${col},${0.25 * al})`; g.beginPath(); g.ellipse(base.x, base.y, 3 * top.f, 1.4 * top.f, 0, 0, Math.PI * 2); g.fill();
-      const s = (n.kind === "skill" ? 5.2 : 4.6) * top.f * (1 + n.flash * 0.5) * (this.hover === n ? 1.35 : 1);
-      const glow = 14 * top.f * (1 + n.flash * 1.6);
-      const gg = g.createRadialGradient(top.x, top.y, 0, top.x, top.y, glow);
-      gg.addColorStop(0, `rgba(${col},${(0.35 + n.flash * 0.5) * al})`); gg.addColorStop(1, `rgba(${col},0)`);
-      g.fillStyle = gg; g.beginPath(); g.arc(top.x, top.y, glow, 0, Math.PI * 2); g.fill();
-      g.fillStyle = `rgba(${n.flash > 0.05 ? "250,246,255" : col},${al})`;
-      g.beginPath();
-      if (n.kind === "skill") { g.moveTo(top.x, top.y - s); g.lineTo(top.x + s, top.y); g.lineTo(top.x, top.y + s); g.lineTo(top.x - s, top.y); g.closePath(); }
-      else g.arc(top.x, top.y, s, 0, Math.PI * 2);
-      g.fill();
-      if (this.hover === n || n.flash > 0.4 && this.o.labels !== false) {
-        g.fillStyle = `rgba(242,235,221,${this.hover === n ? 0.95 : n.flash})`; g.font = `600 12.5px "Schibsted Grotesk Variable",sans-serif`; g.textAlign = "left";
-        g.fillText(n.title, top.x + 10, top.y - 8);
-      }
-    });
-  }
-}
-MemMap.DEFAULT = [
-  { title: "Use pnpm, not npm", kind: "memory", repo: "web-app", reused: 14, shared: ["checkout-service", "design-system"] },
-  { title: "Dates are stored in UTC", kind: "memory", repo: "web-app", reused: 6 },
-  { title: "Staging deploys from the preview branch", kind: "memory", repo: "web-app", reused: 3 },
-  { title: "Cut a release", kind: "skill", repo: "web-app", reused: 6 },
-  { title: "Go files use tabs", kind: "memory", repo: "checkout-service", reused: 5 },
-  { title: "Retry payments at most 3 times", kind: "memory", repo: "checkout-service", reused: 8, shared: ["web-app"] },
-  { title: "Fix a failing CI run", kind: "skill", repo: "checkout-service", reused: 3 },
-  { title: "Buttons use the 8px spacing scale", kind: "memory", repo: "design-system", reused: 9, shared: ["web-app"] },
-  { title: "Icons export at 1x and 2x", kind: "memory", repo: "design-system", reused: 4 },
-  { title: "Name tokens by role, not color", kind: "memory", repo: "design-system", reused: 2 },
-];
-</script>
+<script src="v2-shared.js"></script>
 <script>(() => {
 "use strict";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1003,7 +863,27 @@ addEventListener("scroll", onScroll, { passive: true }); onScroll();
 const once = (el, fn, th = 0.3) => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); fn(); } }, { threshold: th }); io.observe(el); };
 
 /* hero map */
-const heroMap = new MemMap($("#heroMap"), { tip: $("#heroTip") });
+const heroMap = (() => {
+  const { REPOS, STATES, Garden, DAY, NOW, fmt } = Cog;
+  const list = REPOS.checkout.records;
+  const shown = new Set(["learning", "upheld", "fading", "forgotten"]);
+  const g = new Garden($("#heroMap"), {
+    records: list,
+    onEnd: () => { setTimeout(() => { if (!g.reduced) { g.t = g.t0; g.play(9000); } }, 7000); },
+  });
+  g.t = g.t0; if (!g.reduced) g.play(9000);
+  const leg = $("#heroLegend");
+  leg.innerHTML = ["upheld", "learning", "fading", "forgotten"].map(st => `<button class="chip" type="button" data-show="${st}" aria-pressed="true" style="--c:${STATES[st].color}"><i class="dm${st === "learning" ? " hollow" : ""}"></i>${STATES[st].label}<b></b></button>`).join("");
+  const n = st => list.filter(r => Cog.stateAt(r) === st).length;
+  leg.querySelectorAll(".chip").forEach(b => b.querySelector("b").textContent = n(b.dataset.show));
+  leg.addEventListener("click", e => {
+    const b = e.target.closest("[data-show]"); if (!b) return;
+    const st = b.dataset.show; shown.has(st) ? shown.delete(st) : shown.add(st);
+    b.setAttribute("aria-pressed", shown.has(st)); g.setFilter(new Set(shown));
+  });
+  $("#heroMap").setAttribute("aria-label", `Memory map for checkout-service: ${n("upheld")} approved, ${n("learning")} waiting, ${n("fading")} need a check, ${n("forgotten")} dropped.`);
+  return { g, light(title) { const nd = g.nodes.find(x => x.r.title === title); if (nd) { nd.flash = 1; g.kick(); } } };
+})();
 
 /* 01 journey */
 const JOURNEY = [
