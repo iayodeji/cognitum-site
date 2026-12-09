@@ -275,6 +275,8 @@ h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height
 .chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px;border:0;background:var(--raise);color:var(--ink);font-size:13px;font-weight:560;clip-path:var(--notch);box-shadow:inset 0 0 0 1px var(--line)}
 .chip:hover{background:var(--raise2)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.chip.shared{min-height:22px;padding:0 8px;font-size:12px;color:var(--soft);cursor:default}
+.chip.shared .dm{--c:var(--lilac);width:7px;height:7px}
 .st{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
 .st i{width:8px;height:8px;background:var(--c)}
 .st.on{--c:var(--lilac)}.st.wait{--c:var(--bone)}.st.off{--c:var(--dusk);color:var(--mute)}
@@ -282,6 +284,23 @@ h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height
 .toast.on{display:flex}
 .toast button{min-height:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font-weight:650}
 @media(max-width:700px){.item{grid-template-columns:1fr}}
+.since .pbar{height:40px}
+.since .pbar .r{display:flex}
+.slist{list-style:none;margin:0;padding:4px 16px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 20px}
+.slist li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
+.slist .si{display:inline-grid;place-items:center;width:30px;height:24px;flex:none;background:var(--lilac);color:var(--bg);font:400 12px/1 var(--pix);clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px)}
+@media(max-width:820px){.slist{grid-template-columns:1fr}}
+.miles .pbar{height:40px}
+.miles .pbar .r{display:flex}
+.mlist{list-style:none;margin:0;padding:4px 16px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px}
+.mlist li{display:flex;align-items:flex-start;gap:10px}
+.mlist .mk{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;font:400 11px/1 var(--pix);color:var(--mute);background:var(--raise2);clip-path:var(--notch)}
+.mlist [data-done=true] .mk{background:color-mix(in srgb,var(--lilac) 18%,transparent);color:var(--lilac)}
+.mlist b{display:block;font-weight:650;font-size:14px;line-height:1.3}
+.mlist small{display:block;font-size:12.5px;color:var(--mute)}
+.mlist li:not([data-done=true]) b{color:var(--soft)}
+@media(max-width:1000px){.mlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.mlist{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -295,6 +314,25 @@ h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height
     <div><h1>Workspace</h1><p>Approve what your agents learned.</p></div>
     <div class="stat"><b id="reused">0</b><span><span class="l">Reused this week</span><span class="tag ex" style="margin-top:4px"><i></i>Example data</span></span></div>
   </div>
+
+  <section class="panel since" aria-labelledby="sl">
+    <div class="pbar" id="sl">SINCE YOUR LAST VISIT<span class="r"><span class="tag ex"><i></i>Example data</span></span></div>
+    <ul class="slist">
+      <li><span class="tb" style="--a:#E8AE8C">CC</span><span>Claude Code reused 3 of your memories</span></li>
+      <li><span class="si okm">+</span><span>1 new skill waiting for you</span></li>
+      <li><span class="tb" style="--a:#A9C6EA">CU</span><span>Cursor recalled 'Use pnpm' in design&#8209;system</span></li>
+    </ul>
+  </section>
+
+  <section class="panel miles" aria-labelledby="ms">
+    <div class="pbar" id="ms">ACTIVATION MILESTONES<span class="n">2 OF 4</span><span class="r"><span class="tag ex"><i></i>Example data</span></span></div>
+    <ol class="mlist">
+      <li data-done="true"><span class="mk">&#10003;</span><span><b>First memory approved</b><small>Approve one memory your agent proposes.</small></span></li>
+      <li data-done="true"><span class="mk">&#10003;</span><span><b>First skill approved</b><small>Approve a skill so your agent can repeat it.</small></span></li>
+      <li><span class="mk">3</span><span><b>A memory came back in a new session or repo</b><small>Your agent used an approved memory without being told.</small></span></li>
+      <li><span class="mk">4</span><span><b>See your agents' activity</b><small>Check what your agents reused this week.</small></span></li>
+    </ol>
+  </section>
 
   <section class="panel" aria-labelledby="pq">
     <div class="pbar" id="pq">PENDING APPROVALS<span class="n" id="pn"></span></div>
@@ -357,7 +395,7 @@ let pending=[
   {id:3,kind:"memory",title:"API errors include a code field",rule:"Every error response returns a code.",why:"New endpoints stay consistent.",agent:"cu"},
 ];
 let approved=[
-  {id:11,kind:"memory",title:"Go files use tabs",rule:"Format Go files with tabs.",agent:"cx",reused:5},
+  {id:11,kind:"memory",title:"Go files use tabs",rule:"Format Go files with tabs.",agent:"cx",reused:5,shared:["checkout-service","design-system"]},
   {id:12,kind:"skill",title:"Run lint before commit",rule:"Lint, fix, then commit.",agent:"cc",reused:4},
   {id:13,kind:"memory",title:"Staging deploys from the preview branch",rule:"Deploy staging from preview.",agent:"cu",reused:3},
 ];
@@ -373,7 +411,7 @@ function render(){
   document.getElementById("pn").style.display=pending.length?"":"none";
   document.getElementById("pending").innerHTML=pending.length?pending.map(p=>`<div class="item"><div><div class="t">${kind(p.kind)}<b>${esc(p.title)}</b>${badge(p.agent)}</div><p class="d">${esc(p.rule)}</p><p class="w"><em>WHY</em>${esc(p.why)}</p></div><div class="acts"><button class="btn s" type="button" data-a="approve" data-id="${p.id}">Approve</button><button class="btn s ghost" type="button" data-a="drop" data-id="${p.id}">Drop</button></div></div>`).join(""):`<div class="empty">Nothing waiting. New cards from your agents show up here.</div>`;
   const rows=approved.filter(x=>filter==="all"||x.kind===filter);
-  document.getElementById("approved").innerHTML=rows.length?rows.map(x=>`<div class="item"><div><div class="t">${kind(x.kind)}<b>${esc(x.title)}</b>${badge(x.agent)}</div><p class="d">${esc(x.rule)}</p></div><div class="meta"><span><span class="num">${x.reused}</span> reused</span></div></div>`).join(""):`<div class="empty">Nothing here yet.</div>`;
+  document.getElementById("approved").innerHTML=rows.length?rows.map(x=>`<div class="item"><div><div class="t">${kind(x.kind)}<b>${esc(x.title)}</b>${badge(x.agent)}${x.shared?`<span class="chip shared"><i class="dm"></i>Shared with ${x.shared.map(esc).join(", ")}</span>`:""}</div><p class="d">${esc(x.rule)}</p></div><div class="meta"><span><span class="num">${x.reused}</span> reused</span></div></div>`).join(""):`<div class="empty">Nothing here yet.</div>`;
   document.getElementById("reused").textContent=approved.reduce((n,x)=>n+x.reused,0);
   document.getElementById("agents").innerHTML=AGS.map(g=>`<div class="item"><div class="t">${badge(g.a)}<b>${AGENTS[g.a].name}</b></div><div class="acts"><span class="st ${g.s}"><i></i>${g.label}</span>${g.s==="off"?'<a class="btn s ghost" href="v2-onboarding.html#3" style="text-decoration:none" onclick="">Connect</a>':""}</div></div>`).join("");
 }
