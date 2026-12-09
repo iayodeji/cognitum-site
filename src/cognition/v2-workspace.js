@@ -5,6 +5,9 @@ const { REPOS, AGENTS, STATES, NOW, DAY, day, fmt, clock, esc, stateAt, recallsA
 const $ = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const params = new URLSearchParams(location.search);
+const FLOW_KEY = "cognitum-v2-flow";
+let FLOW = null;
+try { FLOW = JSON.parse(localStorage.getItem(FLOW_KEY) || "null"); } catch (_) {}
 if (params.get("embed") === "1") document.documentElement.classList.add("embedded");
 document.querySelectorAll("[data-i]").forEach(el => el.outerHTML = icon(el.dataset.i, +(el.dataset.s || 20)));
 
@@ -83,7 +86,7 @@ function renderAsk() {
   const count = st => recs("memory").filter(r => stateAt(r) === st).length;
   $("glance").innerHTML = [["learning", n => `${n} ${COPY.wait}`], ["upheld", n => `${n} approved`], ["fading", n => `${n} need a check`], ["forgotten", n => `${n} dropped`]]
     .map(([st, f]) => count(st) ? `<button class="chip" type="button" data-glance="${st}" style="--c:${STATES[st].color}"><i class="dm${st === "learning" ? " hollow" : ""}"></i><span>${f(`<b>${count(st)}</b>`)}</span></button>` : "").join("");
-  $("prompts").innerHTML = land ? repo().prompts.map(p => `<button class="chip" type="button" data-ask="${esc(p)}">${esc(p)}</button>`).join("") : "";
+  $("prompts").innerHTML = land ? repo().prompts.map(p => flowPrompt(p)).map(p => `<button class="chip" type="button" data-ask="${esc(p)}">${esc(p)}</button>`).join("") : "";
   const mine = threads.filter(t => t.repo === scope && t !== current);
   $("mrecentWrap").hidden = !land || !mine.length;
   const convo = $("convo"); convo.innerHTML = "";
@@ -391,8 +394,12 @@ window.v2Extras = function () {
 window.v2Extras();
 
 /* v2 Jack flow: carry what happened in setup (v2-setup.html) into this dashboard */
-const FLOW_KEY = "cognitum-v2-flow";
 const SH_OF = n => ({ "Claude": "CL", "ChatGPT": "GP", "Claude Code": "CC", "Codex": "CX", "Cursor": "CU", "Gemini CLI": "GE" }[n] || n.slice(0, 2).toUpperCase());
+function flowPrompt(p) {
+  const codes = flowAgentCodes(); if (!codes) return p;
+  for (const [code, name] of [["cx", "Codex"], ["cu", "Cursor"], ["gm", "Gemini CLI"]]) if (!codes.includes(code) && codes[0] !== code) p = p.replace(new RegExp("\\b" + name + "\\b", "g"), AGENTS[codes[0]].name);
+  return p;
+}
 function flowAgentCodes() {
   if (!(FLOW && (params.get("flow") === "1" || FLOW.ws))) return null;
   const CODE = { "claude-code": "cc", codex: "cx", cursor: "cu", gemini: "gm" };
@@ -400,10 +407,17 @@ function flowAgentCodes() {
   return list.length ? [...new Set(list)] : null;
 }
 const FLOW_AGENTS = { claude: "Claude", chatgpt: "ChatGPT", "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Your coding agent" };
-let FLOW = null;
-try { FLOW = JSON.parse(localStorage.getItem(FLOW_KEY) || "null"); } catch (_) {}
 if (FLOW && (params.get("flow") === "1" || FLOW.ws)) {
   const recsC = REPOS.checkout.records;
+  {
+    const fc = flowAgentCodes();
+    if (fc) for (const repo of Object.values(REPOS)) for (const r of repo.records || []) {
+      if (["cc", "cx", "cu", "gm"].includes(r.from) && !fc.includes(r.from)) r.from = fc[0];
+      for (const x of r.recallList || []) if (["cc", "cx", "cu", "gm"].includes(x.agent) && !fc.includes(x.agent)) x.agent = fc[0];
+    }
+  }
+  for (const t of threads) { t.turns = t.turns.map(flowPrompt); if (t.repo === "design") t.repo = "checkout"; }
+  for (const repo of Object.values(REPOS)) for (const r of repo.records || []) if (r.shared) r.shared = r.shared.filter(x => !/design-system/.test(x)).map(x => x === "checkout-service" ? (FLOW.ws || x) : x);
   const dup = FLOW.memory && recsC.find(r => r.id !== "MEM-001" && r.rule === FLOW.memory.rule);
   if (FLOW.approved && FLOW.memory && !dup) {
     const r = { id: "MEM-001", kind: "memory", topic: "conventions", from: ({ "claude-code": "cc", codex: "cx", cursor: "cu", gemini: "gm" }[FLOW.agent] || "cc"), learned: "12-09", approved: "12-09", terms: "memory|remember",
