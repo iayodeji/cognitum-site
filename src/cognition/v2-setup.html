@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Set up Cognitum: connect once, every AI remembers</title>
-<meta name="description" content="Connect Cognitum to Claude or ChatGPT with one sign-in. No keys, nothing to install. Then save your first memory with one prompt.">
+<meta name="description" content="Connect Cognitum to Claude or ChatGPT with one sign-in. Nothing to install. Then save your first memory with one prompt.">
 <link rel="icon" href="brain.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -310,10 +310,15 @@ footer{scroll-snap-align:end}
 .aha-chat .ahause{display:block;margin-top:10px}
 html:not(.embed) .top .nav,html:not(.embed) .top .end{display:none}
 html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
+@media (max-width:620px){html:not(.embed) .intro .track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html:not(.embed) .manual{display:none}
+html:not(.embed).manual-open .manual{display:block}
+html:not(.embed)[data-phase="pick"] .intro .trouble,html:not(.embed)[data-phase="approve"] .intro .trouble{display:block}
+html:not(.embed) .good{min-height:0}
+html:not(.embed)[data-manual="open"] .manual{min-height:0}
 
 /* flow on mobile: keep the step list compact and the connect button on screen */
 @media (max-width:620px){
- html:not(.embed) .trouble{display:none}
  html:not(.embed) .intro .track{margin-top:0}
  html:not(.embed) .stage{padding-top:18px}
  .tools{margin-top:16px;gap:8px}
@@ -351,14 +356,14 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
  <div class="wrap">
   <div class="intro">
    <h1 id="setup-h">Connect once. <span>Every chat remembers.</span></h1>
-   <p class="lede">Sign up, name your workspace, and connect your agent with one click or one command. No keys. Then approve your first memory.</p>
+   <p class="lede">Sign up, name your workspace, and connect your agent with one click or one command. Then approve your first memory.</p>
    <ol class="track" id="track" aria-label="Setup steps">
     <li><em>1</em><span><b>Sign up</b><small>Just your email</small></span></li>
     <li><em>2</em><span><b>Your workspace</b><small>Name it once</small></span></li>
     <li><em>3</em><span><b>Connect your agent</b><small>One click or one command</small></span></li>
     <li><em>4</em><span><b>First memory</b><small>You approve what it keeps</small></span></li>
    </ol>
-   <p class="trouble">Having trouble? <a class="link" href="#manual">Connect manually</a></p>
+   <p class="trouble" hidden>Having trouble? <a class="link" href="#manual">Connect manually</a></p>
   </div>
   <section class="stage" id="stage" aria-live="polite" aria-label="Setup"></section>
  </div>
@@ -381,7 +386,7 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
 
 <section class="good" aria-label="Good to know">
  <div class="wrap">
-  <div><h3><span data-i="check" data-s="16"></span>No keys to keep safe</h3><p>You sign in once. Disconnect any time from your workspace.</p></div>
+  <div><h3><span data-i="check" data-s="16"></span>One sign-in, nothing to install</h3><p>You sign in once. Disconnect any time from your workspace.</p></div>
   <div><h3><span data-i="memory" data-s="16"></span>It keeps what you ask it to</h3><p>See, change or drop any memory in your workspace. Dropped ones keep the reason.</p></div>
   <div><h3><span data-i="plus" data-s="16"></span>Works on free plans</h3><p>Free Claude accounts can add one custom connector, and Cognitum can be that one.</p></div>
  </div>
@@ -391,7 +396,7 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
 <footer>
  <div class="wrap">
   <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
-  <nav aria-label="Footer"><a href="v2-landing.html">Website</a><a href="v2-workspace.html">Workspace</a><a href="https://www.lamlab.ai/docs">Docs</a><a href="https://www.lamlab.ai/privacy">Privacy</a></nav>
+  <nav aria-label="Footer"><a href="v2-landing.html#how">How it works</a><span class="fnote">Approval-first memory for coding agents</span></nav>
  </div>
 </footer>
 
@@ -442,10 +447,10 @@ function record() {
 
 const VIEWS = {
   signup: () => `<p class="cap">Step 1 of 4</p><h2>Sign up</h2>
-<p class="say">Just your email. No card and no key.</p>
+<p class="say">Just your email. No card needed.</p>
 <label class="sr" for="email">Email</label><input class="mem v2in" id="email" type="email" placeholder="you@company.com" autocomplete="email" value="${esc(S.email)}">
 <p class="fine v2err" id="emailErr"></p>
-<div class="acts"><button class="btn" type="button" data-v2="signup">Continue${icon("next", 18)}</button><button class="link" type="button" data-v2="example">Use an example email</button></div>`,
+<div class="acts"><button class="btn" type="button" data-v2="signup">Continue${icon("next", 18)}</button><button class="link" type="button" data-v2="example">Fill in a test email</button></div>`,
   ws: () => `<p class="cap">Step 2 of 4</p><h2>Name your workspace</h2>
 <p class="say">Your memories and skills live here. Every agent you connect shares it.</p>
 <label class="sr" for="wsname">Workspace name</label><input class="mem v2in" id="wsname" type="text" autocomplete="off" value="${esc(S.ws || (S.email.split("@")[1] || "my-team").split(".")[0])}">
@@ -455,11 +460,10 @@ const VIEWS = {
 <div class="tools">${Object.keys(TOOLS).map(k => `<button class="tool" type="button" data-connect="${k}">${badge(k)}<span><b>Connect ${TOOLS[k].name}</b><small>${TOOLS[k].where}</small></span>${icon("next", 20)}</button>`).join("")}
 <button class="tool" type="button" data-agents aria-expanded="${A.open}" aria-controls="agentp"><span class="tb big" style="--a:#A9C6EA">${icon("term", 22)}</span><span><b>Connect your coding agent</b><small>Claude Code, Codex, Cursor, Gemini CLI and more</small></span>${icon("next", 20)}</button>
 <div class="agentp" id="agentp"${A.open ? "" : " hidden"}>${agentPanel()}</div></div>
-<p class="fine">One click for chat apps, one command for coding agents. No keys.</p>
+<p class="fine">One click for chat apps, one command for coding agents.</p>
 <p class="fine">Using Claude Code, Cursor, Codex or Gemini CLI? <a href="#terminal">Connect them from the terminal.</a></p>`,
   approve: () => { const t = TOOLS[S.tool]; return `<p class="cap">Step 3 of 4</p><h2>Approve Cognitum in ${t.name}</h2>
 <p class="say">Sign in to ${t.name}, then click <b>Allow</b>. This page moves on by itself.</p>${hand()}
-<p class="fine">In this preview, approval is simulated.</p>
 <div class="row"><a class="link" href="#manual" data-manual="${S.tool}">Having trouble? Connect manually</a><button class="link" type="button" data-pick>Pick a different AI</button></div>`; },
   connected: () => { const t = { ...TOOLS[S.tool], name: agentName() }; return `${okline(`${t.name} is connected`, `Cognitum is now in ${t.name}’s connectors.`)}
 <p class="cap">Step 4 of 4</p><h2>Your first memory</h2>
@@ -471,7 +475,7 @@ const VIEWS = {
   saving: () => { const t = TOOLS[S.tool]; return `${okline(`${t.name} is connected`)}
 <p class="cap">Step 4 of 4</p><h2>Send it in ${t.name}</h2>
 <p class="say">${S.copied === false ? "Couldn’t copy here, so select the prompt above and copy it yourself. " : "The prompt is copied. "}Paste it if it isn’t there already and send it. Your memory shows up here as soon as it’s saved.</p>${hand()}
-<p class="fine">In this preview, the save is simulated.</p>
+
 <div class="row"><button class="link" type="button" data-back-prompt>Change the memory</button></div>`; },
   saved: () => { const t = { ...TOOLS[S.tool], name: agentName() }, other = Object.keys(TOOLS).find(k => k !== S.tool); return `<p class="cap">${S.memory.t.approved ? "You’re set" : "Step 4 of 4"}</p><h2>Your first memory</h2>
 <div class="first">${card(S.memory, "div")}<div class="fside">${S.memory.t.approved ? `<p>Approved. Every agent you connect can use it now.</p>` : S.dropped ? `<p>Dropped. Nothing was saved.</p><div class="acts"><button class="link" type="button" data-v2="undo">Undo</button></div>` : `<p>${t.name} suggested this just now. It is waiting for you. Approve it to keep it.</p><div class="acts"><button class="btn" type="button" data-v2="approve">${icon("check", 18)}Approve</button><button class="btn ghost" type="button" data-v2="drop">Drop</button></div>`}${S.memory.t.approved ? `<p>Try it: open a new chat and ask <q>What do you remember about me?</q></p>
@@ -484,12 +488,17 @@ const VIEWS = {
   aha: () => { const n = agentName(); const m = S.memory || {}; return `<p class="cap">Aha moment</p><h2>${esc(n)} uses what you approved</h2>
 <p class="say">The next day, in a new session, you ask for something new. ${esc(n)} already knows what you approved, so you don’t repeat yourself.</p>
 <div class="chat aha-chat"><p class="you">Add a small endpoint that returns today’s orders.</p><p class="ai"><span class="cap"><img src="brain.png" alt="">From Cognitum · ${esc(m.id || "MEM-001")}</span><b>${esc(m.rule || "")}</b><span class="ahause">I’ll follow this while I build it.</span></p></div>
-<p class="fine">Example session.</p>
+
 <div class="acts"><a class="btn" href="v2-workspace.html?flow=1">Open your dashboard${icon("next", 18)}</a></div>`; },
 };
 function render(focus) {
   const step = { signup: 1, ws: 2, pick: 3, approve: 3, connected: 4, saving: 4, saved: S.memory && S.memory.t.approved ? 5 : 4, second: 5, aha: 5 }[S.phase];
   document.documentElement.dataset.phase = S.phase;
+  { const de = document.documentElement;
+    if (S.manualPhase !== S.phase) { S.manualPhase = S.phase; de.classList.remove("manual-open"); }
+    const onConnect = S.phase === "pick" || S.phase === "approve";
+    const tr = document.querySelector(".intro .trouble"); if (tr) tr.hidden = !onConnect;
+  }
   $("track").querySelectorAll("li").forEach((li, i) => { li.dataset.state = i + 1 < step ? "done" : i + 1 === step ? "now" : "todo"; li.querySelector("em").innerHTML = i + 1 < step ? icon("check", 14) : i + 1; });
   $("stage").innerHTML = VIEWS[S.phase]();
   if ($("pr")) syncPrompt();
@@ -615,15 +624,20 @@ function renderTerm() {
   $("mbody").innerHTML = `<div class="term"><div><div class="atabs" role="group" aria-label="Agent">${Object.keys(DEV).map(k => `<button class="chip" type="button" data-dev="${k}" aria-pressed="${k === M.dev}">${DEV[k].n}</button>`).join("")}</div>
 <div class="tty"><pre><span class="p">$</span> curl -fsSL https://lamlab.ai/api/install/${M.dev} | bash<span class="c"># ${esc(d.after)}</span></pre></div>
 <div class="acts"><button class="btn small" type="button" data-copy-cmd>${icon("copy", 16)}Copy the command</button></div><p class="tnote" id="devNote"></p></div>
-<div class="tside"><h3>For coding agents</h3><p>The installer updates ${d.n}’s config and adds Cognitum’s tools. It opens your browser once so you can sign in. No key to copy.</p><p>Run it once per agent. Lessons you approve then carry across all of them.</p></div></div>`;
+<div class="tside"><h3>For coding agents</h3><p>The installer updates ${d.n}’s config and adds Cognitum’s tools. It opens your browser once so you can sign in. Nothing to copy by hand.</p><p>Run it once per agent. Lessons you approve then carry across all of them.</p></div></div>`;
   devNote();
 }
-function devNote(t) { $("devNote").innerHTML = t || "One command. It signs in through your browser, so there is no key to paste."; }
+function devNote(t) { $("devNote").innerHTML = t || "One command. It signs in through your browser, so there is nothing to paste."; }
 
 /* wiring */
 document.addEventListener("click", async e => {
   const b = e.target.closest("button, a"); if (!b) return;
   const d = b.dataset;
+  if (b.matches('a[href="#manual"], a[href="#terminal"]') && !document.documentElement.classList.contains("embed")) {
+    document.documentElement.classList.add("manual-open");
+    if (b.getAttribute("href") === "#terminal") { M.tab = "terminal"; renderManual(); }
+    setTimeout(() => $("manual").scrollIntoView({ block: "start", behavior: "smooth" }), 30);
+  }
   if (d.agents !== undefined) { A.open = !A.open; b.setAttribute("aria-expanded", A.open); $("agentp").hidden = !A.open; }
   else if (d.atab) { A.tab = d.atab; redrawAgents(); $("at-" + A.tab).focus(); }
   else if (d.copyText !== undefined) flashCopy(b);
@@ -680,7 +694,7 @@ document.addEventListener("keydown", e => {
     const next = tabs[(n + tabs.length) % tabs.length]; M.tab = next.dataset.mtab; M.i = 0; renderManual(); $("t-" + M.tab).focus();
   }
 });
-function fromHash() { if (location.hash === "#terminal") { M.tab = "terminal"; renderManual(); $("manual").scrollIntoView(); } }
+function fromHash() { if ((location.hash === "#manual" || location.hash === "#terminal") && !document.documentElement.classList.contains("embed")) document.documentElement.classList.add("manual-open"); if (location.hash === "#terminal") { M.tab = "terminal"; renderManual(); $("manual").scrollIntoView(); } }
 window.addEventListener("hashchange", fromHash);
 $("linkShow").textContent = LINKSHOW;
 render(); renderManual(); fromHash();

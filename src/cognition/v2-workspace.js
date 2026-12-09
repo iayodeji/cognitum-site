@@ -42,7 +42,7 @@ function resolve(raw) {
   const q = raw.toLowerCase(), all = recs();
   const other = Object.entries(REPOS).find(([k, v]) => k !== scope && q.includes(v.name));
   if (other || /\b(delete|remove|drop|send|email|execute|push|weather|capital of|salary|budget|password)\b|run the command|deploy (it )?now/.test(q))
-    return { title: "That’s outside what I can see.", copy: `I only read <b>${repo().name}</b>’s memory, skills and use history. This sample can’t take actions or look into other repositories.`, ids: [] };
+    return { title: "That’s outside what I can see.", copy: `I only read <b>${repo().name}</b>’s memory, skills and use history. I can’t take actions or look into other repositories.`, ids: [] };
   const list = (st, title, line) => { const hit = all.filter(r => stateAt(r) === st); return hit.length ? { title: title(hit.length), copy: hit.map(line).join("<br>"), ids: hit.map(r => r.id), go: st } : null; };
   if (/review|stale|fading|out of date|outdated|check again/.test(q)) return list("fading", n => `${n} need${n === 1 ? "s" : ""} a fresh look.`, r => `<b>${esc(r.title)}</b>: ${esc(r.why)}`) || { title: "Nothing needs a check.", copy: "Every approved memory was checked recently.", ids: [] };
   if (/forg[eo]t|let go|retired|dropped|stopped remembering/.test(q)) return list("forgotten", n => `It dropped ${n} thing${n === 1 ? "" : "s"} on purpose.`, r => `<b>${esc(r.title)}</b>: ${esc(r.why)}`) || { title: "Nothing dropped yet.", copy: "", ids: [] };
@@ -109,7 +109,7 @@ function turnEl(raw, animate) {
   return el;
 }
 function ask(raw) {
-  const q = raw.trim(); if (!q) return;
+  const q = raw.trim(); if (!q) { $("q").focus(); toast("Type a question first, or pick one of the suggestions."); return; }
   if (!current.turns.length) {
     const dupe = threads.findIndex(t => t.repo === scope && t.turns[0].toLowerCase() === q.toLowerCase());
     if (dupe > -1) threads.splice(dupe, 1);
@@ -170,7 +170,8 @@ function renderGarden() {
     gardenRepo = scope; garden.setRecords(list);
     $("when").max = Math.round((NOW - garden.t0) / DAY);
     $("legend").innerHTML = ["upheld", "learning", "fading", "forgotten"].map(st => `<button class="chip" type="button" data-show="${st}" aria-pressed="${shown.has(st)}" style="--c:${STATES[st].color}"><i class="dm${st === "learning" ? " hollow" : ""}"></i>${STATES[st].label}<b data-n="${st}"></b></button>`).join("");
-    garden.t = garden.t0; garden.play(9000);
+    if (FLOW && (params.get("flow") === "1" || FLOW.ws)) { garden.t = NOW; $("when").value = $("when").max; $("whenOut").textContent = fmt(NOW); syncPlay(); }
+    else { garden.t = garden.t0; garden.play(9000); }
   } else garden.setRecords(list);
   const n = st => list.filter(r => stateAt(r) === st).length;
   $("legend").querySelectorAll("[data-n]").forEach(b => b.textContent = n(b.dataset.n));
@@ -320,7 +321,7 @@ function go(next, focus) {
 function setRepo(next) {
   scope = next; current = thread(scope);
   $("repoName").textContent = repo().name;
-  $("repoMenu").innerHTML = Object.entries(REPOS).map(([k, v]) => `<button type="button" role="option" data-repo="${k}" aria-selected="${k === scope}"><span>${v.name}</span><small>${v.records.filter(r => stateAt(r) !== "forgotten").length} records</small></button>`).join("");
+  $("repoMenu").innerHTML = Object.entries(REPOS).map(([k, v]) => `<button type="button" role="option" data-repo="${k}" aria-selected="${k === scope}"><span>${v.name}</span><small>${v.records.filter(r => r.kind === "memory").length} memories · ${v.records.filter(r => r.kind === "skill").length} skills</small></button>`).join("");
   go(view);
 }
 
@@ -391,6 +392,7 @@ window.v2Extras();
 
 /* v2 Jack flow: carry what happened in setup (v2-setup.html) into this dashboard */
 const FLOW_KEY = "cognitum-v2-flow";
+const SH_OF = n => ({ "Claude": "CL", "ChatGPT": "GP", "Claude Code": "CC", "Codex": "CX", "Cursor": "CU", "Gemini CLI": "GE" }[n] || n.slice(0, 2).toUpperCase());
 const FLOW_AGENTS = { claude: "Claude", chatgpt: "ChatGPT", "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Your coding agent" };
 let FLOW = null;
 try { FLOW = JSON.parse(localStorage.getItem(FLOW_KEY) || "null"); } catch (_) {}
@@ -407,13 +409,29 @@ if (FLOW && (params.get("flow") === "1" || FLOW.ws)) {
   const agents = (FLOW.agents || []).map(a => FLOW_AGENTS[a] || a);
   const chromeFlow = () => {
     if (FLOW.ws) {
+      if (REPOS.checkout.name !== FLOW.ws && !REPOS.checkout.origName) { REPOS.checkout.origName = REPOS.checkout.name; REPOS.checkout.name = FLOW.ws; }
       const rn = document.getElementById("repoName"); if (rn) rn.textContent = FLOW.ws;
+      const rm = document.getElementById("repoMenu");
+      if (rm) {
+        rm.querySelectorAll('[data-repo="checkout"] span').forEach(x => x.textContent = FLOW.ws);
+        rm.querySelectorAll('[data-repo="design"]').forEach(x => x.remove());
+        if (!rm.querySelector(".repo-add")) rm.insertAdjacentHTML("beforeend", `<p class="repo-add">Connect another repository from Connect agents.</p>`);
+      }
       const ar = document.getElementById("askRepo"); if (ar && view === "ask") ar.textContent = FLOW.ws;
     }
     const st = document.getElementById("status");
     if (st) { const first = st.querySelector("span.ok"); if (first) first.childNodes.forEach(n => { if (n.nodeType === 3 && /agents connected/.test(n.textContent)) n.textContent = `${agents.length} agent${agents.length === 1 ? "" : "s"} connected`; });
       const ags = st.querySelector(".ags"); if (ags) { const SH = { "Claude": "CL", "ChatGPT": "GP", "Claude Code": "CC", "Codex": "CX", "Cursor": "CU", "Gemini CLI": "GE" };
       ags.innerHTML = agents.map(a => `<span class="agent" title="${esc(a)}">${esc(SH[a] || a.slice(0, 2).toUpperCase())}</span>`).join(""); } }
+    if (st && agents.length) {
+      const lu = [...st.querySelectorAll("span")].find(x => /^Last used/.test(x.textContent.trim()));
+      const CODE = { "Claude Code": "cc", "Codex": "cx", "Cursor": "cu", "Gemini CLI": "gm" };
+      const code = CODE[agents[0]];
+      if (lu) {
+        const t = NOW - 4 * 6e4;
+        lu.innerHTML = `Last active <b>${clock(t)}</b> · ${esc(agents[0])}`;
+      }
+    }
   };
   const baseExtras = window.v2Extras;
   window.v2Extras = function () {
@@ -434,6 +452,14 @@ if (FLOW && (params.get("flow") === "1" || FLOW.ws)) {
     if (sl && FLOW.approved && FLOW.memory) {
       const mid = sl.children[1]; if (mid) mid.innerHTML = `<span class="si">&#10003;</span><span><button class="lk" type="button" data-open="MEM-001">You approved: ${esc(FLOW.memory.title)}</button></span>`;
     }
+    if (sl && agents.length) {
+      const third = sl.children[2];
+      if (third) third.innerHTML = `<span class="si">+</span><span><button class="lk" type="button" data-open="MEM-072">1 new memory is waiting for you</button></span>`;
+      const first = sl.children[0];
+      if (first && !/^Claude Code$/.test(agents[0])) first.innerHTML = `<span class="tb" style="--a:#E8AE8C">${esc(SH_OF(agents[0]))}</span><span>${esc(agents[0])} is connected. Nothing used yet</span>`;
+    }
+    document.querySelectorAll(".tag").forEach(t => { if (/sample data|example data/i.test(t.textContent)) t.hidden = true; });
+    document.querySelectorAll(".live").forEach(t => { if (/sample/i.test(t.textContent)) t.hidden = true; });
   };
 }
 if (FLOW && (params.get("flow") === "1" || FLOW.ws)) { refresh(); }
