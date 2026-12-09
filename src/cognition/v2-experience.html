@@ -481,10 +481,9 @@ footer.end a{color:var(--mute)}
   .abody>.bh .r{display:none}
 }
 
-/* ===== one screen per chapter: scroll snap ===== */
-html{scroll-snap-type:y mandatory;scroll-padding-top:0}
+/* ===== one screen per chapter, continuous scroll (no snap) ===== */
 .bar{position:fixed;left:0;right:0;top:0}
-.hero,section.ch{height:100vh;height:100svh;min-height:0;padding:76px 0 22px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;display:flex;flex-direction:column}
+.hero,section.ch{height:100vh;height:100svh;min-height:0;padding:76px 0 22px;overflow:hidden;display:flex;flex-direction:column}
 .hero{justify-content:center}
 section.ch>.wrap{height:100%;display:flex;flex-direction:column;justify-content:center}
 .chead{margin-bottom:clamp(14px,2.6vh,30px);flex:none}
@@ -650,6 +649,20 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
 .hgarden .dm.hollow{background:none;box-shadow:inset 0 0 0 1.5px var(--c)}
 @media (max-width:620px){.hgarden .pbar .r{display:none}}
 @media (max-width:620px){.hgarden .legend{flex-wrap:wrap;row-gap:4px}.hgarden .legend .chip{min-height:26px;padding:0 8px;font-size:11px;gap:5px}}
+
+/* ===== hero in Ini's workspace style: flat panels, notched buttons, pixel labels, no glow or gradients ===== */
+.hero .hcopy{padding:clamp(20px,3vw,36px);background:var(--panel,#262027);clip-path:var(--notch8);box-shadow:inset 0 0 0 1px var(--line,#3d333f)}
+.hero{--notch:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);--notch8:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px);--panel:#262027;--line:#3d333f;--raise:#2A222B;--raise2:#342A35}
+.hero .eyebrow{margin:0 0 14px;font:400 10px/1 var(--pix);color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.hero .eyebrow i{width:6px;height:6px;background:var(--lilac)}
+.hero h1{font:720 clamp(40px,5vw,68px)/1 var(--disp);letter-spacing:-.025em}
+.hero .lead{margin-top:16px;font-size:clamp(15px,1.3vw,17px);line-height:1.5;color:var(--soft)}
+.hero .acts{margin-top:26px;gap:10px}
+.hero .hbtn{min-height:40px;padding:0 16px;border-radius:0;background:var(--lilac);color:var(--bg,#211B21);font-weight:650;font-size:14px;clip-path:var(--notch);box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+.hero .hbtn:hover{filter:brightness(1.05)}
+.hero .hbtn.ghost{background:var(--raise2);color:var(--ink);box-shadow:none}
+.hero .hbtn.ghost:hover{background:#3d3240;filter:none}
+@media (max-width:620px){.hero .hcopy{padding:18px 16px}.hero h1{font-size:38px}.hero .acts{margin-top:18px}}
 </style>
 </head>
 <body>
@@ -681,15 +694,14 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
 
 <main>
 <section class="hero" id="top" data-ch>
-  <div class="glow"></div>
   <div class="wrap">
-    <div>
+    <div class="hcopy">
       <p class="eyebrow"><i></i>Cognitum, the whole experience</p>
       <h1>You taught it once. <em>Cognitum keeps the lesson.</em></h1>
       <p class="lead">Your coding agents learn while they work. You approve what they keep. Then every agent remembers it, in every project.</p>
       <div class="acts">
-        <a class="btn" href="#sandbox">Try the sandbox</a>
-        <a class="btn q" href="#journey">See the journey</a>
+        <a class="btn hbtn" href="#sandbox">Try the sandbox</a>
+        <a class="btn hbtn ghost" href="#journey">See the journey</a>
       </div>
     </div>
     <div class="mapwrap" id="heroMapWrap">
@@ -698,7 +710,6 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
        <div class="stage"><canvas id="heroMap" tabindex="0" role="img" aria-label="Memory map for checkout-service. Drag to turn it."></canvas>
         <div class="legend" id="heroLegend" role="group" aria-label="Show in the map"></div></div>
       </section>
-    </div>
     </div>
   </div>
 </section>
@@ -744,7 +755,7 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
     </div>
     <div class="frame browser fill">
       <div class="url"><span class="lights"><i></i><i></i><i></i></span><span class="u">lamlab.ai/setup</span></div>
-      <iframe class="embed" src="v2-setup.html?embed=1" title="Cognitum setup, interactive" loading="lazy"></iframe>
+      <iframe class="embed" data-src="v2-setup.html?embed=1" title="Cognitum setup, interactive" loading="lazy"></iframe>
     </div>
   </div>
 </section>
@@ -804,7 +815,7 @@ iframe.embed{display:block;width:100%;flex:1;min-height:0;border:0;background:va
     </div>
     <div class="frame browser fill" id="app">
       <div class="url"><span class="lights"><i></i><i></i><i></i></span><span class="u">lamlab.ai/workspace</span></div>
-      <iframe class="embed" src="v2-workspace.html?embed=1" title="Cognitum workspace, interactive" loading="lazy"></iframe>
+      <iframe class="embed" data-src="v2-workspace.html?embed=1" title="Cognitum workspace, interactive" loading="lazy"></iframe>
     </div>
   </div>
 </section>
@@ -1125,7 +1136,7 @@ const FRAMES = {
 <span class="g">7</span>  <span class="k">## 2.2.0</span>
 <span class="g">8</span>  - New billing emails</pre></div>
     <div class="agent"><div class="ahd"><b>Agent</b><span>web-app</span></div><div class="amsgs" data-out></div><div class="ain">Ask the agent...</div></div></div>`,
-  ws: () => `<div class="wsmini"><iframe class="embed" src="v2-workspace.html?embed=1&view=activity" title="Cognitum workspace activity" loading="lazy"></iframe><div class="wsout" data-out></div></div>`,
+  ws: () => `<div class="wsmini"><iframe class="embed" data-src="v2-workspace.html?embed=1&view=activity" title="Cognitum workspace activity" loading="lazy"></iframe><div class="wsout" data-out></div></div>`,
 };
 const SINCE = [
   { a: "cc", b: "Claude Code reused 3 memories", s: "in web-app" },
@@ -1284,6 +1295,70 @@ renderAha();
 /* 06 workspace: Ini's workspace (v2-workspace.html) is embedded in the page */
 const WS = { map: null };
 
+})();
+
+/* load embedded pages only when their section is near, so they can't move the page on first load */
+(() => {
+  // the embedded pages call scrollIntoView inside themselves; keep that scroll inside the frame
+  const tame = f => {
+    try {
+      const w = f.contentWindow, P = w.Element.prototype;
+      if (P.__v2tamed) return; P.__v2tamed = true;
+      const siv = P.scrollIntoView;
+      P.scrollIntoView = function (opt) {
+        let sc = this.parentElement;
+        while (sc && sc !== w.document.body && sc !== w.document.documentElement) {
+          const oy = w.getComputedStyle(sc).overflowY;
+          if (/(auto|scroll)/.test(oy) && sc.scrollHeight > sc.clientHeight + 1) break;
+          sc = sc.parentElement;
+        }
+        const doc = w.document.scrollingElement || w.document.documentElement;
+        const box = sc && sc !== w.document.body && sc !== w.document.documentElement ? sc : doc;
+        const block = (opt && typeof opt === "object" && opt.block) || "start";
+        const r = this.getBoundingClientRect(), br = box === doc ? { top: 0, height: w.innerHeight } : box.getBoundingClientRect();
+        let d = r.top - br.top;
+        if (block === "center") d -= (br.height - r.height) / 2;
+        else if (block === "end") d -= br.height - r.height;
+        else if (block === "nearest") { if (r.top >= br.top && r.bottom <= br.top + br.height) return; if (r.top >= br.top) d = r.bottom - (br.top + br.height); }
+        if (Math.abs(d) > 1) box.scrollTop += d;
+      };
+    } catch (_) {}
+  };
+  let lastUser = -1e9;
+  ["wheel", "touchstart", "touchmove", "keydown", "pointerdown"].forEach(t => addEventListener(t, () => { lastUser = performance.now(); }, { passive: true, capture: true }));
+  // Chrome scrolls the parent page when a frame inside it loads. Keep the page where the reader had it,
+  // unless they scrolled on purpose in the meantime.
+  let lastNav = -1e9;
+  let navTarget = null;
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    lastNav = performance.now();
+    const id = a.getAttribute("href").slice(1), t = id ? document.getElementById(id) : document.body;
+    const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    navTarget = t ? Math.max(0, Math.round(t.getBoundingClientRect().top + scrollY - pad)) : 0;
+  }, true);
+  const hold = (ms = 1500) => {
+    const y0 = scrollY, t0 = performance.now(), u0 = lastUser, hash0 = location.hash; let stop = false;
+    const tick = () => {
+      if (stop) return;
+      const userAfter = (lastUser > t0 && lastUser > u0) || lastNav > t0 - 3000;
+      if (lastNav > t0 - 3000 && navTarget !== null) { if (Math.abs(scrollY - navTarget) > 1 && performance.now() - t0 > 250) scrollTo({ top: navTarget, behavior: "instant" }); }
+      else if (!userAfter && Math.abs(scrollY - y0) > 1) scrollTo({ top: y0, behavior: "instant" });
+      const navActive = lastNav > t0 - 3000 && navTarget !== null;
+      if ((navActive || !userAfter) && performance.now() - t0 < (navActive ? 3000 : ms)) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const load = f => {
+    if (f.src || !f.dataset.src) return;
+    f.addEventListener("load", () => { hold(); tame(f); });
+    f.src = f.dataset.src;
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { load(e.target); io.unobserve(e.target); } }), { rootMargin: "300px 0px" });
+  const watch = root => root.querySelectorAll("iframe[data-src]").forEach(f => io.observe(f));
+  watch(document);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches("iframe[data-src]")) io.observe(n); watch(n); } }))).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(a.getAttribute("href").slice(1)); t && t.querySelectorAll("iframe[data-src]").forEach(load); });
 })();
 </script>
 </body>
