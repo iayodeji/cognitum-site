@@ -468,14 +468,16 @@ const VIEWS = {
 <div class="acts"><a class="btn" href="v2-workspace.html?flow=1">Open your dashboard${icon("next", 18)}</a></div>`; },
 };
 function render(focus) {
-  const step = { signup: 1, ws: 2, pick: 3, approve: 3, connected: 4, saving: 4, saved: S.memory && S.memory.t.approved ? 5 : 4, second: 5 }[S.phase];
+  const step = { signup: 1, ws: 2, pick: 3, approve: 3, connected: 4, saving: 4, saved: S.memory && S.memory.t.approved ? 5 : 4, second: 5, aha: 5 }[S.phase];
   $("track").querySelectorAll("li").forEach((li, i) => { li.dataset.state = i + 1 < step ? "done" : i + 1 === step ? "now" : "todo"; li.querySelector("em").innerHTML = i + 1 < step ? icon("check", 14) : i + 1; });
   $("stage").innerHTML = VIEWS[S.phase]();
   if ($("pr")) syncPrompt();
   if (S.phase === "saved" && !reduced) $("stage").querySelector(".card")?.classList.add("just");
   if (focus) $("stage").querySelector("h2")?.setAttribute("tabindex", "-1"), $("stage").querySelector("h2")?.focus({ preventScroll: true });
   if (document.documentElement.classList.contains("embed")) { if (S.phase === "saved" || S.phase === "second" || innerWidth <= 620) $("stage").scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
+  else if (innerWidth <= 620 && MOBILE_TOP.has(S.phase) && S.scrolledFor !== S.phase) { S.scrolledFor = S.phase; $("stage").scrollIntoView({ block: "start" }); }
 }
+const MOBILE_TOP = new Set(["pick", "approve", "connected", "saving", "saved", "second", "aha"]);
 function syncPrompt() {
   $("pr").innerHTML = esc(prompt()).replace(/“(.*)”/, "“<b>$1</b>”");
   $("stage").querySelectorAll("[data-starter]").forEach(b => b.setAttribute("aria-pressed", b.dataset.starter === S.text));
