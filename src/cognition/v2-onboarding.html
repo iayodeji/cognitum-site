@@ -270,6 +270,10 @@ h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height
 @media (prefers-reduced-motion:reduce){.wdots i{animation:none;opacity:.6}.stage>*{animation:none}}
 .mockctl{margin-top:26px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
 .mockctl .link{min-height:0;font-size:13px;color:var(--soft)}
+.apick{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.apk{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 8px;border:0;background:var(--raise);color:var(--ink);font:600 15px/1 var(--sans);cursor:pointer;clip-path:var(--notch)}
+.apk:hover{background:var(--raise2)}
+.apk.on{background:color-mix(in srgb,var(--lilac) 16%,var(--raise));box-shadow:inset 0 0 0 1px var(--lilac)}
 .after{display:none;margin-top:22px}
 .after.on{display:block}
 </style>
@@ -328,17 +332,16 @@ function wireCards(root,onChange){
 }
 
 const STEPS=[
-  {t:"Email",s:"Where to send your workspace"},
-  {t:"Pick your agent",s:"Claude Code is the default"},
-  {t:"Run one command",s:"Cognitum connects on its own"},
+  {t:"Sign up",s:"Just your email"},
+  {t:"Your workspace",s:"Where your memories live"},
+  {t:"Connect your agent",s:"One command or one click"},
   {t:"First memory",s:"Approve what it learned"}
 ];
-const H1={1:'Start with your <span>email</span>.',2:'Pick your <span>agent</span>.',3:'Run <span>one command</span>.',4:'Your first <span>memory</span>.'};
-const LEDE={1:'Four steps, one command.',2:'You can add the others later.',3:'Paste it in your terminal.',4:'You approve what Cognitum keeps.'};
-const CMD={cc:'curl -fsSL "https://www.lamlab.ai/api/install?agent=claude-code" | COGNITUM_KEY=ck_example bash',
-           cu:'curl -fsSL "https://www.lamlab.ai/api/install?agent=cursor" | COGNITUM_KEY=ck_example bash',
-           cx:'curl -fsSL "https://www.lamlab.ai/api/install?agent=codex" | COGNITUM_KEY=ck_example bash'};
-const state={step:1,email:"",agent:"cc",connected:false,timer:null};
+const H1={1:'Start with your <span>email</span>.',2:'Name your <span>workspace</span>.',3:'Connect your <span>agent</span>.',4:'Your first <span>memory</span>.'};
+const LEDE={1:'Four steps, one command.',2:'Your agents share it.',3:'One command or one click. That is all.',4:'You approve what Cognitum keeps.'};
+const CMD={cc:'curl -fsSL "https://www.lamlab.ai/api/install?agent=claude-code" | bash',
+           cx:'curl -fsSL "https://www.lamlab.ai/api/install?agent=codex" | bash'};
+const state={step:1,email:"",ws:"",agent:"cc",connected:false,timer:null};
 const $=s=>document.querySelector(s);
 
 function renderTrack(){
@@ -370,18 +373,23 @@ function s1(){return `${head(1)}
 <div class="row"><button class="btn" type="button" data-go="email">Continue <span data-px="next" data-size="18"></span></button></div>`}
 
 function s2(){
-  const tool=(a,main,sub)=>`<button class="tool${main?" main":""}" type="button" data-agent="${a}"><span class="tb big" style="--a:${AGENTS[a].color}">${AGENTS[a].short}</span><span><b>${AGENTS[a].name}${main?'<span class="def">DEFAULT</span>':""}</b><small>${sub}</small></span><span class="px-w">${px("next",20)}</span></button>`;
+  const guess=state.ws||((state.email.split("@")[1]||"my-team").split(".")[0]);
   return `${head(2,1)}
-<h2>Where do you code?</h2>
-<div class="tools">${tool("cc",true,"Terminal and desktop")}${tool("cu",false,"Editor")}${tool("cx",false,"Terminal and editor")}</div>
-<p class="fine">One click. Cognitum picks the right setup.</p>`}
+<h2>Name your workspace</h2>
+<p class="say">Your memories and skills live here. You can rename it later.</p>
+<div class="field"><label for="wsname">WORKSPACE</label><input id="wsname" type="text" autocomplete="off" value="${esc(guess)}"><p class="err" id="err2" role="alert"></p></div>
+<div class="row"><button class="btn" type="button" data-go="ws">Continue <span data-px="next" data-size="18"></span></button></div>`}
 
-function s3(){const a=state.agent;return `${head(3,1)}
-<h2>One command</h2>
-<div class="agentline"><span class="tb" style="--a:${AGENTS[a].color}">${AGENTS[a].short}</span>${AGENTS[a].name}<button class="link" type="button" data-go="2">Change</button></div>
-<div class="cmdwrap"><span class="mocknote">EXAMPLE KEY</span>
-<div class="cmdbar"><code id="cmd">${esc(CMD[a])}</code><button class="cpy" type="button" id="copy">${px("copy",14)}<span>Copy</span></button></div></div>
-<div class="wait" id="wait"><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Waiting for your agent…</b><small>Run the command. No restart needed.</small></span></div>
+function s3(){const a=state.agent;
+  const chip=k=>`<button class="apk${k===a?" on":""}" type="button" data-agent="${k}" aria-pressed="${k===a}"><span class="tb" style="--a:${AGENTS[k].color}">${AGENTS[k].short}</span>${AGENTS[k].name}${k==="cc"?'<span class="def">DEFAULT</span>':""}</button>`;
+  const how=a==="cu"
+    ?`<div class="row" style="margin-top:18px"><button class="btn" type="button" id="oneclick"><span data-px="plus" data-size="16"></span>Add to Cursor</button></div><p class="fine">Opens Cursor and turns Cognitum on. One click.</p>`
+    :`<div class="cmdwrap"><div class="cmdbar"><code id="cmd">${esc(CMD[a])}</code><button class="cpy" type="button" id="copy">${px("copy",14)}<span>Copy</span></button></div></div><p class="fine">Paste it in your terminal. One command.</p>`;
+  return `${head(3,1)}
+<h2>Where do you code?</h2>
+<div class="apick">${chip("cc")}${chip("cu")}${chip("cx")}</div>
+${how}
+<div class="wait" id="wait"><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Waiting for ${AGENTS[a].name}…</b><small>This page updates when it connects. No restart needed.</small></span></div>
 <div class="mockctl" id="mockctl"><span class="cap" style="margin:0">MOCKUP</span><button class="link" type="button" data-go="connect">Simulate connected</button></div>`}
 
 function s4(){return `${head(4,1)}
@@ -400,11 +408,13 @@ function s4(){return `${head(4,1)}
 
 function startWait(){
   state.connected=false;
-  $("#copy").addEventListener("click",()=>{
+  const c=$("#copy"),o=$("#oneclick");
+  if(c)c.addEventListener("click",()=>{
     copyText(CMD[state.agent]);
-    const b=$("#copy");b.classList.add("done");b.querySelector("span").textContent="Copied";
+    c.classList.add("done");c.querySelector("span").textContent="Copied";
     clearTimeout(state.timer);state.timer=setTimeout(connect,3500);
   });
+  if(o)o.addEventListener("click",()=>{o.textContent="Opening Cursor…";clearTimeout(state.timer);state.timer=setTimeout(connect,2000);});
 }
 function connect(){
   if(state.step!==3)return;state.connected=true;
@@ -418,12 +428,18 @@ document.addEventListener("click",e=>{
   if(g){const v=g.dataset.go;
     if(v==="back")return go(Math.max(1,state.step-1));
     if(v==="email")return submitEmail();
+    if(v==="ws")return submitWs();
     if(v==="connect")return connect();
     return go(+v);}
   const a=e.target.closest("[data-agent]");
   if(a){state.agent=a.dataset.agent;go(3);}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="email")submitEmail()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="email")submitEmail();if(e.key==="Enter"&&e.target.id==="wsname")submitWs()});
+function submitWs(){
+  const v=$("#wsname").value.trim();
+  if(!v){$("#err2").textContent="Give your workspace a name.";return}
+  state.ws=v;go(3);
+}
 function submitEmail(){
   const v=$("#email").value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$("#err").textContent="Enter a valid email.";return}
