@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allow access · Cognitum</title>
+<meta name="description" content="The screen you see when Claude, ChatGPT or a coding agent asks to use your Cognitum memory.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<link rel="stylesheet" href="v2-pages.css">
+<style>
+body{min-height:100svh;display:flex;flex-direction:column}
+.page{flex:1;display:grid;grid-template-columns:minmax(0,1fr);place-items:start center;padding-top:clamp(24px,6vh,64px)}
+.page>div{width:min(520px,100% - 32px)}
+.review{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:0 0 22px;font-size:14px;color:var(--mute)}
+.review .chips{justify-content:center}
+.consent{width:min(520px,100%);margin:0 auto;padding:28px clamp(20px,4vw,36px) 26px;background:var(--raise);clip-path:var(--notch8);animation:in .4s var(--out) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pair{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px}
+.pair img{width:46px;image-rendering:pixelated}
+.pair .tb{width:46px;height:46px;font-size:13px;clip-path:var(--notch)}
+.pair .dots{display:flex;gap:6px}
+.pair .dots i{width:6px;height:6px;background:color-mix(in srgb,var(--lilac) 40%,transparent)}
+.consent h1{font-size:clamp(26px,4.4vw,32px);text-align:center}
+.consent .who{margin:10px 0 0;text-align:center;color:var(--soft);font-size:15px}
+.consent .who a{color:var(--soft);text-underline-offset:4px;text-decoration-color:var(--dusk)}
+.list{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.list li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;font-size:16px;line-height:1.45}
+.list .mk{display:grid;place-items:center;width:26px;height:26px;background:color-mix(in srgb,var(--lilac) 18%,transparent);color:var(--lilac);clip-path:var(--notch)}
+.list.no .mk{background:color-mix(in srgb,var(--tape) 16%,transparent);color:var(--tape)}
+.list small{display:block;color:var(--mute);font-size:14px}
+.sub{margin:24px 0 0;font:400 10px/1 var(--pix);color:var(--mute)}
+.ws{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;background:var(--bg);clip-path:var(--notch)}
+.ws label{font-size:14px;color:var(--mute)}
+.ws select{flex:1;min-height:36px;padding:0 10px;border:0;background:var(--raise2);color:var(--ink);font-weight:600;clip-path:var(--notch)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.acts .btn{width:100%}
+.fine{margin:18px 0 0;font-size:13.5px;color:var(--mute);text-align:center}
+.fine a{color:var(--soft);text-underline-offset:4px;text-decoration-color:var(--dusk)}
+.state{display:grid;justify-items:center;gap:12px;text-align:center}
+.state p{margin:0;color:var(--soft);max-width:40ch}
+.state .big{display:grid;place-items:center;width:52px;height:52px;background:var(--lilac);color:var(--bg);clip-path:var(--notch)}
+.state .big.warn{background:var(--tape)}
+.gbtn{display:inline-flex;align-items:center;gap:12px;min-height:48px;width:100%;justify-content:center;padding:0 18px;border:0;background:var(--bone);color:var(--bg);font:680 16px/1 var(--sans);clip-path:var(--notch)}
+.gbtn .gm{display:grid;place-items:center;width:30px;height:30px;background:#fff;font:800 16px/1 var(--sans);clip-path:var(--notch)}
+@media (max-width:420px){.acts{grid-template-columns:1fr}.acts .btn.go{order:-1}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the request</a>
+<header class="top"><div class="wrap">
+ <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
+ <div class="end"><a href="https://www.lamlab.ai/privacy">Privacy</a><a href="https://www.lamlab.ai/terms">Terms</a></div>
+</div></header>
+<main class="page" id="main">
+ <div>
+  <div class="review" aria-label="Preview another version of this screen">
+   <div class="chips" role="group" aria-label="Who is asking" id="forChips"></div>
+   <div class="chips" role="group" aria-label="Screen" id="stateChips"></div>
+  </div>
+  <section class="consent" id="card" aria-live="polite"></section>
+ </div>
+</main>
+<footer><div class="wrap"><span>The screen Claude, ChatGPT or a coding agent opens when it asks to use your memory.</span><a href="v2-setup.html?state=waiting">Back to setup</a><a href="v2-index.html">All screens</a></div></footer>
+<script src="v2-shared.js"></script>
+<script>
+"use strict";
+const { icon, esc } = Cog;
+const $ = id => document.getElementById(id);
+const WHO = {
+  claude: { n: "Claude", s: "CL", c: "#E8AE8C", back: "claude.ai" },
+  chatgpt: { n: "ChatGPT", s: "GP", c: "#A9D9C3", back: "chatgpt.com" },
+  codex: { n: "Codex", s: "CX", c: "#F2EBDD", back: "your terminal" },
+};
+const STATES = { ask: "Asking", signin: "Signed out", allowed: "Allowed", denied: "Don’t allow", expired: "Expired" };
+const q = new URLSearchParams(location.search);
+let who = WHO[q.get("for")] ? q.get("for") : "claude", state = STATES[q.get("state")] ? q.get("state") : "ask";
+
+const pair = w => `<div class="pair" aria-hidden="true"><span class="tb" style="--a:${w.c}">${w.s}</span><span class="dots"><i></i><i></i><i></i></span><img src="brain.png" alt=""></div>`;
+const VIEWS = {
+  ask: w => `${pair(w)}<h1 id="h">Let ${w.n} use your Cognitum memory?</h1>
+<p class="who">Signed in as <b>ada@example.com</b> · <a href="?state=signin&amp;for=${who}">Not you?</a></p>
+<p class="sub">${w.n} will be able to</p>
+<ul class="list">
+ <li><span class="mk">${icon("check", 14)}</span><span>Read the memories you’ve approved<small>So it can use them in your chats.</small></span></li>
+ <li><span class="mk">${icon("check", 14)}</span><span>Suggest new memories<small>They wait for your OK. Nothing is kept until you approve it.</small></span></li>
+ <li><span class="mk">${icon("check", 14)}</span><span>Note when it uses a memory<small>So your workspace can show you what was used, and where.</small></span></li>
+</ul>
+<p class="sub">${w.n} won’t be able to</p>
+<ul class="list no">
+ <li><span class="mk">${icon("x", 14)}</span><span>Keep anything you haven’t approved</span></li>
+ <li><span class="mk">${icon("x", 14)}</span><span>Read your other chats, files or apps</span></li>
+ <li><span class="mk">${icon("x", 14)}</span><span>Share your memory with anyone else</span></li>
+</ul>
+<div class="ws"><label for="ws">Memory from</label><select id="ws"><option>ada-workspace</option><option>Add a new workspace</option></select></div>
+<div class="acts"><button class="btn ghost" type="button" data-go="denied">Don’t allow</button><button class="btn go" type="button" data-go="allowed">Allow</button></div>
+<p class="fine">You can disconnect ${w.n} any time in your workspace. <a href="https://www.lamlab.ai/privacy">How we handle your data</a></p>`,
+  signin: w => `${pair(w)}<h1 id="h">Sign in to connect ${w.n}</h1>
+<p class="who">${w.n} wants to use your Cognitum memory. Sign in first, then you choose.</p>
+<div style="margin-top:24px"><button class="gbtn" type="button" data-go="ask"><span class="gm" aria-hidden="true">G</span>Continue with Google</button></div>
+<div class="acts" style="grid-template-columns:1fr"><a class="btn ghost" href="v2-setup.html?state=signup">Use your email instead</a></div>
+<p class="fine">New to Cognitum? Signing in creates your account. No card needed.</p>`,
+  allowed: w => `<div class="state"><span class="big">${icon("check", 26)}</span><h1 id="h">${w.n} is connected</h1>
+<p>Going back to ${w.back}. If nothing happens, close this tab and return to ${w.n} yourself.</p>
+<a class="link" href="v2-setup.html?state=connected&amp;tool=${who === "chatgpt" ? "chatgpt" : "claude"}">Continue setup here</a></div>`,
+  denied: w => `<div class="state"><span class="big warn">${icon("x", 26)}</span><h1 id="h">${w.n} isn’t connected</h1>
+<p>You chose Don’t allow, so nothing was shared. You can connect again from ${w.n} whenever you like.</p>
+<button class="link" type="button" data-go="ask">I meant to allow it</button></div>`,
+  expired: w => `<div class="state"><span class="big warn">!</span><h1 id="h">This request has expired</h1>
+<p>Requests last 10 minutes. Go back to ${w.n} and connect Cognitum again. It only takes a moment.</p>
+<a class="btn ghost" href="v2-setup.html?step=connect">Start again</a></div>`,
+};
+function render(focus) {
+  $("card").innerHTML = VIEWS[state](WHO[who]);
+  $("forChips").innerHTML = Object.entries(WHO).map(([k, w]) => `<button class="chip" type="button" data-for="${k}" aria-pressed="${k === who}">${w.n}</button>`).join("");
+  $("stateChips").innerHTML = Object.entries(STATES).map(([k, n]) => `<button class="chip" type="button" data-state="${k}" aria-pressed="${k === state}">${n}</button>`).join("");
+  history.replaceState(null, "", `?for=${who}&state=${state}`);
+  if (focus) { const h = $("h"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go],[data-for],[data-state]"); if (!b) return;
+  if (b.dataset.for) who = b.dataset.for;
+  if (b.dataset.state) state = b.dataset.state;
+  if (b.dataset.go) state = b.dataset.go;
+  render(!!b.dataset.go);
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cognitum in chat · Cognitum</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<link rel="stylesheet" href="v2-pages.css">
+<style>
+.moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+.moment>.cap{margin-bottom:8px}
+.moment>p{margin:0 0 12px;font-size:15px;color:var(--soft);max-width:52ch}
+/* a plain chat window: a wireframe of where the card sits, not a copy of anyone's app */
+.cw{background:#151116;clip-path:var(--notch8);box-shadow:inset 0 0 0 1px var(--line)}
+.cw-bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;font:400 10px/1 var(--pix);color:var(--mute)}
+.cw-bar .tb{width:26px;height:20px;font-size:9px}
+.cw-body{display:grid;gap:14px;padding:18px clamp(14px,3vw,22px) 20px}
+.u{justify-self:end;max-width:85%;padding:10px 14px;background:var(--raise2);font-size:15px;font-weight:560;clip-path:var(--notch8)}
+.u .at{display:inline-block;margin-right:6px;padding:1px 6px;background:color-mix(in srgb,var(--lilac) 22%,transparent);color:var(--lilac);font-weight:650}
+.a{display:grid;gap:12px;font-size:15px;color:var(--soft)}
+.a>p{margin:0}
+.tool{display:flex;align-items:center;gap:8px;font:400 9px/1 var(--pix);color:var(--mute)}
+.tool .dm{width:7px;height:7px}
+/* the Cognitum card */
+.cc{display:grid;gap:12px;padding:14px 16px 14px;background:var(--raise);clip-path:var(--notch8);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c,var(--lilac)) 65%,transparent)}
+.cc-h{display:flex;align-items:center;gap:8px;font:650 14px/1 var(--sans);color:var(--ink)}
+.cc-h img{width:18px;image-rendering:pixelated}
+.cc-h .st{margin-left:auto;font:400 9px/1 var(--pix);color:var(--c,var(--lilac))}
+.cc b.t{font:720 19px/1.15 var(--disp);letter-spacing:-.02em;color:var(--ink)}
+.cc p{margin:0;font-size:14.5px;color:var(--soft)}
+.cc .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.cc .acts .link{min-height:32px;font-size:14px}
+.cc .fine{font-size:13px;color:var(--mute)}
+.cc .done{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink)}
+.cc .done .okm{display:grid;place-items:center;width:26px;height:26px;background:var(--lilac);color:var(--bg);clip-path:var(--notch)}
+.cc.warn{--c:var(--tape)}
+.cc.quiet{--c:var(--dusk)}
+.used{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg);clip-path:var(--notch);font-size:14px;text-decoration:none}
+.used .id{font:400 9px/1 var(--pix);color:var(--lilac)}
+.used b{color:var(--ink);font-weight:600}
+.used small{margin-left:auto;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+@media (max-width:900px){.moments{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.used{flex-wrap:wrap}.used small{margin-left:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the cards</a>
+<header class="top"><div class="wrap">
+ <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
+ <div class="end"><span class="tag"><i></i>Mockup</span></div>
+</div></header>
+<main class="page" id="main"><div class="wrap">
+ <div class="ph">
+  <div><p class="cap">In your chats</p><h1>What Cognitum looks like in chat</h1><p>The cards that show inside Claude and ChatGPT when Cognitum saves or recalls something. Buttons work here.</p></div>
+  <div class="ctl"><div class="chips" role="group" aria-label="Chat app" id="hosts"></div></div>
+ </div>
+ <div class="moments" id="moments"></div>
+ <p class="note"><b>For engineering:</b> each card is what the Cognitum tools return for the chat app to show. Where an app can’t show buttons, it shows the same words as plain text with the workspace link. “Open in workspace” links go straight to that memory.</p>
+</div></main>
+<footer><div class="wrap"><a href="v2-setup.html?state=done">Back to setup</a><a href="v2-workspace.html?flow=1&amp;memory=MEM-001">Open the workspace</a><a href="v2-index.html">All screens</a></div></footer>
+<script src="v2-shared.js"></script>
+<script>
+"use strict";
+const { icon, esc } = Cog;
+const $ = id => document.getElementById(id);
+const HOSTS = { claude: { n: "Claude", s: "CL", c: "#E8AE8C" }, chatgpt: { n: "ChatGPT", s: "GP", c: "#A9D9C3" } };
+let host = new URLSearchParams(location.search).get("host") === "chatgpt" ? "chatgpt" : "claude";
+const state = { save: "waiting" };
+const WS = "v2-workspace.html?flow=1&amp;memory=MEM-001";
+const head = (st, cls = "") => `<div class="cc-h"><img src="brain.png" alt="">Cognitum<span class="st">${st}</span></div>`;
+const MOMENTS = [
+  { k: "save", cap: "When it saves", p: "You tell your AI something worth keeping. It suggests a memory, and you decide.",
+    u: "I’m vegetarian. Please remember that.", a: "Got it. I’ve suggested it to your Cognitum memory.",
+    card: () => state.save === "approved" ? `<div class="cc">${head("Saved")}<div class="done"><span class="okm">${icon("check", 14)}</span>Saved to your memory · MEM-001</div><p>Every AI you connect can use it now.</p><div class="acts"><a class="link" href="${WS}">Open in workspace</a><button class="link" type="button" data-save="waiting">Undo</button></div></div>`
+      : state.save === "dropped" ? `<div class="cc quiet">${head("Dropped")}<p>Dropped. Nothing was kept.</p><div class="acts"><button class="link" type="button" data-save="waiting">Undo</button></div></div>`
+      : `<div class="cc">${head("Waiting for you")}<b class="t">You’re vegetarian</b><p>“I’m vegetarian.”</p><div class="acts"><button class="btn small" type="button" data-save="approved">${icon("check", 14)}Approve</button><button class="btn ghost small" type="button" data-save="dropped">Drop</button><a class="link" href="${WS}">Edit in workspace</a></div><p class="fine">Nothing is kept until you approve it.</p></div>` },
+  { k: "recall", cap: "When it recalls", p: "Your AI uses something you approved. The card shows which memory, so you can check it.",
+    u: "What should I cook tonight? Something quick.", a: "How about a chickpea and spinach curry? It’s ready in 25 minutes and has no meat.",
+    card: () => `<div class="cc">${head("Used 1 memory")}<a class="used" href="${WS}"><span class="id">MEM-001</span><b>You’re vegetarian</b><small>Approved 9 Dec</small></a><p class="fine">Wrong or out of date? <a href="${WS}">Change it in your workspace</a>.</p></div>` },
+  { k: "nothing", cap: "When it has nothing", p: "Your AI looked and found nothing. It says so instead of guessing.",
+    u: "What’s my sister’s name?", a: "I don’t know yet. Tell me and I can suggest it for your memory.",
+    card: () => `<div class="cc quiet">${head("Nothing yet")}<p>Nothing in your memory about this yet.</p></div>` },
+  { k: "signin", cap: "When sign-in has expired", p: "The chat can’t reach your memory until you sign in again. Your memories are safe.",
+    u: "What do you remember about me?", a: "I can’t reach your Cognitum memory right now.",
+    card: () => `<div class="cc warn">${head("Sign in again")}<p>Your Cognitum sign-in has expired, so this chat can’t use your memory.</p><div class="acts"><a class="btn small" href="v2-consent.html?state=signin&amp;for=${host}">Sign in to Cognitum</a></div><p class="fine">It takes a few seconds. Nothing was lost.</p></div>` },
+];
+function render() {
+  const h = HOSTS[host];
+  $("hosts").innerHTML = Object.entries(HOSTS).map(([k, x]) => `<button class="chip" type="button" data-host="${k}" aria-pressed="${k === host}">${x.n}</button>`).join("");
+  $("moments").innerHTML = MOMENTS.map(m => `<section class="moment" aria-labelledby="m-${m.k}"><p class="cap" id="m-${m.k}">${m.cap}</p><p>${m.p}</p>
+<div class="cw" role="group" aria-label="${h.n} chat, example"><div class="cw-bar"><span class="tb" style="--a:${h.c}">${h.s}</span>${h.n}</div><div class="cw-body">
+<p class="u">${host === "chatgpt" ? `<span class="at">@Cognitum</span>` : ""}${esc(m.u)}</p>
+<div class="a"><span class="tool"><i class="dm"></i>${m.k === "save" ? "Suggested a memory" : m.k === "recall" ? "Searched your memory" : m.k === "nothing" ? "Searched your memory" : "Couldn’t reach Cognitum"}</span><p>${esc(m.a)}</p>${m.card()}</div>
+</div></div></section>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-host],[data-save]"); if (!b) return;
+  if (b.dataset.host) { host = b.dataset.host; history.replaceState(null, "", "?host=" + host); }
+  if (b.dataset.save) state.save = b.dataset.save;
+  render();
+  if (b.dataset.save) $("moments").querySelector(".moment .cc button, .moment .cc a")?.focus();
+});
+render();
+</script>
+</body>
+</html>

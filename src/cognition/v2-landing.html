@@ -322,6 +322,20 @@ footer{scroll-snap-align:end}
 html:not(.embed) .top .nav,html:not(.embed) .top .end{display:none}
 html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
 @media (max-width:620px){.land2 .intro .track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lside{display:grid;gap:16px;align-self:center}
+.lprice .lpbody{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:6px 14px 14px}
+.lprice p{margin:0;flex:1 1 260px;font-size:15px;color:var(--soft)}
+.lprice p b{color:var(--ink);font-weight:650}
+.lprice .link{min-height:36px;font-size:14px}
+.lnext{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lnext a{display:grid;gap:2px;padding:12px 14px;background:var(--raise);clip-path:var(--notch8);text-decoration:none;transition:background-color .15s ease}
+.lnext a:hover{background:var(--raise2)}
+.lnext b{font-weight:650;font-size:15px}
+.lnext small{font-size:13px;color:var(--mute)}
+.works{list-style:none;display:flex;flex-wrap:wrap;gap:8px 16px;margin:28px 0 0;padding:0}
+.works li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+@media (max-width:1020px){.land2 .intro .track{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.land2 .intro .track{grid-template-columns:minmax(0,1fr)}.land2 .track small{display:block}.lnext{grid-template-columns:minmax(0,1fr)}}
 .fnote{color:var(--mute)}
 </style>
 </head>
@@ -344,24 +358,46 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
 <section class="flow land2" id="how" aria-labelledby="land-h">
  <div class="wrap">
   <div class="intro">
-   <h1 id="land-h">Connect once. <span>Every chat remembers.</span></h1>
-   <p class="lede">Cognitum is approval-first memory for your coding agents. Your agents learn while they work. You approve what they keep. Then every agent remembers it, in every project.</p>
-   <div class="acts lacts"><a class="btn" href="v2-setup.html">Get started</a></div>
+   <h1 id="land-h">Tell it once. <span>Every AI remembers.</span></h1>
+   <p class="lede">Cognitum is one memory for Claude, ChatGPT and your coding agents. Tell one of them something once, approve what it keeps, and every AI you connect knows it from the next chat.</p>
+   <div class="acts lacts"><a class="btn" href="v2-setup.html">Get started free</a><a class="link" href="v2-workspace.html?sample=1">See a sample workspace</a></div>
    <ol class="track" aria-label="What happens next">
-    <li><em>1</em><span><b>Sign up</b><small>Just your email</small></span></li>
-    <li><em>2</em><span><b>Your workspace</b><small>Name it once</small></span></li>
-    <li><em>3</em><span><b>Connect your agent</b><small>One click or one command</small></span></li>
-    <li><em>4</em><span><b>First memory</b><small>You approve what it keeps</small></span></li>
+    <li><em>1</em><span><b>Sign up</b><small>With Google or your email</small></span></li>
+    <li><em>2</em><span><b>Connect your AI</b><small>Claude, ChatGPT or a coding agent</small></span></li>
+    <li><em>3</em><span><b>Save your first memory</b><small>You approve what it keeps</small></span></li>
    </ol>
+   <ul class="works" aria-label="Works with">
+    <li><span class="tb" style="--a:#E8AE8C">CL</span>Claude</li>
+    <li><span class="tb" style="--a:#A9D9C3">GP</span>ChatGPT</li>
+    <li><span class="tb" style="--a:#E8AE8C">CC</span>Claude Code</li>
+    <li><span class="tb" style="--a:#F2EBDD">CX</span>Codex</li>
+    <li><span class="tb" style="--a:#A9C6EA">CU</span>Cursor</li>
+    <li><span class="tb" style="--a:#D9CB8C">GE</span>Gemini CLI</li>
+   </ul>
   </div>
-  <section class="panel lpanel" aria-label="How it works">
-   <div class="pbar"><span>How it works</span><span class="r">Three steps</span></div>
-   <ol class="lsteps">
-    <li><span class="mk">1</span><span><b>Your agent learns something</b><small>While it works in your project.</small></span></li>
-    <li><span class="mk">2</span><span><b>You approve or drop it</b><small>Nothing is saved until you say yes.</small></span></li>
-    <li><span class="mk">3</span><span><b>Every agent remembers it</b><small>In every project, from the next session.</small></span></li>
-   </ol>
-  </section>
+  <div class="lside">
+   <section class="panel lpanel" aria-label="How it works">
+    <div class="pbar"><span>How it works</span><span class="r">Three steps</span></div>
+    <ol class="lsteps">
+     <li><span class="mk">1</span><span><b>You tell your AI something</b><small>“I’m vegetarian.” “We use pnpm, never npm.” “Keep answers short.”</small></span></li>
+     <li><span class="mk">2</span><span><b>You approve or drop it</b><small>Nothing is kept until you say yes. You can change or drop it later.</small></span></li>
+     <li><span class="mk">3</span><span><b>Every AI you connect remembers it</b><small>In Claude, ChatGPT and your coding agents, from the next chat.</small></span></li>
+    </ol>
+   </section>
+   <section class="panel lpanel lprice" aria-labelledby="lp-h">
+    <div class="pbar"><span id="lp-h">Pricing</span><span class="r">Free to start</span></div>
+    <div class="lpbody">
+     <p><b>Free</b> to start. <b>Pro</b> is $9.99 a month, with 14 days free. <b>Teams</b> start at $199 for 5 or more people.</p>
+     <a class="link" href="https://www.lamlab.ai/pricing">See all plans</a>
+    </div>
+   </section>
+   <nav class="lnext" aria-label="Before you start">
+    <a href="v2-setup.html"><b>Sign up</b><small>Google or email</small></a>
+    <a href="v2-setup.html?step=connect"><b>Connect your AI</b><small>Claude, ChatGPT, coding agents</small></a>
+    <a href="v2-consent.html"><b>What Cognitum can see</b><small>The screen you approve</small></a>
+    <a href="v2-cards.html"><b>What it looks like in chat</b><small>Saving and recalling</small></a>
+   </nav>
+  </div>
  </div>
 </section>
 </main>
@@ -370,7 +406,7 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
 <footer>
  <div class="wrap">
   <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
-  <nav aria-label="Footer"><a href="v2-landing.html#how">How it works</a><span class="fnote">Approval-first memory for coding agents</span></nav>
+  <nav aria-label="Footer"><a href="v2-landing.html#how">How it works</a><span class="fnote">One memory for Claude, ChatGPT and your coding agents</span></nav>
  </div>
 </footer>
 

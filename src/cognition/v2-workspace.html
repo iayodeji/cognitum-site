@@ -443,6 +443,17 @@ html{scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
 @media (max-width:760px){#v-memory .stage{height:max(240px,calc(100dvh - var(--top) - var(--foot) - 360px))}}
 .repo-add{margin:4px 0 0;padding:9px 10px;border-top:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--soft);white-space:normal}
 .repo:has(.repo-add) .repo-menu{min-width:300px}
+/* empty and error screens */
+.emptyp{display:grid;justify-items:start;gap:10px;max-width:520px;margin-top:24px;padding:22px 24px;background:var(--raise,#2A222B);clip-path:var(--notch8)}
+.emptyp b{font:720 22px/1.15 var(--disp);letter-spacing:-.02em}
+.emptyp p{margin:0;color:var(--soft)}
+.emptyp .btn{margin-top:6px;text-decoration:none}
+.problem{display:grid;justify-items:start;gap:12px;max-width:560px;padding:clamp(32px,8vh,80px) clamp(20px,4vw,48px)}
+.problem .pm{display:grid;place-items:center;width:48px;height:48px;background:var(--tape);color:var(--bg);font:400 18px/1 var(--pix);clip-path:var(--notch)}
+.problem h1{font:760 clamp(30px,4vw,44px)/1.02 var(--disp);letter-spacing:-.03em;margin:0}
+.problem p{margin:0;color:var(--soft);font-size:17px}
+.problem .pacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:8px}
+.mlist small a{color:var(--lilac);text-underline-offset:3px}
 </style>
 </head>
 <body>

@@ -9,6 +9,30 @@ const FLOW_KEY = "cognitum-v2-flow";
 let FLOW = null;
 try { FLOW = JSON.parse(localStorage.getItem(FLOW_KEY) || "null"); } catch (_) {}
 if (params.get("embed") === "1") document.documentElement.classList.add("embedded");
+
+/* A signed-up person's workspace shows only their own data: their workspace name, their connected AIs and
+   the memory they approved. ?sample=1 opens the sample workspace instead. ?flow=1 with nothing saved in this
+   browser shows Ada, a demo person, so links from emails and chat cards still work. */
+if (!FLOW && params.get("flow") === "1") FLOW = { email: "ada@example.com", ws: "ada-workspace", agent: "claude", agents: ["claude"], signedUp: true, connected: true, approved: true,
+  memory: { id: "MEM-001", title: "You’re vegetarian", rule: "I’m vegetarian." } };
+const OWN = !!FLOW && params.get("sample") !== "1";
+const CODE_OF = { claude: "cl", chatgpt: "gp", "claude-code": "cc", codex: "cx", cursor: "cu", gemini: "gm", other: "cc" };
+if (OWN) {
+  Object.assign(AGENTS, { cl: { name: "Claude", short: "CL", color: "#E8AE8C" }, gp: { name: "ChatGPT", short: "GP", color: "#A9D9C3" } });
+  for (const k of Object.keys(REPOS)) if (k !== "checkout") delete REPOS[k];
+  const own = REPOS.checkout;
+  own.name = FLOW.ws || "my-workspace";
+  own.prompts = ["What do you remember about me?", "What’s waiting for me?", "What did I drop?"];
+  own.records = [];
+  if (FLOW.approved && FLOW.memory) {
+    const from = CODE_OF[FLOW.agent] || "cl";
+    const words = FLOW.memory.rule.toLowerCase().match(/[a-z]{4,}/g) || [];
+    own.records.push(Cog.prep({ id: FLOW.memory.id || "MEM-001", kind: "memory", topic: "conventions", from, learned: "12-09", approved: "12-09",
+      terms: ["remember", "about me", "know", ...words].join("|"), title: FLOW.memory.title, rule: FLOW.memory.rule,
+      origin: `You told ${AGENTS[from].name} and approved it during setup.`, you: { approved: true } }));
+  }
+  document.documentElement.classList.add("own");
+}
 document.querySelectorAll("[data-i]").forEach(el => el.outerHTML = icon(el.dataset.i, +(el.dataset.s || 20)));
 
 let scope = params.get("repo") === "design" ? "design" : "checkout", view = "ask", seq = 0;
@@ -37,7 +61,7 @@ const COPY = document.documentElement.dataset.tone === "serious" ? {
 
 /* threads: recent questions per repository */
 const thread = (r, turns = []) => ({ id: Math.random().toString(36).slice(2), repo: r, turns });
-const threads = [thread("checkout", ["Why did Codex run the tests?"]), thread("checkout", ["How do we handle refunds?"]), thread("design", ["What did we decide about colour?"])];
+const threads = OWN ? [] : [thread("checkout", ["Why did Codex run the tests?"]), thread("checkout", ["How do we handle refunds?"]), thread("design", ["What did we decide about colour?"])];
 let current = thread(scope);
 
 /* answers come only from the sample records of the chosen repository */
@@ -147,6 +171,13 @@ function shelves(kind) {
     const body = `<p>${p}</p>${items.length ? `<div class="grid">${items.map(r => st === "learning" ? sealed(r) : card(r)).join("")}</div>` : `<p class="empty">No approved ${noun}s match.</p>`}`;
     return st === "forgotten" ? `<details class="shelf"${q ? " open" : ""}><summary>${head}</summary>${body}</details>` : `<section class="shelf">${head}${body}</section>`;
   };
+  if (!recs(kind).length) {
+    $(id + "Shelves").innerHTML = kind === "skill"
+      ? `<div class="emptyp"><b>No skills yet</b><p>Skills are step-by-step routines your coding agents suggest while they work. When one does, it shows up here for you to approve or drop.</p><a class="btn ghost" href="v2-setup.html?step=connect" target="_top">Connect a coding agent</a></div>`
+      : `<div class="emptyp"><b>No memories yet</b><p>Tell Claude, ChatGPT or your coding agent something worth keeping. It suggests a memory, and it waits here for you.</p><a class="btn ghost" href="v2-setup.html?state=memory" target="_top">Save your first memory</a></div>`;
+    $(id + "Bar").innerHTML = ""; $(id + "Key").innerHTML = `<span><b>0</b>&nbsp;${kind === "skill" ? "skills" : "memories"}</span>`;
+    return;
+  }
   let html = ["learning", "upheld", "fading", "forgotten"].filter(st => st === "upheld" || of(st).length).map(shelf).join("");
   if (q && !list.length) html = `<p class="empty" style="margin-top:28px">No ${noun}s match “${esc(q)}”.</p>`;
   $(id + "Shelves").innerHTML = html;
@@ -160,13 +191,14 @@ function shelves(kind) {
 let garden = null, gardenRepo = null, shown = new Set(["learning", "upheld", "fading", "forgotten"]);
 function renderGarden() {
   const list = recs("memory");
+  $("gardenBox").hidden = !list.length; if (!list.length) return;
   if (!garden) {
     garden = new Garden($("garden"), {
       records: list, onPick: openCard, agents: flowAgentCodes(),
       onTime: t => { $("when").value = Math.round((t - garden.t0) / DAY); $("whenOut").textContent = fmt(t); syncPlay(); },
       onEvent: ev => { $("say").innerHTML = `<span class="d">${fmt(ev.t)}</span>${sentence(ev)}`; },
       onEnd: () => { syncPlay(); $("say").innerHTML = `<span class="d">${fmt(NOW)} · now</span>${list.filter(r => stateAt(r) === "upheld").length} upheld, growing each time an agent recalls one.`; },
-      onAmbient: (r, a) => { if (!garden.playing) { const codes = flowAgentCodes(); const ag = codes && !codes.includes(a) ? codes[0] : a; $("say").innerHTML = `<span class="d">just now</span>${AGENTS[ag].name} recalled <b>${esc(r.title)}</b>`; } },
+      onAmbient: (r, a) => { if (OWN) return; if (!garden.playing) { const codes = flowAgentCodes(); const ag = codes && !codes.includes(a) ? codes[0] : a; $("say").innerHTML = `<span class="d">just now</span>${AGENTS[ag].name} recalled <b>${esc(r.title)}</b>`; } },
     });
   }
   if (gardenRepo !== scope) {
@@ -220,12 +252,12 @@ function renderActivity() {
     html += `<li class="ev k-${e.kind}${e.fresh ? " fresh" : ""}" style="--c:${col}"><span class="nd"></span><time>${e.t > NOW - 12e4 ? "now" : clock(e.t)}</time><p>${agentBadge(e.agent)}<button class="open" type="button" data-open="${e.r.id}">${sentence(e)}</button></p><span class="id">${e.r.id}</span></li>`;
     e.fresh = false;
   }
-  $("feed").innerHTML = html || `<li class="empty">Nothing matches those filters.</li>`;
+  $("feed").innerHTML = html || `<li class="empty">${ev.length ? "Nothing matches those filters." : "Nothing yet. When an AI suggests or uses a memory, it shows up here."}</li>`;
   $("more").hidden = list.length <= feedLimit;
 }
 function goLive() {
   clearInterval(liveTimer);
-  if (reduced || view !== "activity") return;
+  if (reduced || OWN || view !== "activity") return;
   liveTimer = setInterval(() => {
     if (document.hidden || view !== "activity" || liveCount > 8) return;
     const pool = recs().filter(r => stateAt(r) === "upheld" && r.recallList.length);
@@ -260,11 +292,12 @@ function openCard(id) {
 <p class="rule">${esc(r.rule)}</p>
 ${r.steps ? `<ol class="c-steps" style="font-size:15px;gap:6px;margin:0;padding:0;list-style:none">${r.steps.map((s, i) => `<li style="display:flex;gap:10px"><em style="font:400 10px/1.9 var(--pix);color:var(--c)">${i + 1}</em>${esc(s)}</li>`).join("")}</ol>` : ""}
 ${r.why && (st === "fading" || st === "forgotten") ? `<p class="why">${esc(r.why)}</p>` : ""}
-<dl class="facts"><dt>Where from</dt><dd>${esc(r.origin)}</dd><dt>Status</dt><dd>${STATES[st].label}: ${STATES[st].verb.toLowerCase()}</dd><dt>Repository</dt><dd>${repo().name}</dd><dt>Record</dt><dd>${r.id} · learned ${fmt(r.t.learned)}${r.t.approved ? ", approved " + fmt(r.t.approved) : ""}</dd></dl>
+<dl class="facts"><dt>Where from</dt><dd>${esc(r.origin)}</dd><dt>Status</dt><dd>${STATES[st].label}: ${STATES[st].verb.toLowerCase()}</dd><dt>${OWN ? "Workspace" : "Repository"}</dt><dd>${repo().name}</dd><dt>Record</dt><dd>${r.id} · learned ${fmt(r.t.learned)}${r.t.approved ? ", approved " + fmt(r.t.approved) : ""}</dd></dl>
 <div class="beat"><h3>Uses since it was suggested</h3><div class="beats" aria-hidden="true">${beats}</div><p><span>${fmt(r.t.learned)}</span><span>${n} use${n === 1 ? "" : "s"}</span><span>${fmt(NOW)}</span></p></div>
 ${rel.length ? `<div class="rel"><h3>Connected</h3><div class="srcs">${rel.map(mini).join("")}</div></div>` : ""}
-<div class="vacts">${acts}</div></div>`;
+<div class="vacts">${acts}<button class="btn ghost" type="button" data-copylink="${id}">Copy link</button></div></div>`;
   if (!$("viewer").open) $("viewer").showModal();
+  setMemoryParam(id);
   $("vw").scrollTop = 0;
 }
 
@@ -340,6 +373,8 @@ document.addEventListener("click", e => {
   else if (t.classList.contains("card") && !t.closest("dialog")) openCard(d.id);
   else if (d.act) act(d.act, d.id);
   else if (d.close !== undefined) $("viewer").close();
+  else if (d.copylink) { const u = new URL(location.href); u.searchParams.set("memory", d.copylink); navigator.clipboard?.writeText(u.href).then(() => toast("Link copied. It opens this memory."), () => toast(u.href)); }
+  else if (d.retry !== undefined) location.href = location.pathname + (OWN ? "?flow=1" : "");
   else if (d.thread) { current = threads.find(x => x.id === d.thread) || current; go("ask"); }
   else if (d.glance) go(d.glance === "learning" ? (recs("memory").some(r => stateAt(r) === "learning") ? "memory" : "skills") : "memory");
   else if (d.go) go(d.go);
@@ -377,11 +412,10 @@ if (start === "conversation") { current = threads[0]; }
 setRepo(scope);
 go(["memory", "skills", "activity"].includes(start) ? start : "ask");
 
-/* v2: the four first steps, labelled as example data. Ticks update as you approve things in this tab. */
-window.v2Extras = function () {
-  const list = document.getElementById("mlist"); if (!list) return;
-  const rec = id => REPOS.checkout.records.find(r => r.id === id);
-  const ok = id => { const r = rec(id); return !!r && stateAt(r) === "upheld"; };
+/* the sample workspace: four first steps, labelled as example data */
+if (!OWN) window.v2Extras = function () {
+  const list = $("mlist"); if (!list) return;
+  const ok = id => { const r = REPOS.checkout.records.find(x => x.id === id); return !!r && stateAt(r) === "upheld"; };
   const M = [
     ["Connect an agent", "Claude Code is connected.", true],
     ["Approve your first memory", "Use pnpm, not npm is waiting.", ok("MEM-072")],
@@ -389,98 +423,60 @@ window.v2Extras = function () {
     ["See a memory used in another repo", "Happens when a second repo uses it.", false],
   ];
   list.innerHTML = M.map(([t, d, done], i) => `<li data-done="${done}"><span class="mk">${done ? "&#10003;" : i + 1}</span><span><b>${t}</b><small>${done ? "Done." : d}</small></span></li>`).join("");
-  document.getElementById("milesN").textContent = `${M.filter(m => m[2]).length} of 4 done`;
+  $("milesN").textContent = `${M.filter(m => m[2]).length} of 4 done`;
 };
-window.v2Extras();
 
-/* v2 Jack flow: carry what happened in setup (v2-setup.html) into this dashboard */
-const SH_OF = n => ({ "Claude": "CL", "ChatGPT": "GP", "Claude Code": "CC", "Codex": "CX", "Cursor": "CU", "Gemini CLI": "GE" }[n] || n.slice(0, 2).toUpperCase());
-function flowPrompt(p) {
-  const codes = flowAgentCodes(); if (!codes) return p;
-  for (const [code, name] of [["cx", "Codex"], ["cu", "Cursor"], ["gm", "Gemini CLI"]]) if (!codes.includes(code) && codes[0] !== code) p = p.replace(new RegExp("\\b" + name + "\\b", "g"), AGENTS[codes[0]].name);
-  return p;
-}
+/* the person's own workspace: their steps, their AIs, nothing borrowed from the sample */
 function flowAgentCodes() {
-  if (!(FLOW && (params.get("flow") === "1" || FLOW.ws))) return null;
-  const CODE = { "claude-code": "cc", codex: "cx", cursor: "cu", gemini: "gm" };
-  const list = (FLOW.agents || [FLOW.agent]).map(a => CODE[a]).filter(Boolean);
+  if (!OWN) return null;
+  const list = (FLOW.agents && FLOW.agents.length ? FLOW.agents : [FLOW.agent]).map(a => CODE_OF[a]).filter(Boolean);
   return list.length ? [...new Set(list)] : null;
 }
-const FLOW_AGENTS = { claude: "Claude", chatgpt: "ChatGPT", "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Your coding agent" };
-if (FLOW && (params.get("flow") === "1" || FLOW.ws)) {
-  const recsC = REPOS.checkout.records;
-  {
-    const fc = flowAgentCodes();
-    if (fc) for (const repo of Object.values(REPOS)) for (const r of repo.records || []) {
-      if (["cc", "cx", "cu", "gm"].includes(r.from) && !fc.includes(r.from)) r.from = fc[0];
-      for (const x of r.recallList || []) if (["cc", "cx", "cu", "gm"].includes(x.agent) && !fc.includes(x.agent)) x.agent = fc[0];
-    }
-  }
-  for (const t of threads) { t.turns = t.turns.map(flowPrompt); if (t.repo === "design") t.repo = "checkout"; }
-  for (const repo of Object.values(REPOS)) for (const r of repo.records || []) if (r.shared) r.shared = r.shared.filter(x => !/design-system/.test(x)).map(x => x === "checkout-service" ? (FLOW.ws || x) : x);
-  const dup = FLOW.memory && recsC.find(r => r.id !== "MEM-001" && r.rule === FLOW.memory.rule);
-  if (FLOW.approved && FLOW.memory && !dup) {
-    const r = { id: "MEM-001", kind: "memory", topic: "conventions", from: ({ "claude-code": "cc", codex: "cx", cursor: "cu", gemini: "gm" }[FLOW.agent] || "cc"), learned: "12-09", approved: "12-09", terms: "memory|remember",
-      title: FLOW.memory.title, rule: FLOW.memory.rule, origin: "You approved this during setup.", you: { approved: true } };
-    Cog.prep(r);
-    if (!r.t) { r.t = { learned: NOW - 36e5, approved: NOW - 18e5, faded: null, forgot: null }; r.recallList = []; }
-    recsC.unshift(r);
-  }
-  const agents = (FLOW.agents || []).map(a => FLOW_AGENTS[a] || a);
-  const chromeFlow = () => {
-    if (FLOW.ws) {
-      if (REPOS.checkout.name !== FLOW.ws && !REPOS.checkout.origName) { REPOS.checkout.origName = REPOS.checkout.name; REPOS.checkout.name = FLOW.ws; }
-      const rn = document.getElementById("repoName"); if (rn) rn.textContent = FLOW.ws;
-      const rm = document.getElementById("repoMenu");
-      if (rm) {
-        rm.querySelectorAll('[data-repo="checkout"] span').forEach(x => x.textContent = FLOW.ws);
-        rm.querySelectorAll('[data-repo="design"]').forEach(x => x.remove());
-        if (!rm.querySelector(".repo-add")) rm.insertAdjacentHTML("beforeend", `<p class="repo-add">Connect another repository from Connect agents.</p>`);
-      }
-      const ar = document.getElementById("askRepo"); if (ar && view === "ask") ar.textContent = FLOW.ws;
-    }
-    const st = document.getElementById("status");
-    if (st) { const first = st.querySelector("span.ok"); if (first) first.childNodes.forEach(n => { if (n.nodeType === 3 && /agents connected/.test(n.textContent)) n.textContent = `${agents.length} agent${agents.length === 1 ? "" : "s"} connected`; });
-      const ags = st.querySelector(".ags"); if (ags) { const SH = { "Claude": "CL", "ChatGPT": "GP", "Claude Code": "CC", "Codex": "CX", "Cursor": "CU", "Gemini CLI": "GE" };
-      ags.innerHTML = agents.map(a => `<span class="agent" title="${esc(a)}">${esc(SH[a] || a.slice(0, 2).toUpperCase())}</span>`).join(""); } }
-    if (st && agents.length) {
-      const lu = [...st.querySelectorAll("span")].find(x => /^Last used/.test(x.textContent.trim()));
-      const CODE = { "Claude Code": "cc", "Codex": "cx", "Cursor": "cu", "Gemini CLI": "gm" };
-      const code = CODE[agents[0]];
-      if (lu) {
-        const t = NOW - 4 * 6e4;
-        lu.innerHTML = `Last active <b>${clock(t)}</b> · ${esc(agents[0])}`;
-      }
-    }
-  };
-  const baseExtras = window.v2Extras;
+function flowPrompt(p) { return p; }
+if (OWN) {
+  const names = (flowAgentCodes() || []).map(c => AGENTS[c].name);
+  const mem = REPOS.checkout.records[0];
+  let visits = 0; try { visits = +(localStorage.getItem("cognitum-v2-visits") || 0); localStorage.setItem("cognitum-v2-visits", visits + 1); } catch (_) {}
   window.v2Extras = function () {
-    baseExtras && baseExtras();
-    const list = document.getElementById("mlist"); if (!list) return;
-    const approvedMem = !!FLOW.approved;
+    const used = !!(mem && mem.recallList.length);
     const M = [
-      ["Sign up", FLOW.email ? `Signed up as ${FLOW.email}.` : "Add your email.", !!FLOW.signedUp],
-      ["Name your workspace", FLOW.ws ? `Your workspace is ${FLOW.ws}.` : "Name your workspace.", !!FLOW.workspaceNamed],
-      ["Connect your agent", agents.length ? `${agents.join(" and ")} connected.` : "Connect an agent.", agents.length > 0],
-      ["Approve your first memory", FLOW.dropped ? "You dropped it. Nothing was saved." : approvedMem ? "Your first memory is approved." : "Approve it in setup.", approvedMem],
+      ["Sign up", FLOW.email ? `Signed in as ${FLOW.email}.` : "", true, ""],
+      ["Connect your AI", names.length ? `${names.join(" and ")} connected.` : "Connect Claude, ChatGPT or a coding agent.", names.length > 0, "v2-setup.html?step=connect"],
+      ["Approve your first memory", mem ? `“${mem.title}”` : FLOW.dropped ? "You dropped it, so nothing was kept. Try another one." : "Tell your AI one thing to remember.", !!mem, "v2-setup.html?state=memory"],
+      ["See it used in a new chat", "Ask “What do you remember about me?” in a new chat.", used, ""],
+      ["Connect a second AI", "Then both share one memory.", names.length > 1, "v2-setup.html?step=connect"],
     ];
-    list.innerHTML = M.map(([t, d, done], i) => `<li data-done="${done}"><span class="mk">${done ? "&#10003;" : i + 1}</span><span><b>${esc(t)}</b><small>${esc(done ? "Done. " + d : d)}</small></span></li>`).join("");
-    document.getElementById("milesN").textContent = `${M.filter(m => m[2]).length} of 4 done`;
-    chromeFlow();
-    const cm = document.getElementById("cmetaRepo"); if (cm && FLOW.ws) cm.textContent = "Reading " + FLOW.ws;
+    $("mlist").innerHTML = M.map(([t, d, done, href], i) => `<li data-done="${done}"><span class="mk">${done ? "&#10003;" : i + 1}</span><span><b>${esc(t)}</b><small>${done ? "Done. " : ""}${esc(d)}${!done && href ? ` <a href="${href}" target="_top">Do it now</a>` : ""}</small></span></li>`).join("");
+    $("milesN").textContent = `${M.filter(m => m[2]).length} of ${M.length} done`;
+    const since = document.querySelector(".since");
+    if (since) since.hidden = visits < 1;
     const sl = document.querySelector(".slist");
-    if (sl && FLOW.approved && FLOW.memory) {
-      const mid = sl.children[1]; if (mid) mid.innerHTML = `<span class="si">&#10003;</span><span><button class="lk" type="button" data-open="MEM-001">You approved: ${esc(FLOW.memory.title)}</button></span>`;
-    }
-    if (sl && agents.length) {
-      const third = sl.children[2];
-      if (third) third.innerHTML = `<span class="si">+</span><span><button class="lk" type="button" data-open="MEM-072">1 new memory is waiting for you</button></span>`;
-      const first = sl.children[0];
-      if (first && !/^Claude Code$/.test(agents[0])) first.innerHTML = `<span class="tb" style="--a:#E8AE8C">${esc(SH_OF(agents[0]))}</span><span>${esc(agents[0])} is connected. Nothing used yet</span>`;
-    }
-    document.querySelectorAll(".tag").forEach(t => { if (/sample data|example data/i.test(t.textContent)) t.hidden = true; });
-    document.querySelectorAll(".live").forEach(t => { if (/sample/i.test(t.textContent)) t.hidden = true; });
+    if (sl) sl.innerHTML = `<li><span class="si">${mem ? "&#10003;" : "+"}</span><span>${mem ? `<button class="lk" type="button" data-open="${mem.id}">You approved: ${esc(mem.title)}</button>` : "Nothing approved yet."}</span></li>${(flowAgentCodes() || []).map(c => `<li><span class="tb" style="--a:${AGENTS[c].color}">${AGENTS[c].short}</span><span>${esc(AGENTS[c].name)} is connected. ${used ? "" : "Not used yet."}</span></li>`).join("")}`;
+    const st = $("status");
+    if (st) st.innerHTML = `<span class="ok"><i></i>${names.length} AI${names.length === 1 ? "" : "s"} connected<span class="ags">${(flowAgentCodes() || []).map(agentBadge).join("")}</span></span><span>${recs("memory").length} memor${recs("memory").length === 1 ? "y" : "ies"} · ${recs("skill").length} skills</span><span>${FLOW.email ? esc(FLOW.email) : ""}</span>`;
+    const rm = $("repoMenu"); if (rm && !rm.querySelector(".repo-add")) rm.insertAdjacentHTML("beforeend", `<p class="repo-add">One workspace for now. Rename it in settings.</p>`);
+    document.querySelectorAll(".tag, .live").forEach(t => { if (/sample|example/i.test(t.textContent)) t.hidden = true; });
+    const sub = document.querySelector("#v-ask .sub"); if (sub) sub.textContent = "Answers come only from the memories you approved, with the record behind each one.";
+    $("q").placeholder = "Ask about anything you approved";
+    const sk = document.querySelector("#v-skills .vhead p"); if (sk) sk.textContent = "Step-by-step routines your coding agents suggest. You approve each one.";
+    const mm = document.querySelector("#v-memory .vhead p"); if (mm) mm.textContent = "What your AIs suggested, what you approved, and what you dropped.";
   };
 }
-if (FLOW && (params.get("flow") === "1" || FLOW.ws)) { refresh(); }
 
+/* links that open one memory: ?memory=MEM-001. Opening a card puts its id in the address, closing takes it out. */
+function setMemoryParam(id) {
+  const u = new URL(location.href);
+  if (id) u.searchParams.set("memory", id); else u.searchParams.delete("memory");
+  history.replaceState(null, "", u);
+}
+$("viewer").addEventListener("close", () => setMemoryParam(null));
+
+/* error screens: ?state=error (the workspace didn't load) and a memory link that points at nothing */
+function problem(title, body, actions) {
+  $("main").innerHTML = `<section class="view problem" aria-labelledby="pH"><span class="pm">!</span><h1 id="pH">${title}</h1><p>${body}</p><div class="pacts">${actions}</div></section>`;
+}
+refresh();
+const wantMem = params.get("memory");
+if (params.get("state") === "error") problem("We couldn’t load your workspace", "Your memories are safe. This is a problem on our side or with your connection. Try again in a moment.", `<button class="btn" type="button" data-retry>Try again</button><a class="link" href="https://status.lamlab.ai">Check the status page</a>`);
+else if (wantMem && byId(wantMem)) openCard(wantMem);
+else if (wantMem) { const bad = wantMem; setMemoryParam(null); toast(`${bad} isn’t in this workspace. It may have been dropped, or it’s in another workspace.`); }

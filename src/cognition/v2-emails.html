@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emails · Cognitum</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<link rel="stylesheet" href="v2-pages.css">
+<style>
+.mails{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.list{position:sticky;top:84px;margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.list button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;width:100%;padding:10px 12px 10px 8px;border:0;background:none;text-align:left;color:var(--soft);clip-path:var(--notch8)}
+.list button:hover{background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink)}
+.list button[aria-current=true]{background:var(--raise);color:var(--ink)}
+.list em{display:grid;place-items:center;width:26px;height:26px;font:normal 400 10px/1 var(--pix);background:var(--raise2);color:var(--mute);clip-path:var(--notch)}
+.list [aria-current=true] em{background:var(--lilac);color:var(--bg)}
+.list b{display:block;font-size:15px;font-weight:650}
+.list small{display:block;font-size:13px;color:var(--mute)}
+/* the inbox row and the email itself, in daylight bone */
+.meta{display:grid;gap:4px;padding:14px 18px;background:var(--raise);clip-path:var(--notch8);font-size:14px;color:var(--soft)}
+.meta div{display:flex;gap:10px}
+.meta span{width:72px;flex:none;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:650}
+.when{margin:12px 0 0;font-size:14px;color:var(--mute)}
+.when b{color:var(--soft)}
+.mail{margin-top:16px;padding:clamp(18px,4vw,36px) 12px;background:#E9E0D0;clip-path:var(--notch8)}
+.mbody{width:min(560px,100%);margin:0 auto;padding:clamp(22px,4vw,36px);background:var(--bone);color:#2a2129;font:16px/1.6 var(--sans)}
+.mbody .logo{display:flex;align-items:center;gap:8px;font:780 18px/1 var(--disp);letter-spacing:-.03em;color:#211B21}
+.mbody .logo img{width:24px;image-rendering:pixelated}
+.mbody h2{margin:26px 0 0;font:760 clamp(24px,4vw,30px)/1.08 var(--disp);letter-spacing:-.03em;color:#211B21}
+.mbody p{margin:14px 0 0}
+.mbody .cta{display:inline-block;margin-top:22px;padding:13px 20px;background:#211B21;color:var(--bone);font-weight:680;text-decoration:none;clip-path:var(--notch)}
+.mbody .box{margin-top:18px;padding:14px 16px;background:#E3D9FB;clip-path:var(--notch8)}
+.mbody .box .cap{color:#6A4ED6}
+.mbody .box b{display:block;margin-top:6px;font:720 18px/1.2 var(--disp);color:#211B21}
+.mbody .box small{display:block;margin-top:4px;font-size:14px;color:#5d4f58}
+.mbody ul{margin:14px 0 0;padding-left:20px}
+.mbody li{margin-top:6px}
+.mbody .sig{margin-top:26px}
+.mbody .small{font-size:13.5px;color:#5d4f58}
+.mbody .small a,.mbody p a{color:#6A4ED6}
+.mbody .foot{margin-top:28px;padding-top:16px;border-top:1px solid #d9cfbf;font-size:12.5px;color:#6E5E6E}
+.mbody .foot a{color:#6E5E6E}
+.mbody .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.mbody .stats div{padding:12px;background:#fff8ec;clip-path:var(--notch)}
+.mbody .stats b{display:block;font:760 26px/1 var(--disp);color:#211B21}
+.mbody .stats small{font-size:13px;color:#5d4f58}
+@media (max-width:820px){.mails{grid-template-columns:minmax(0,1fr)}.list{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.list{grid-template-columns:minmax(0,1fr)}.mbody .stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the emails</a>
+<header class="top"><div class="wrap">
+ <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
+ <div class="end"><span class="tag"><i></i>Mockup</span></div>
+</div></header>
+<main class="page" id="main"><div class="wrap">
+ <div class="ph"><div><p class="cap">Emails</p><h1>The six emails</h1><p>Every email Cognitum sends during onboarding, in the new look. Each one comes from Jo, says one thing, and has one button.</p></div></div>
+ <div class="mails">
+  <ol class="list" id="list" aria-label="Emails"></ol>
+  <section aria-live="polite" id="view"></section>
+ </div>
+ <p class="note"><b>Copy is a draft in Jo’s voice.</b> Jo reviews and signs off every word before these go live. Send each one as HTML and plain text.</p>
+</div></main>
+<footer><div class="wrap"><a href="v2-setup.html">Setup</a><a href="v2-handoff.html#emails">Handoff pack</a><a href="v2-index.html">All screens</a></div></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const FOOT = (unsub = true) => `<div class="foot">Cognitum by LAM Lab · You’re getting this because you signed up at lamlab.ai.${unsub ? ` <a href="#">Email settings</a> · <a href="#">Unsubscribe</a>` : " This one is about your account, so it always comes."}</div>`;
+const SIG = `<p class="sig">Jo<br><span class="small">Cognitum team. Reply to this email and it comes to me.</span></p>`;
+const LOGO = `<div class="logo"><img src="brain.png" alt="">Cognitum</div>`;
+const MAILS = [
+  { k: "signin", n: "Your sign-in link", d: "Sent when you ask for one", subject: "Your Cognitum sign-in link", pre: "It works once, for 15 minutes.",
+    when: "Right away, when someone signs up or signs in with their email. Account email: always sent.",
+    body: () => `${LOGO}<h2>Here’s your sign-in link</h2><p>Click the button to sign in to Cognitum. It works once, for 15 minutes, on the device you asked from.</p>
+<a class="cta" href="v2-setup.html?step=connect">Sign in to Cognitum</a>
+<p class="small">Didn’t ask for this? Ignore it. Nobody can sign in without this link.</p>${FOOT(false)}` },
+  { k: "welcome", n: "Welcome", d: "Right after sign-up", subject: "You’re in. One thing left to do", pre: "Connect Claude, ChatGPT or a coding agent.",
+    when: "Right after sign-up, if they haven’t connected an AI yet. If they connect within 10 minutes, skip it.",
+    body: () => `${LOGO}<h2>You’re in. One thing left.</h2><p>Hi Ada,</p><p>I’m Jo. Thanks for signing up. Cognitum does nothing until it’s connected to the AI you use, so that’s the next step:</p>
+<a class="cta" href="v2-setup.html?step=connect">Connect your AI</a>
+<p>It works with Claude, ChatGPT, Claude Code, Codex, Cursor and Gemini CLI. Once one is connected, tell it one thing about you, approve it, and every AI you connect will know it.</p>${SIG}${FOOT()}` },
+  { k: "notconnected", n: "Not connected yet", d: "A day after sign-up", subject: "Did Claude connect?", pre: "Most people get stuck at the same step. Here’s the fix.",
+    when: "24 hours after sign-up if no AI is connected. Sent once.",
+    body: () => `${LOGO}<h2>Still not connected?</h2><p>Hi Ada,</p><p>You signed up yesterday but Cognitum isn’t connected to an AI yet. When people get stuck, it’s usually one of these:</p>
+<ul><li><b>Claude:</b> free plans can add one custom connector. If you already have one, remove it first.</li><li><b>ChatGPT:</b> custom connectors need Business, Enterprise or Edu, on the web. An admin may need to add it.</li><li><b>Coding agents:</b> after the command, sign in when your browser opens.</li></ul>
+<a class="cta" href="v2-setup.html?step=connect">Try connecting again</a>
+<p>Still stuck? Reply and tell me which AI you use. I read every reply.</p>${SIG}${FOOT()}` },
+  { k: "waiting", n: "A memory is waiting", d: "When a memory needs you", subject: "1 memory is waiting for you", pre: "Claude suggested “You’re vegetarian”. Keep it?",
+    when: "When a suggested memory has waited 1 hour. At most once a day, grouped if there are more.",
+    body: () => `${LOGO}<h2>Keep this memory?</h2><p>Hi Ada,</p><p>Claude suggested a memory for you. Nothing is kept until you say yes.</p>
+<div class="box"><span class="cap">Waiting · MEM-001</span><b>You’re vegetarian</b><small>From Claude, today at 15:02</small></div>
+<a class="cta" href="v2-workspace.html?flow=1&amp;memory=MEM-001">Approve or drop it</a>
+<p class="small">You can also approve it right in the chat where Claude suggested it.</p>${SIG}${FOOT()}` },
+  { k: "firstrecall", n: "It remembered", d: "The first time a memory is used", subject: "Claude just used what you told it", pre: "Your first memory came back in a new chat.",
+    when: "The first time an approved memory is used in a new chat. Sent once.",
+    body: () => `${LOGO}<h2>It remembered.</h2><p>Hi Ada,</p><p>In a new chat today, Claude used your memory <b>“You’re vegetarian”</b> without you saying it again. That’s Cognitum working.</p>
+<p>It gets better with a second AI. Connect ChatGPT or a coding agent and they’ll share the same memory.</p>
+<a class="cta" href="v2-setup.html?step=connect">Connect another AI</a>${SIG}${FOOT()}` },
+  { k: "weekly", n: "Your week", d: "Every Monday", subject: "Your week in Cognitum", pre: "3 memories used, 1 waiting for you.",
+    when: "Mondays at 9:00 in their time zone, only if something happened that week.",
+    body: () => `${LOGO}<h2>Your week in Cognitum</h2><p>Hi Ada, here’s what your AIs did with your memory last week.</p>
+<div class="stats"><div><b>3</b><small>times a memory was used</small></div><div><b>2</b><small>AIs connected</small></div><div><b>1</b><small>memory waiting for you</small></div></div>
+<p>Most used: <b>You’re vegetarian</b>, in Claude and ChatGPT.</p>
+<a class="cta" href="v2-workspace.html?flow=1">Open your workspace</a>${SIG}${FOOT()}` },
+];
+let cur = Math.max(0, MAILS.findIndex(m => m.k === location.hash.slice(1)));
+function render(focus) {
+  $("list").innerHTML = MAILS.map((m, i) => `<li><button type="button" data-i="${i}" aria-current="${i === cur}"><em>${i + 1}</em><span><b>${m.n}</b><small>${m.d}</small></span></button></li>`).join("");
+  const m = MAILS[cur];
+  $("view").innerHTML = `<div class="meta"><div><span>From</span><b>Jo at Cognitum</b></div><div><span>Subject</span><b>${m.subject}</b></div><div><span>Preview</span>${m.pre}</div></div>
+<p class="when"><b>When it’s sent:</b> ${m.when}</p><div class="mail"><div class="mbody">${m.body()}</div></div>`;
+  if (focus) $("list").querySelector("[aria-current=true]").focus();
+}
+$("list").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; cur = +b.dataset.i; history.replaceState(null, "", "#" + MAILS[cur].k); render(true); });
+render();
+</script>
+</body>
+</html>

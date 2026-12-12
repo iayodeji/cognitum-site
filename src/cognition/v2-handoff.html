@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handoff pack · Cognitum onboarding</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<link rel="stylesheet" href="v2-pages.css">
+<style>
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.toc{position:sticky;top:84px;display:grid;gap:2px}
+.toc a{padding:7px 10px;font-size:14px;color:var(--soft);text-decoration:none;clip-path:var(--notch)}
+.toc a:hover{background:var(--raise);color:var(--ink)}
+.toc a[aria-current=true]{background:var(--raise);color:var(--ink)}
+section.part{padding:8px 0 56px;scroll-margin-top:80px}
+section.part>h2{font-size:clamp(28px,3.4vw,40px)}
+section.part>p{margin:10px 0 0;color:var(--soft);max-width:68ch}
+.tbl{width:100%;margin-top:22px;border-collapse:collapse;font-size:14.5px}
+.tbl th{padding:10px 12px;text-align:left;font:400 10px/1.3 var(--pix);color:var(--mute);border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 12px;vertical-align:top;border-bottom:1px solid var(--line);color:var(--soft)}
+.tbl td:first-child{color:var(--ink)}
+.tbl a{color:var(--lilac);text-underline-offset:3px}
+.tbl code,.mono{font:450 13px/1.5 var(--mono);color:var(--bone);overflow-wrap:anywhere}
+.tbl tr.grp td{padding-top:22px;font:400 10px/1 var(--pix);color:var(--lilac);border-bottom:0}
+.wrapx{overflow-x:auto}
+.scrollbox{max-height:70vh;overflow:auto;margin-top:22px;box-shadow:inset 0 0 0 1px var(--line)}
+.scrollbox .tbl{margin-top:0}
+.scrollbox thead th{position:sticky;top:0;background:var(--bg)}
+/* flow map */
+.map{display:grid;grid-template-columns:repeat(6,minmax(132px,1fr));gap:12px;margin-top:24px;overflow-x:auto;padding-bottom:8px}
+.col{display:grid;align-content:start;gap:8px;position:relative;min-width:0}
+.col>b{display:flex;align-items:center;gap:8px;padding:11px 12px;background:var(--lilac);color:var(--bg);font-weight:680;font-size:15px;clip-path:var(--notch)}
+.col:not(:last-child)>b::after{content:"";position:absolute;right:-12px;top:22px;width:12px;height:2px;background:var(--lilac)}
+.col a{display:block;padding:8px 10px;background:var(--raise);font-size:13.5px;color:var(--soft);text-decoration:none;clip-path:var(--notch)}
+.col a:hover{background:var(--raise2);color:var(--ink)}
+.col a.bad{box-shadow:inset 3px 0 0 var(--tape)}
+.col a.ok{box-shadow:inset 3px 0 0 var(--lilac)}
+.col small{font-size:12.5px;color:var(--mute);padding:0 2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13.5px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+/* tokens */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:22px}
+.sw div{display:grid;gap:4px;padding:0 0 12px;background:var(--raise);clip-path:var(--notch8);font-size:13.5px;color:var(--soft)}
+.sw i{height:64px;background:var(--c);margin-bottom:8px;box-shadow:inset 0 -1px 0 var(--line)}
+.sw b,.sw span{padding:0 12px}
+.sw b{color:var(--ink);font-weight:650}
+.type{display:grid;gap:10px;margin-top:22px}
+.type div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 16px;background:var(--raise);clip-path:var(--notch8)}
+.type small{color:var(--mute);font-size:13px}
+.checks{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px}
+.checks li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 14px;background:var(--raise);clip-path:var(--notch8);font-size:15px;color:var(--soft)}
+.checks li b{color:var(--ink);font-weight:650}
+.checks .mk{display:grid;place-items:center;width:24px;height:24px;font:400 10px/1 var(--pix);background:var(--raise2);color:var(--mute);clip-path:var(--notch)}
+.checks .mk.y{background:color-mix(in srgb,var(--lilac) 20%,transparent);color:var(--lilac)}
+.checks .mk.n{background:color-mix(in srgb,var(--tape) 18%,transparent);color:var(--tape)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.filters input,.filters select{min-height:40px;padding:0 12px;border:0;background:var(--raise);color:var(--ink);clip-path:var(--notch)}
+.filters input{flex:1 1 260px}
+.count{margin:10px 0 0;font-size:13.5px;color:var(--mute)}
+.comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:22px}
+.comp div{display:grid;gap:10px;align-content:start;padding:16px;background:var(--raise);clip-path:var(--notch8)}
+.comp b{font-weight:650}
+.comp small{font-size:13.5px;color:var(--mute)}
+.comp .demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:48px}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;flex-wrap:wrap}.type div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the pack</a>
+<header class="top"><div class="wrap">
+ <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
+ <div class="end"><a href="v2-index.html">All screens</a></div>
+</div></header>
+<main class="page" id="main"><div class="wrap">
+ <div class="ph"><div><p class="cap">Handoff pack</p><h1>Cognitum onboarding, ready to build</h1><p>Every screen, the colours and fonts, the pieces, all the wording, the flow, what engineering needs, accessibility and a clean-up check. Each screen opens from here.</p></div></div>
+ <div class="layout">
+  <nav class="toc" aria-label="In this pack">
+   <a href="#screens">Screens</a><a href="#flow">Flow map</a><a href="#tokens">Colours and fonts</a><a href="#components">Components</a><a href="#copy">Wording</a><a href="#emails">Emails</a><a href="#build">What to build</a><a href="#a11y">Accessibility</a><a href="#cleanup">Clean-up check</a><a href="#open">Open questions</a>
+  </nav>
+  <div>
+   <section class="part" id="screens" aria-labelledby="h-screens"><h2 id="h-screens">Every screen</h2><p>Each one opens on its own. Setup screens take <code class="mono">?state=</code>, the consent screen takes <code class="mono">?for=</code> and <code class="mono">?state=</code>, the workspace takes <code class="mono">?memory=</code>.</p>
+    <div class="wrapx"><table class="tbl" id="screenTbl"><thead><tr><th scope="col">Screen</th><th scope="col">Link</th><th scope="col">Notes</th></tr></thead><tbody></tbody></table></div></section>
+
+   <section class="part" id="flow" aria-labelledby="h-flow"><h2 id="h-flow">Flow map</h2><p>The main path runs left to right. Under each step are the screens it can branch to.</p>
+    <div class="map" id="map"></div>
+    <p class="legend"><span><i style="background:var(--lilac)"></i>Main path</span><span><i style="background:var(--tape)"></i>Something went wrong</span><span><i style="background:var(--raise2)"></i>Other screen</span></p></section>
+
+   <section class="part" id="tokens" aria-labelledby="h-tokens"><h2 id="h-tokens">Colours and fonts</h2><p>Lilac means remembered. Tape orange means forgotten or needs attention. Bone is the light surface, used for emails.</p>
+    <div class="sw" id="sw"></div>
+    <div class="type">
+     <div><small>Display · Bricolage Grotesque, 760</small><span style="font:760 34px/1 var(--disp);letter-spacing:-.03em">Tell it once.</span></div>
+     <div><small>Text · Schibsted Grotesk, 400 to 680</small><span style="font-size:17px">Nothing is kept until you approve it.</span></div>
+     <div><small>Labels · Silkscreen, 10px</small><span class="cap" style="color:var(--soft)">Step 2 of 3</span></div>
+     <div><small>Code · system monospace</small><span class="mono">codex mcp login cognitum</span></div>
+    </div>
+    <p class="note">Corners are notched (4px or 8px steps), never rounded. Sentence case everywhere. No gradients. Motion stops when the person asks for reduced motion.</p></section>
+
+   <section class="part" id="components" aria-labelledby="h-comp"><h2 id="h-comp">Components</h2><p>The pieces every screen is made from.</p>
+    <div class="comp">
+     <div><b>Button</b><span class="demo"><span class="btn small">Approve</span><span class="btn ghost small">Drop</span></span><small>Lilac for the one main action on a screen. Ghost for the second.</small></div>
+     <div><b>Google button</b><span class="demo"><span class="btn small" style="background:var(--bone)">Continue with Google</span></span><small>Bone, with Google’s own mark in the real build.</small></div>
+     <div><b>Link</b><span class="demo"><span class="link">Use email instead</span></span><small>For the way out or the less likely choice.</small></div>
+     <div><b>Chip</b><span class="demo"><span class="chip">About me</span><span class="chip" aria-pressed="true">Interview me</span></span><small>Starters, filters and tabs. Pressed is bone.</small></div>
+     <div><b>Step track</b><small>Three numbered steps on the left of setup. Done shows a tick.</small></div>
+     <div><b>Tool row</b><small>Big choice with a badge, a title and one line. Used for picking your AI.</small></div>
+     <div><b>Done line</b><small>Lilac strip with a tick. “Claude is connected.”</small></div>
+     <div><b>Alert</b><small>Tape orange for “check this”, faded red for “failed”. Bold line, then one line on what to do.</small></div>
+     <div><b>Waiting dots</b><small>Dots run from the AI’s badge to the mascot while we wait. A seconds counter sits under them.</small></div>
+     <div><b>Command bar</b><small>Monospace command with a Copy button that reads Copied for two seconds.</small></div>
+     <div><b>Picture steps</b><small>A plain window drawing with the thing to click outlined in lilac. Not a copy of Claude’s or ChatGPT’s screens.</small></div>
+     <div><b>Memory card</b><small>The collectible card: id, topic art, title, uses, status.</small></div>
+     <div><b>Chat card</b><small>What shows in Claude and ChatGPT: header, status, one memory, one action.</small></div>
+     <div><b>Consent card</b><small>Can and can’t lists, workspace picker, Allow and Don’t allow at equal size.</small></div>
+     <div><b>Empty panel</b><small>Says what will show up here and how, with one button.</small></div>
+     <div><b>Error screen</b><small>Orange mark, what happened, that nothing is lost, Try again.</small></div>
+     <div><b>Email</b><small>Bone page, one heading, one button, signed by Jo.</small></div>
+    </div></section>
+
+   <section class="part" id="copy" aria-labelledby="h-copy"><h2 id="h-copy">All the wording</h2><p>Every string on every screen, listed once on the first screen it shows up. Pulled from the pages themselves by <code class="mono">scripts/extract-copy.cjs</code>, so it matches what’s built.</p>
+    <div class="filters"><label class="sr" for="cq">Find wording</label><input id="cq" type="search" placeholder="Find wording"><label class="sr" for="cs">Screen</label><select id="cs"><option value="">Every screen</option></select></div>
+    <p class="count" id="ccount" aria-live="polite"></p>
+    <div class="scrollbox" tabindex="0" role="region" aria-label="Wording table"><table class="tbl" id="copyTbl"><thead><tr><th scope="col">Screen</th><th scope="col">Kind</th><th scope="col">Wording</th></tr></thead><tbody></tbody></table></div></section>
+
+   <section class="part" id="emails" aria-labelledby="h-emails"><h2 id="h-emails">Emails</h2><p>Six emails, all from Jo. Send each as HTML and plain text. <a class="link" href="v2-emails.html" style="min-height:0">See them</a></p>
+    <div class="wrapx"><table class="tbl"><thead><tr><th scope="col">Email</th><th scope="col">Subject</th><th scope="col">Sent when</th><th scope="col">Kind</th></tr></thead><tbody>
+     <tr><td>Sign-in link</td><td>Your Cognitum sign-in link</td><td>Right away when they ask for one</td><td>Account, always sent</td></tr>
+     <tr><td>Welcome</td><td>You’re in. One thing left to do</td><td>Right after sign-up. Skip if they connect within 10 minutes</td><td>Onboarding</td></tr>
+     <tr><td>Not connected yet</td><td>Did Claude connect?</td><td>24 hours after sign-up with no AI connected. Once</td><td>Onboarding</td></tr>
+     <tr><td>A memory is waiting</td><td>1 memory is waiting for you</td><td>A suggestion has waited 1 hour. At most daily, grouped</td><td>Activity</td></tr>
+     <tr><td>It remembered</td><td>Claude just used what you told it</td><td>First time an approved memory is used in a new chat. Once</td><td>Onboarding</td></tr>
+     <tr><td>Your week</td><td>Your week in Cognitum</td><td>Mondays 9:00 local, only if something happened</td><td>Digest</td></tr>
+    </tbody></table></div></section>
+
+   <section class="part" id="build" aria-labelledby="h-build"><h2 id="h-build">What engineering needs to build</h2>
+    <ul class="checks">
+     <li><span class="mk">1</span><span><b>Google sign-in and email sign-in links.</b> Links work once, for 15 minutes. One account per email: if it signed up with Google, the email route says so. Resend waits 30 seconds.</span></li>
+     <li><span class="mk">2</span><span><b>A workspace name made from the email</b> (ada@… becomes ada-workspace), renamable later. Setup no longer asks for it.</span></li>
+     <li><span class="mk">3</span><span><b>The Claude link</b> that opens Add custom connector with Cognitum filled in. In the mockup it is <code class="mono">CLAUDE_ADD</code> in v2-setup.html and points at Claude’s connector settings until the tested link is dropped in.</span></li>
+     <li><span class="mk">4</span><span><b>A connection event</b> the setup page can listen for, so Waiting moves on by itself. After 60 seconds show Taking too long. Tell failed apart from Don’t allow.</span></li>
+     <li><span class="mk">5</span><span><b>The consent screen</b> on lamlab.ai as the OAuth approval page, with the workspace picker. Requests expire after 10 minutes.</span></li>
+     <li><span class="mk">6</span><span><b>Coding agents connect over HTTP with OAuth</b> at <code class="mono">https://www.lamlab.ai/mcp/connector</code>. The commands on the page are each agent’s own add command. The lamlab.ai installers still need a key, so they are not shown.</span></li>
+     <li><span class="mk">7</span><span><b>Chat cards</b> returned by the save and recall tools: waiting, saved, used, nothing found, sign in again. Plain-text fallback where an app can’t show buttons.</span></li>
+     <li><span class="mk">8</span><span><b>Memory links</b>: <code class="mono">/workspace?memory=MEM-001</code> opens that memory. Unknown ids say so and open the workspace.</span></li>
+     <li><span class="mk">9</span><span><b>A first visit with only their data.</b> No sample records, no made-up live activity. The sample stays behind “See a sample workspace”.</span></li>
+     <li><span class="mk">10</span><span><b>The six emails</b> in Resend with the triggers above, and an unsubscribe for everything but the sign-in link.</span></li>
+     <li><span class="mk">11</span><span><b>Events:</b> signup_started every time, signup_completed with via google or email, connect_started with the AI, connect_slow, connect_failed with a reason, connected with the AI, memory_suggested, memory_approved, memory_dropped, first_recall. Label the AI on every Cognitum call.</span></li>
+    </ul></section>
+
+   <section class="part" id="a11y" aria-labelledby="h-a11y"><h2 id="h-a11y">Accessibility</h2>
+    <ul class="checks">
+     <li><span class="mk y">✓</span><span><b>Keyboard:</b> every action is a real button or link. Tabs move with the arrow keys. Focus shows a lilac ring.</span></li>
+     <li><span class="mk y">✓</span><span><b>Screen readers:</b> each setup screen moves focus to its heading. Status changes are announced. Errors use role alert and sit next to their field.</span></li>
+     <li><span class="mk y">✓</span><span><b>Reduced motion:</b> animation stops and timers shorten when the person asks for less motion.</span></li>
+     <li><span class="mk y">✓</span><span><b>Small screens:</b> every page is checked at 320 to 1440 wide with nothing scrolling sideways.</span></li>
+     <li><span class="mk y">✓</span><span><b>Colour isn’t the only signal:</b> states also have words and marks (tick, cross, !).</span></li>
+     <li><span class="mk y">✓</span><span><b>Consent:</b> Allow and Don’t allow are the same size. Nothing is pre-ticked.</span></li>
+     <li><span class="mk n">!</span><span><b>Still to check in the real build:</b> contrast of muted text on raised panels, the waiting counter with a screen reader, and emails in dark-mode mail apps.</span></li>
+    </ul></section>
+
+   <section class="part" id="cleanup" aria-labelledby="h-clean"><h2 id="h-clean">Clean-up check</h2><p>Before this goes live.</p>
+    <ul class="checks" id="cleanList">
+     <li><span class="mk" data-check="dash">…</span><span><b>No em dashes</b> in any wording.</span></li>
+     <li><span class="mk" data-check="brain">…</span><span><b>Never the word brain</b> in any wording.</span></li>
+     <li><span class="mk" data-check="oneclick">…</span><span><b>Never “one click”</b> in any wording.</span></li>
+     <li><span class="mk" data-check="name">…</span><span><b>Always Cognitum,</b> never Cognition, in any wording.</span></li>
+     <li><span class="mk" data-check="npx">…</span><span><b>No unpublished commands</b> such as npx cognitum.</span></li>
+     <li><span class="mk n">!</span><span><b>Take out the review tools:</b> the “Every screen in this flow” list, the consent screen’s preview chips, the Mockup tags, and the timers that fake connecting and saving.</span></li>
+     <li><span class="mk n">!</span><span><b>Swap placeholders:</b> the Claude link, Ada’s name and email, help@lamlab.ai and status.lamlab.ai if those aren’t real.</span></li>
+     <li><span class="mk n">!</span><span><b>Retire old pages</b> that still show the old flow: setup.html, v2-onboarding.html and v2-first-memory-card.html.</span></li>
+    </ul></section>
+
+   <section class="part" id="open" aria-labelledby="h-open"><h2 id="h-open">Open questions</h2>
+    <ul class="checks">
+     <li><span class="mk n">?</span><span><b>ChatGPT plans.</b> OpenAI’s help page says custom MCP servers are for Business, Enterprise and Edu, on the web. Check this against our tested steps before launch, and decide what to tell Plus users.</span></li>
+     <li><span class="mk n">?</span><span><b>Consent wording.</b> Confirm the can and can’t lists match what the tools really allow, especially that an AI can’t keep anything without approval.</span></li>
+     <li><span class="mk n">?</span><span><b>Jo signs off the emails.</b> The copy is a draft in Jo’s voice.</span></li>
+    </ul></section>
+  </div>
+ </div>
+</div></main>
+<footer><div class="wrap"><a href="v2-index.html">All screens</a><a href="v2-landing.html">Landing</a><a href="v2-setup.html">Setup</a></div></footer>
+<script src="v2-screens.js"></script>
+<script src="v2-copy.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const byId = Object.fromEntries(SCREENS.map(s => [s.id, s]));
+// screens
+let g = "";
+$("screenTbl").tBodies[0].innerHTML = SCREENS.map(s => `${s.group !== g ? (g = s.group, `<tr class="grp"><td colspan="3">${esc(s.group)}</td></tr>`) : ""}<tr><td>${esc(s.name)}</td><td><a href="${esc(s.url)}"><code>${esc(s.url)}</code></a></td><td>${esc(s.note)}</td></tr>`).join("");
+// flow map
+const MAP = [["Landing", ["landing"], []], ["Sign up", ["signup", "email-sent"], ["email-invalid", "google-cancelled", "google-blocked", "google-failed", "account-exists", "email-expired", "offline"]],
+  ["Connect your AI", ["pick", "waiting", "connected"], ["chatgpt-steps", "agent-commands", "slow", "failed", "denied"]], ["Consent", ["consent", "consent-allowed"], ["consent-signin", "consent-denied", "consent-expired"]],
+  ["First memory", ["memory", "saving", "saved", "done"], ["interview"]], ["Workspace", ["ws-first", "ws-memory"], ["ws-skills-empty", "ws-missing", "ws-error"]]];
+const BAD = /failed|cancelled|blocked|invalid|expired|offline|slow|denied|missing|error/;
+$("map").innerHTML = MAP.map(([h, main, more]) => `<div class="col"><b>${h}</b>${main.map(id => `<a class="ok" href="${byId[id].url}">${esc(byId[id].name)}</a>`).join("")}${more.length ? `<small>Can branch to</small>` : ""}${more.map(id => `<a class="${BAD.test(id) ? "bad" : ""}" href="${byId[id].url}">${esc(byId[id].name)}</a>`).join("")}</div>`).join("");
+// colours
+const SW = [["Plum", "#211B21", "--bg", "Page background"], ["Rail", "#1A151A", "--rail", "Footers, the manual section"], ["Raised", "#2A222B", "--raise", "Panels and cards"], ["Raised 2", "#342A35", "--raise2", "Ghost buttons, chips"], ["Line", "#3b313d", "--line", "Rules and outlines"],
+  ["Bone", "#F2EBDD", "--ink / --bone", "Text on dark, email page"], ["Soft", "#C2B5BC", "--soft", "Body text"], ["Mute", "#A0929C", "--mute", "Notes and labels"], ["Dusk", "#6E5E6E", "--dusk", "Link underlines"],
+  ["Lilac", "#C9B6FF", "--lilac", "Remembered, the main action"], ["Tape orange", "#FF8A3D", "--tape", "Forgotten, needs attention"], ["Faded red", "#E4A09E", "--fade", "Failed, skills"]];
+$("sw").innerHTML = SW.map(([n, h, t, u]) => `<div style="--c:${h}"><i></i><b>${n}</b><span class="mono">${h} · ${t}</span><span>${u}</span></div>`).join("");
+// wording
+$("cs").insertAdjacentHTML("beforeend", SCREENS.filter(s => COPY.some(c => c[0] === s.id)).map(s => `<option value="${s.id}">${esc(s.group)}: ${esc(s.name)}</option>`).join(""));
+function renderCopy() {
+  const q = $("cq").value.trim().toLowerCase(), sc = $("cs").value;
+  const rows = COPY.filter(([id, , t]) => (!sc || id === sc) && (!q || t.toLowerCase().includes(q)));
+  $("copyTbl").tBodies[0].innerHTML = rows.map(([id, k, t]) => `<tr><td><a href="${esc(byId[id].url)}">${esc(byId[id].name)}</a></td><td>${k}</td><td>${esc(t)}</td></tr>`).join("") || `<tr><td colspan="3">Nothing matches.</td></tr>`;
+  $("ccount").textContent = `${rows.length} of ${COPY.length} strings`;
+}
+$("cq").addEventListener("input", renderCopy); $("cs").addEventListener("change", renderCopy); renderCopy();
+// clean-up checks run on the wording table
+const all = COPY.map(c => c[2]).join("\n");
+const CHECKS = { dash: !/—/.test(all), brain: !/\bbrain\b/i.test(all), oneclick: !/one[ -]click/i.test(all), name: !/\bCognition\b/.test(all), npx: !/npx cognitum/i.test(all) };
+document.querySelectorAll("[data-check]").forEach(el => { const ok = CHECKS[el.dataset.check]; el.textContent = ok ? "✓" : "!"; el.classList.add(ok ? "y" : "n"); el.title = ok ? "Passes on every screen" : "Found on a screen"; });
+// table of contents follows the scroll
+const links = [...document.querySelectorAll(".toc a")];
+const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.setAttribute("aria-current", a.hash === "#" + e.target.id)); }), { rootMargin: "-30% 0px -60% 0px" });
+document.querySelectorAll("section.part").forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
