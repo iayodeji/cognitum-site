@@ -50,5 +50,5 @@ ${cfg.extras?.length ? `<h4>Tools</h4><div class="pg">${cfg.extras.map(([label, 
     document.addEventListener("keydown", e => { if (e.key === "`" && !e.target.closest("input, textarea")) { e.preventDefault(); toggle(); } });
   }
   const ids = () => cfg.groups.flatMap(([, s]) => s.map(x => x[0]));
-  return { init, pick, ids, redraw: () => open && draw() };
+  return { init, ids, redraw: () => open && draw() };
 })();
