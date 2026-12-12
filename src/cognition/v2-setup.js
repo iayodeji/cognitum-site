@@ -257,6 +257,7 @@ const prompt = () => S.starter === "interview" ? INTERVIEW : `Save this to my Co
 function render(focus = true) {
   const step = S.phase === "sending" ? 1 : STEP_OF[S.phase];
   document.documentElement.dataset.phase = S.phase;
+  // ENGINEERING: setup_step_viewed {step: "signin" | "connect" | "memory" | "done"} when the step changes
   $("track").querySelectorAll("li").forEach((li, i) => {
     li.dataset.state = i + 1 < step ? "done" : i + 1 === step ? "now" : "todo";
     li.querySelector("em").innerHTML = i + 1 < step ? icon("check", 14) : i + 1;

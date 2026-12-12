@@ -1,6 +1,7 @@
 // Builds dist/: one self-contained index.html, plus the link-preview image.
 // PAGE_URL is where the site lives; share links and link previews point there.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
+import { page as handoffPage } from './handoff.mjs';
 
 const PAGE_URL = process.env.PAGE_URL || 'https://iayodeji.github.io/cognitum-site/';
 const root = new URL('..', import.meta.url).pathname;
@@ -32,4 +33,6 @@ console.log(`Built dist/index.html (${(html.length / 1024).toFixed(0)} KB) for $
 mkdirSync(root + 'dist/cognition', { recursive: true });
 for (const f of readdirSync(root + 'src/cognition')) copyFileSync(root + 'src/cognition/' + f, root + 'dist/cognition/' + f);
 for (const f of ['brain.png', 'pocket-brain-hero.png']) copyFileSync(root + 'assets/' + f, root + 'dist/cognition/' + f);
-console.log('Built dist/cognition/ (website and workspace)');
+// The design handoff page is HANDOFF.md, rendered.
+writeFileSync(root + 'dist/cognition/v2-handoff.html', handoffPage(readFileSync(root + 'HANDOFF.md', 'utf8')));
+console.log('Built dist/cognition/ (website, workspace and the v2 design handoff)');

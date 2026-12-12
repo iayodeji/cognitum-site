@@ -286,7 +286,7 @@ function renderActivity() {
   if (empty) { $("sum").innerHTML = emptyActivity(); return; }
   const month = ev.filter(e => e.t > T - 30 * DAY), c = k => month.filter(e => e.kind === k).length;
   $("sum").innerHTML = MODE === "new"
-    ? `So far, your AIs saved <b class="l">${c("saved")} memor${c("saved") === 1 ? "y" : "ies"}</b> and used them <b class="n">${c("recalled")} time${c("recalled") === 1 ? "" : "s"}</b>.`
+    ? `So far, your AIs saved <b class="l">${c("saved")} memor${c("saved") === 1 ? "y" : "ies"}</b>${c("recalled") ? ` and used ${c("saved") === 1 ? "it" : "them"} <b class="n">${c("recalled")} time${c("recalled") === 1 ? "" : "s"}</b>.` : `. No AI has used ${c("saved") === 1 ? "it" : "them"} yet.`}`
     : `In the last 30 days, AIs used memory <b class="l">${c("recalled")} times</b>, suggested <b class="n">${c("learned")} new memor${c("learned") === 1 ? "y" : "ies"}</b> and dropped <b class="o">${c("forgot")}</b>.`;
   // heatmap: one square a day, Monday at the top, the last 12 weeks
   const today = Math.floor(T / DAY) * DAY, back = 77 + (new Date(today).getUTCDay() + 6) % 7, start = MODE === "team" ? day("09-28") : today - back * DAY;
