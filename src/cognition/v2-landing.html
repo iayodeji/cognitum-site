@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cognitum</title>
-<meta name="description" content="Connect Cognitum to Claude or ChatGPT with one sign-in. Nothing to install. Then save your first memory with one prompt.">
+<title>Cognitum: memory that follows you across your AIs</title>
+<meta name="description" content="Memory that follows you across Claude, ChatGPT and your coding agents. Sign in with Google, connect your AI once, and every chat can save and recall what matters. No API keys.">
 <link rel="icon" href="brain.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -319,9 +319,27 @@ footer{scroll-snap-align:end}
 .lsteps .mk{display:grid;place-items:center;width:28px;height:28px;font:400 11px/1 var(--pix);color:var(--lilac);background:var(--raise,#2A222B);clip-path:var(--notch)}
 .lsteps b{display:block;font-weight:650;font-size:15px}
 .lsteps small{display:block;margin-top:3px;color:var(--mute);font-size:13px}
-html:not(.embed) .top .nav,html:not(.embed) .top .end{display:none}
-html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
-@media (max-width:620px){.land2 .intro .track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* works with: the same AI badges as setup */
+.works{margin-top:30px}
+.works .cap{margin-bottom:12px}
+.wlist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.wlist li{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--soft)}
+/* pricing teaser */
+.price2{padding:72px 0 80px;background:var(--rail)}
+.price2 .phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.price2 h2{font-size:clamp(32px,3.6vw,48px)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.plan{display:flex;flex-direction:column;gap:6px;padding:20px 20px 22px;background:var(--raise);clip-path:var(--notch8)}
+.plan h3{margin:0;font:400 10px/1 var(--pix);color:var(--mute)}
+.plan .amt{font:760 34px/1 var(--disp);letter-spacing:-.03em;margin-top:6px}
+.plan .amt small{font:500 14px/1.3 var(--sans);letter-spacing:0;color:var(--soft)}
+.plan p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.plan.pro{box-shadow:inset 0 0 0 2px var(--lilac)}
+.plan.pro h3{color:var(--lilac)}
+@media (max-width:1020px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}.top .nav{display:none}}
+@media (max-width:480px){.plans{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:620px){.land2 .intro .track{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.top .end{gap:14px}.top .end a:not(.btn){display:inline}}
 .fnote{color:var(--mute)}
 </style>
 </head>
@@ -331,12 +349,11 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
  <div class="wrap">
   <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
   <nav class="nav" aria-label="Site">
-   <a href="v2-landing.html#how">How it works</a>
-   <a href="v2-workspace.html">Workspace</a>
-   <a href="v2-setup.html">Setup</a>
+   <a href="#how">How it works</a>
+   <a href="#pricing">Pricing</a>
    <a href="https://www.lamlab.ai/docs">Docs</a>
   </nav>
-  <div class="end"><a href="https://www.lamlab.ai/sign-in">Sign in</a><a class="btn small" href="v2-workspace.html">Open workspace</a></div>
+  <div class="end"><a href="v2-setup.html">Sign in</a><a class="btn small" href="v2-workspace.html">Open workspace</a></div>
  </div>
 </header>
 
@@ -345,23 +362,41 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
  <div class="wrap">
   <div class="intro">
    <h1 id="land-h">Connect once. <span>Every chat remembers.</span></h1>
-   <p class="lede">Cognitum is approval-first memory for your coding agents. Your agents learn while they work. You approve what they keep. Then every agent remembers it, in every project.</p>
+   <p class="lede">Memory that follows you across Claude, ChatGPT and your coding agents. Connect once. Tell it what matters. Every chat can recall it. No API keys, ever.</p>
    <div class="acts lacts"><a class="btn" href="v2-setup.html">Get started</a></div>
    <ol class="track" aria-label="What happens next">
-    <li><em>1</em><span><b>Sign up</b><small>Just your email</small></span></li>
-    <li><em>2</em><span><b>Your workspace</b><small>Name it once</small></span></li>
-    <li><em>3</em><span><b>Connect your agent</b><small>One click or one command</small></span></li>
-    <li><em>4</em><span><b>First memory</b><small>You approve what it keeps</small></span></li>
+    <li><em>1</em><span><b>Sign in with Google</b><small>One click</small></span></li>
+    <li><em>2</em><span><b>Connect your AI</b><small>One click or one command</small></span></li>
+    <li><em>3</em><span><b>First memory</b><small>You choose what it keeps</small></span></li>
    </ol>
+   <div class="works"><p class="cap">Works with</p><ul class="wlist" aria-label="Works with">
+    <li><span class="tb" style="--a:#E8AE8C">CL</span>Claude</li>
+    <li><span class="tb" style="--a:#A9D9C3">GP</span>ChatGPT</li>
+    <li><span class="tb" style="--a:#E8AE8C">CC</span>Claude Code</li>
+    <li><span class="tb" style="--a:#F2EBDD">CX</span>Codex</li>
+    <li><span class="tb" style="--a:#A9C6EA">CU</span>Cursor</li>
+    <li><span class="tb" style="--a:#D9CB8C">GE</span>Gemini CLI</li>
+   </ul></div>
   </div>
   <section class="panel lpanel" aria-label="How it works">
    <div class="pbar"><span>How it works</span><span class="r">Three steps</span></div>
    <ol class="lsteps">
-    <li><span class="mk">1</span><span><b>Your agent learns something</b><small>While it works in your project.</small></span></li>
-    <li><span class="mk">2</span><span><b>You approve or drop it</b><small>Nothing is saved until you say yes.</small></span></li>
-    <li><span class="mk">3</span><span><b>Every agent remembers it</b><small>In every project, from the next session.</small></span></li>
+    <li><span class="mk">1</span><span><b>Connect your AI once</b><small>Claude, ChatGPT or your coding agent. You sign in. No keys to copy.</small></span></li>
+    <li><span class="mk">2</span><span><b>Tell it what matters</b><small>Say “remember this” in any chat. You choose what it keeps.</small></span></li>
+    <li><span class="mk">3</span><span><b>Every AI remembers it</b><small>Ask Claude, ChatGPT or Cursor tomorrow. It already knows.</small></span></li>
    </ol>
   </section>
+ </div>
+</section>
+<section class="price2" id="pricing" aria-labelledby="price-h">
+ <div class="wrap">
+  <div class="phead"><h2 id="price-h">Start free. Upgrade when it sticks.</h2><a class="link" href="https://www.lamlab.ai/pricing">See plans</a></div>
+  <div class="plans">
+   <div class="plan"><h3>Free</h3><div class="amt">$0</div><p>One workspace. Connect your AIs. No card needed.</p></div>
+   <div class="plan pro"><h3>Pro</h3><div class="amt">$9.99<small> per person / month</small></div><p>For people who use AI every day.</p></div>
+   <div class="plan"><h3>Teams</h3><div class="amt">$19.99<small> per seat / month</small></div><p>Shared memory for your team. 3 seats minimum.</p></div>
+   <div class="plan"><h3>Enterprise</h3><div class="amt">Let’s talk</div><p><a href="mailto:jo@lamlab.ai">Contact us</a> for single sign-on, controls and support.</p></div>
+  </div>
  </div>
 </section>
 </main>
@@ -370,7 +405,7 @@ html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
 <footer>
  <div class="wrap">
   <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
-  <nav aria-label="Footer"><a href="v2-landing.html#how">How it works</a><span class="fnote">Approval-first memory for coding agents</span></nav>
+  <nav aria-label="Footer"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="v2-setup.html">Get started</a><span class="fnote">Memory that follows you across Claude, ChatGPT and your coding agents</span></nav>
  </div>
 </footer>
 

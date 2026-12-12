@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Emails · Cognitum</title>
+<meta name="description" content="The six Cognitum emails, from Jo at LAM Lab, as they look in Gmail in light and dark mode, with merge fields and fallbacks.">
+<link rel="icon" href="brain.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/wght.css">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Emails (P8). Each email shows twice, light and dark, inside a mock Gmail reading pane.
+   Two NEW page-only values for the mock mail client (the client's colours, not ours):
+     --host-light #FFFFFF and --host-dark #1F1F1F (Gmail's reading pane in each mode)
+   The email itself uses tokens only. In production: tables, inline styles, a 600px column,
+   and the creature and card art as 2x PNGs. Webfonts don't load in Gmail; the fallback is system sans. */
+:root{--host-light:#FFFFFF;--host-dark:#1F1F1F;--mono:"JetBrains Mono Variable","JetBrains Mono",ui-monospace,monospace;
+  --e-disp:"Bricolage Grotesque Variable","Bricolage Grotesque",Arial,Helvetica,sans-serif;
+  --e-sans:"Schibsted Grotesk Variable","Schibsted Grotesk",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body[data-fonts=fallback]{--e-disp:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--e-sans:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+.wrap{width:min(1340px,100% - 40px);margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.mark{display:flex;align-items:center;gap:10px;font:780 20px/1 var(--disp);letter-spacing:-.03em;text-decoration:none}
+.mark img{width:28px;image-rendering:pixelated}
+.top .end{margin-left:auto;display:flex;gap:18px;font-size:15px}
+.top .end a{color:var(--soft);text-decoration:none}
+.top .end a:hover{color:var(--ink)}
+.cap{font:400 10px/1.2 var(--pix);color:var(--mute);margin:0;letter-spacing:.02em}
+h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
+.intro{padding:48px 0 12px}
+.intro h1{font-size:clamp(36px,5vw,56px);margin-top:10px}
+.intro p{max-width:66ch;color:var(--soft);margin:14px 0 0}
+.toggles{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.toggles button,.toc a{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:0;background:var(--raise2);clip-path:var(--notch);font-size:14px;font-weight:560;text-decoration:none}
+.toggles button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.rules{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.rules li{padding:14px 16px;background:var(--raise);clip-path:var(--notch);font-size:14px;color:var(--soft)}
+.rules b{display:block;color:var(--ink);font-weight:650}
+
+.sec{padding:56px 0 8px;border-top:1px solid var(--line);margin-top:40px}
+.sec-h{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px 48px;align-items:start}
+.sec-h h2{font-size:clamp(26px,3vw,34px);margin-top:8px}
+.spec{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.spec dt{font:400 9px/1.9 var(--pix);color:var(--mute)}
+.spec dd{margin:0;color:var(--soft)}
+.spec code,.mft code{font:13px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.panes{display:grid;grid-template-columns:repeat(2,minmax(0,640px));gap:28px;margin-top:28px}
+.pane-l{margin:0 0 8px}
+.mft{width:100%;max-width:1308px;margin:22px 0 0;border-collapse:collapse;font-size:14px}
+.mft th{text-align:left;font:400 9px/1.4 var(--pix);color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+.mft td{overflow-wrap:anywhere;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);color:var(--soft);vertical-align:top}
+
+/* mock Gmail reading pane */
+.gm{padding:18px 20px 26px;font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;border-radius:10px;overflow:hidden}
+.gm[data-mode=light]{background:var(--host-light);color:#211B21}
+.gm[data-mode=dark]{background:var(--host-dark);color:#F2EBDD}
+.gm-subj{font-size:20px;line-height:1.3;margin:0 0 14px;font-weight:400}
+.gm-from{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;margin-bottom:18px}
+.gm-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#211B21;overflow:hidden}
+.gm-av img{width:26px;image-rendering:pixelated}
+.gm-from b{font-weight:650}
+.gm-from small{display:block;opacity:.72;font-size:12.5px}
+.gm-from time{font-size:12px;opacity:.72}
+
+/* ===== the email (600px column) ===== */
+.em{--s:var(--bone);--t:#211B21;--t2:var(--dusk);--ln:rgba(33,27,33,.14);--lk:#211B21;
+  max-width:600px;margin:0 auto;background:var(--s);color:var(--t);font:16px/1.6 var(--e-sans)}
+.gm[data-mode=dark] .em{--s:var(--raise);--t:var(--ink);--t2:var(--soft);--ln:rgba(242,235,221,.12);--lk:var(--lilac)}
+.em-band{display:flex;align-items:center;gap:10px;padding:16px 28px;background:#211B21;color:#F2EBDD;font:780 19px/1 var(--e-disp);letter-spacing:-.02em}
+.gm[data-mode=dark] .em-band{box-shadow:inset 0 -1px 0 rgba(242,235,221,.12)}
+.em-band img{width:28px;height:24px;image-rendering:pixelated}
+.em-body{padding:30px 28px 8px}
+.em h3{margin:0 0 14px;font:760 26px/1.15 var(--e-disp);letter-spacing:-.025em}
+.em p{margin:0 0 14px}
+.em .btn-e{display:inline-block;margin:8px 0 22px;padding:14px 22px;background:#C9B6FF;color:#211B21;font:700 16px/1 var(--e-sans);text-decoration:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.em .sig{margin:4px 0 0;color:var(--t2);font-size:15px}
+.em .sig b{color:var(--t);font-weight:650}
+.em-foot{padding:16px 28px 22px;margin-top:22px;border-top:1px solid var(--ln);color:var(--t2);font-size:12.5px;line-height:1.55}
+.em-foot a{color:var(--t2)}
+.prompt{margin:4px 0 16px;padding:14px 16px;background:#211B21;color:#F2EBDD;font:14px/1.55 var(--mono);white-space:pre-wrap}
+.prompt small{display:block;margin-top:8px;font:400 9px/1.4 var(--pix);color:#C9B6FF}
+/* memory card, email-safe: one row, art left */
+.mcard{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start;margin:4px 0 18px;padding:14px;background:var(--s);box-shadow:inset 0 0 0 1px var(--ln),inset 3px 0 0 #C9B6FF}
+.gm[data-mode=light] .mcard{background:#FFFFFF33}
+.mcard .art{display:grid;place-items:center;width:64px;height:64px;background:#211B21;color:#C9B6FF}
+.mcard .art img{display:block}
+.mcard small{display:block;font:400 9px/1.5 var(--pix);color:var(--t2)}
+.mcard b{display:block;font:720 17px/1.25 var(--e-disp);letter-spacing:-.015em;margin:2px 0}
+.mcard span{color:var(--t2);font-size:14px;line-height:1.45}
+/* merge fields: marked so nobody ships them by accident */
+.mf{padding:0 3px;outline:1.5px dashed #C9B6FF;outline-offset:1px;background:rgba(201,182,255,.2);font-family:var(--mono);font-size:.86em;white-space:nowrap}
+body[data-merge=sample] .mf{outline:0;background:none;font:inherit;white-space:normal;padding:0}
+/* images off: what Gmail shows before you load images */
+body[data-img=off] .em img,body[data-img=off] .gm-av img{visibility:hidden}
+body[data-img=off] .mcard .art,body[data-img=off] .gm-av{background:transparent;box-shadow:inset 0 0 0 1px currentColor}
+.foot{padding:56px 0 80px;color:var(--mute);font-size:14px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:1100px){.panes{grid-template-columns:minmax(0,640px)}.sec-h{grid-template-columns:1fr}}
+@media (max-width:560px){.em-body,.em-band,.em-foot{padding-left:18px;padding-right:18px}.gm{padding:14px 10px 20px}.mft th:nth-child(4),.mft td:nth-child(4){display:none}.mft{table-layout:fixed}.mft code{word-break:break-all}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="28" height="24">Cognitum</a>
+  <nav class="end" aria-label="Design screens"><a href="v2-cards.html">Chat cards</a><a href="v2-handoff.html">Handoff</a></nav>
+</div></header>
+<main>
+  <section class="intro wrap">
+    <p class="cap">Design · P8 · for the developer</p>
+    <h1>Emails</h1>
+    <p>Six emails from Jo, as they look in Gmail, light and dark. Each is first person, three or four lines, one button. Personal fields are marked with a dashed outline; the table under each email gives the fallback for every field.</p>
+    <ul class="rules">
+      <li><b>From</b>Joseph Ayinde · LAM Lab &lt;jo@lamlab.ai&gt;. Replies go to Jo.</li>
+      <li><b>Never</b>“Approve in your dashboard.” Saves are approved in chat.</li>
+      <li><b>Stop rule (proposed)</b>Each nudge is skipped once its goal is met. One email every two days at most.</li>
+      <li><b>Build</b>Tables and inline styles, 600px. Art as 2x PNG with empty alt. Reads with images off.</li>
+    </ul>
+    <div class="toggles" role="group" aria-label="View">
+      <button type="button" data-tg="merge" data-v="marked" aria-pressed="true">Merge fields marked</button>
+      <button type="button" data-tg="merge" data-v="sample" aria-pressed="false">Sample values</button>
+      <button type="button" data-tg="img" data-v="off" aria-pressed="false">Images off</button>
+      <button type="button" data-tg="fonts" data-v="fallback" aria-pressed="false">Gmail fonts (fallback)</button>
+    </div>
+    <nav class="toc" aria-label="Emails" id="toc"></nav>
+  </section>
+  <div id="secs"></div>
+  <p class="foot wrap">Mock Gmail chrome around each email is not ours to design. Sample person: Ada, connected to Claude.</p>
+</main>
+<script src="v2-shared.js"></script>
+<script src="v2-proto.js"></script>
+<script>
+"use strict";
+/* ENGINEERING: links below are the production targets (proposed: engineering to confirm).
+   setup#connect and dashboard?memory=<id> are the deep links in HANDOFF.md. */
+const SETUP = "https://www.lamlab.ai/cognition/setup#connect";
+const DASH = "https://www.lamlab.ai/cognition/dashboard";
+const STARTER = "Save this to Cognitum: keep answers short. Give me the answer first, then one line on why.";
+const ASK = "What do you remember about me?";
+const F = { // merge fields: [sample, fallback, note]
+  first_name: ["Ada", "there", "From the Google account. “Hi there” when missing."],
+  agent: ["Claude", "your AI", "The first AI connected. Coding agents use their name: Claude Code, Codex, Cursor, Gemini CLI."],
+  agent_url: ["https://claude.ai/new?q=…", `${DASH}`, "claude.ai/new?q= or chatgpt.com/?q= with the prompt. Coding agents: the workspace. Prefill is an open question."],
+  first_memory_title: ["Keep answers short", "your first memory", "Title of the first saved memory, cut at 60 characters on a word."],
+  first_memory_id: ["MEM-001", "(none)", "Without it the link opens the workspace’s Memory tab."],
+  email: ["ada.okafor@gmail.com", "(always present)", "The sign-up address, in the footer."],
+};
+const mf = k => `<span class="mf" data-f="${k}" title="{{${k}}} · fallback: ${F[k][1]}" data-s="${Cog.esc(F[k][0])}">{{${k}}}</span>`;
+const p = s => `<p>${s}</p>`;
+const btn = (label, href) => `<a class="btn-e" href="${href}">${label}</a>`;
+const card = () => `<div class="mcard"><span class="art"><img src="data:image/svg+xml;utf8,${encodeURIComponent(Cog.sigil("style", 40).replace('fill="currentColor"', 'fill="#C9B6FF"').replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}" alt="" width="40" height="40"></span><div><small>No. 001 · Style · Saved by ${mf("agent")}</small><b>${mf("first_memory_title")}</b><span>Any chat with ${mf("agent")} can use it.</span></div></div>`;
+const EMAILS = [
+  { id: "welcome", name: "Welcome", subject: "You’re in. Let’s connect your AI", pre: "Pick Claude, ChatGPT or your coding agent. It takes a minute.",
+    when: "Right after sign-up (account_created). If an AI is already connected by then, skip it.", link: ["Connect my AI", SETUP], fields: ["first_name", "email"],
+    body: () => `<h3>Your workspace is ready</h3>${p(`Hi ${mf("first_name")}, I’m Jo. I build Cognitum at LAM Lab, and I’m glad you’re here.`)}${p("Pick Claude, ChatGPT or your coding agent. It takes a minute. After that, tell it what matters and every chat can recall it.")}${btn("Connect my AI", SETUP)}` },
+  { id: "nudge-1", name: "Nudge 1", subject: "Your AI still starts from zero", pre: "Two minutes and Claude or ChatGPT remembers how you work.",
+    when: "1 day after sign-up, no AI connected.", link: ["Finish setup", SETUP], fields: ["first_name", "email"],
+    body: () => `<h3>Your AI still starts from zero</h3>${p(`Hi ${mf("first_name")}, every new chat forgets your projects, your style and the rules you keep repeating.`)}${p("Two minutes and Claude or ChatGPT remembers how you work. No API keys, just sign in and click Allow.")}${btn("Finish setup", SETUP)}` },
+  { id: "nudge-2", name: "Nudge 2", subject: "One click left", pre: "Your workspace is ready. Connect Claude, ChatGPT or Cursor and it starts remembering today.",
+    when: "3 days after sign-up, still no AI connected. Last email if nothing changes.", link: ["Connect my AI", SETUP], fields: ["first_name", "email"],
+    body: () => `<h3>One click left</h3>${p(`Hi ${mf("first_name")}, your workspace is ready. Connect Claude, ChatGPT or Cursor and it starts remembering today.`)}${p("If something got stuck, reply to this email. It comes straight to me.")}${btn("Connect my AI", SETUP)}` },
+  { id: "nudge-3", name: "Nudge 3", subject: "Paste this into {{agent}}", pre: "Your first memory is saved in under a minute.",
+    when: "1 day after first connect (agent_connected), no memory saved yet.", link: ["Open {{agent}}", "{{agent_url}} with the prompt"], fields: ["first_name", "agent", "agent_url", "email"],
+    body: () => `<h3>Paste this into ${mf("agent")}</h3>${p(`Hi ${mf("first_name")}, ${mf("agent")} is connected. Paste this into a new chat and your first memory is saved in under a minute:`)}<div class="prompt">${STARTER}<small>Copy this into a new chat</small></div>${btn(`Open ${mf("agent")}`, "https://claude.ai/new?q=" + encodeURIComponent(STARTER))}` },
+  { id: "nudge-4", name: "Nudge 4", subject: "Ask {{agent}} what it remembers", pre: "Open a new chat and ask: What do you remember about me?",
+    when: "2 days after first memory (first_memory_saved), no recall yet (recall_used).", link: ["Try it now", "{{agent_url}} with “What do you remember about me?”"], fields: ["first_name", "agent", "agent_url", "first_memory_title", "email"],
+    body: () => `<h3>Ask ${mf("agent")} what it remembers</h3>${p(`Hi ${mf("first_name")}, you saved your first memory:`)}${card()}${p(`Open a new chat and ask: <b>What do you remember about me?</b> That’s the moment it clicks.`)}${btn("Try it now", "https://claude.ai/new?q=" + encodeURIComponent(ASK))}` },
+  { id: "nudge-5", name: "Nudge 5", subject: "Your memories are waiting", pre: "Everything you saved is still there.",
+    when: "14 days with no recall or save, at least one memory saved.", link: ["Open my workspace", `${DASH}?memory={{first_memory_id}}`], fields: ["first_name", "agent", "first_memory_title", "first_memory_id", "email"],
+    body: () => `<h3>Your memories are waiting</h3>${p(`Hi ${mf("first_name")}, everything you saved is still there: ${mf("first_memory_title")}.`)}${card()}${p(`Ask ${mf("agent")} about it in any new chat. It remembers.`)}${btn("Open my workspace", DASH + "?memory=MEM-001")}` },
+];
+const subj = s => s.replace("{{agent}}", mf("agent"));
+const email = (e, mode) => `<div class="gm" data-mode="${mode}" role="group" aria-label="${e.name} email in Gmail, ${mode} mode">
+<p class="gm-subj">${subj(e.subject)}</p>
+<div class="gm-from"><span class="gm-av"><img src="brain.png" alt="" width="26" height="22"></span><span><b>Joseph Ayinde · LAM Lab</b> <small>&lt;jo@lamlab.ai&gt; to me</small></span><time>9:41</time></div>
+<div class="em"><div class="em-band"><img src="brain.png" alt="" width="28" height="24">Cognitum</div>
+<div class="em-body">${e.body()}<p class="sig"><b>Jo</b><br>Joseph Ayinde, LAM Lab</p></div>
+<div class="em-foot">You’re getting this because you signed up for Cognitum as ${mf("email")}. Reply and it comes to me. <a href="#">Stop these emails</a> · LAM Lab</div></div></div>`;
+document.getElementById("toc").innerHTML = EMAILS.map(e => `<a href="#${e.id}">${e.name}</a>`).join("");
+document.getElementById("secs").innerHTML = EMAILS.map((e, i) => `<section class="sec wrap" id="${e.id}" aria-labelledby="h-${e.id}">
+<div class="sec-h"><div><p class="cap">Email ${i + 1} of 6</p><h2 id="h-${e.id}">${e.name}</h2></div>
+<dl class="spec"><dt>Subject</dt><dd>${subj(e.subject)}</dd><dt>Preview</dt><dd>${e.pre}</dd><dt>Sends</dt><dd>${e.when} <i>Proposed: engineering to confirm.</i></dd><dt>Button</dt><dd>${e.link[0].replace("{{agent}}", mf("agent"))} → <code>${Cog.esc(e.link[1])}</code></dd></dl></div>
+<div class="panes"><div><p class="cap pane-l">Light mode · 600px</p>${email(e, "light")}</div><div><p class="cap pane-l">Dark mode · 600px</p>${email(e, "dark")}</div></div>
+<table class="mft"><caption class="sr">Merge fields in ${e.name}</caption><thead><tr><th scope="col">Field</th><th scope="col">Sample</th><th scope="col">Fallback</th><th scope="col">Notes</th></tr></thead>
+<tbody>${e.fields.map(k => `<tr><td><code>{{${k}}}</code></td><td>${Cog.esc(F[k][0])}</td><td>${Cog.esc(F[k][1])}</td><td>${F[k][2]}</td></tr>`).join("")}</tbody></table>
+</section>`).join("");
+
+/* view toggles: merge fields, images, fonts */
+function setView(k, v) {
+  const on = document.body.dataset[k] === v && k !== "merge" ? "" : v;
+  document.body.dataset[k] = on;
+  if (k === "merge") document.querySelectorAll(".mf").forEach(el => { el.textContent = on === "sample" ? el.dataset.s : `{{${el.dataset.f}}}`; });
+  document.querySelectorAll(`[data-tg=${k}]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === (on || "marked")));
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-tg]"); if (b) setView(b.dataset.tg, b.dataset.v); });
+function fromHash() {
+  const id = location.hash.slice(1);
+  const v = { "merge-sample": ["merge", "sample"], "merge-marked": ["merge", "marked"], "images-off": ["img", "off"], "fonts-fallback": ["fonts", "fallback"] }[id];
+  if (v) setView(...v);
+  else if (id && document.getElementById(id)) document.getElementById(id).scrollIntoView();
+}
+fromHash();
+if (typeof Proto !== "undefined") Proto.init({ page: "Emails", onPick: fromHash, groups: [
+  ["Jump to", EMAILS.map(e => [e.id, e.name])],
+  ["View", [["merge-marked", "Merge fields marked"], ["merge-sample", "Sample values"], ["images-off", "Images off (toggle)"], ["fonts-fallback", "Gmail fonts (toggle)"]]],
+] });
+</script>
+</body>
+</html>

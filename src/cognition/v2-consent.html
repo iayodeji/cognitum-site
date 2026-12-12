@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Allow access · Cognitum</title>
+<link rel="icon" href="brain.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.3.1/400.css">
+<style>
+/* The consent screen people see after clicking Add (Claude) or Create (ChatGPT), or when a coding agent signs in.
+   Served by the OAuth server, so it is standalone: tokens are copied here from shared.css, sizes are in rem so it holds at 200% zoom.
+   VOICE  one question, three plain lines, two buttons */
+:root{color-scheme:dark;
+ --bg:#211B21;--rail:#1A151A;--raise:#2A222B;--raise2:#342A35;--line:#3b313d;
+ --ink:#F2EBDD;--soft:#C2B5BC;--mute:#A0929C;--dusk:#6E5E6E;--lilac:#C9B6FF;--fade:#E4A09E;--bone:#F2EBDD;
+ --disp:"Bricolage Grotesque Variable","Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+ --sans:"Schibsted Grotesk Variable","Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;
+ --pix:"Silkscreen",ui-monospace,monospace;--out:cubic-bezier(.23,1,.32,1);
+ --notch:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px),0 4px,4px 4px);
+ --notch8:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px),0 8px,4px 8px,4px 4px,8px 4px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--rail)}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--rail);color:var(--ink);font:1.0625rem/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+.btn:focus-visible,.gbtn:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lilac),inset 0 0 0 4px var(--bg)!important}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:center;padding:1.25rem 1rem}
+.mark{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:780 1.25rem/1 var(--disp);letter-spacing:-.03em}
+.mark img{width:1.75rem;image-rendering:pixelated}
+main{display:grid;place-items:start center;padding:1rem 1rem 3rem}
+.box{width:min(100%,32rem);padding:2rem clamp(1.25rem,5vw,2.25rem) 2rem;background:var(--bg);clip-path:var(--notch8);animation:in .4s var(--out) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hs{display:flex;align-items:center;gap:.9rem;max-width:16rem}
+.hs img{width:2.75rem;image-rendering:pixelated;flex:none}
+.dots{flex:1;display:flex;justify-content:space-between}
+.dots i{width:6px;height:6px;background:color-mix(in srgb,var(--lilac) 40%,transparent)}
+.tb{display:inline-grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;background:var(--a);color:var(--bg);font:400 .8rem/1 var(--pix);clip-path:var(--notch)}
+h1{margin:1.5rem 0 0;font:760 clamp(1.75rem,6vw,2.25rem)/1.08 var(--disp);letter-spacing:-.03em;color:var(--ink);text-wrap:balance}
+.lede{margin:.75rem 0 0;font-size:1.125rem;color:var(--soft)}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;margin:1.5rem 0 0;padding:.85rem 1rem;background:var(--raise);clip-path:var(--notch);font-size:.9375rem;color:var(--soft)}
+.who b{color:var(--ink);font-weight:650}
+.who .av{display:grid;place-items:center;width:1.9rem;height:1.9rem;flex:none;background:var(--lilac);color:var(--bg);font-weight:700;border-radius:50%}
+.who .txt{flex:1 1 14rem}
+.who button{padding:0;border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--dusk);text-underline-offset:4px;min-height:2.75rem}
+.perms{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;gap:.9rem}
+.perms li{display:flex;align-items:center;gap:.85rem;font-size:1.0625rem}
+.perms .ic{display:grid;place-items:center;width:2rem;height:2rem;flex:none;background:color-mix(in srgb,var(--lilac) 16%,transparent);color:var(--lilac);clip-path:var(--notch)}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.75rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;flex:1 1 9rem;min-height:3.25rem;padding:0 1.5rem;border:0;background:var(--lilac);color:var(--bg);font:680 1.0625rem/1 var(--sans);text-decoration:none;clip-path:var(--notch);box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--raise2);color:var(--ink);box-shadow:none}
+.fine{margin:1.25rem 0 0;font-size:.875rem;color:var(--mute)}
+.fine a{color:var(--soft)}
+.note{display:flex;gap:.75rem;margin-top:1.5rem;padding:.85rem 1rem;clip-path:var(--notch);background:color-mix(in srgb,var(--fade) 14%,transparent)}
+.note .nm{display:grid;place-items:center;width:1.5rem;height:1.5rem;flex:none;background:var(--fade);color:var(--bg);font:400 .7rem/1 var(--pix);clip-path:var(--notch)}
+.gbtn{justify-content:flex-start;padding-left:.5rem}
+.gbtn .g{display:grid;place-items:center;width:2.4rem;height:2.4rem;background:var(--bone);clip-path:var(--notch)}
+.status{display:flex;align-items:center;gap:.75rem;margin-top:1.5rem;font-weight:650;font-size:1.0625rem}
+.status .okm{display:grid;place-items:center;width:2.1rem;height:2.1rem;flex:none;background:var(--lilac);color:var(--bg);clip-path:var(--notch)}
+.spin{width:.6rem;height:.6rem;background:var(--lilac);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+footer{padding:1rem;text-align:center;font-size:.8125rem;color:var(--mute)}
+footer a{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><span class="mark"><img src="brain.png" alt="" width="28" height="24">Cognitum</span></header>
+<main><section class="box" id="box" aria-live="polite"></section></main>
+<footer>Cognitum by LAM Lab · <a href="https://www.lamlab.ai/privacy">Privacy</a> · <a href="mailto:jo@lamlab.ai">Help</a></footer>
+<script>
+"use strict";
+/* ENGINEERING: fill CLIENT from the OAuth client (client_name), USER from the session, and post Allow/Cancel to the authorize endpoint.
+   Never show a workspace slug: show "{First name}'s workspace" or the name the person chose. */
+const CLIENTS = { claude: ["Claude", "CL", "#E8AE8C"], chatgpt: ["ChatGPT", "GP", "#A9D9C3"], agent: [new URLSearchParams(location.search).get("client") || "Cursor", "CU", "#A9C6EA"] };
+const USER = { first: "Ada", email: "ada.okafor@gmail.com", ws: "Ada’s workspace" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const PX = { // 10×10 pixel icons, same grid as v2-shared.js
+  memory: "..........|.###..###.|#...##...#|#....#...#|.###.#.##.|.....#....|.....#....|..######..|.#......#.|..........",
+  plus: "..........|....#.....|....#.....|....#.....|.#######..|....#.....|....#.....|....#.....|..........|..........",
+  x: "..........|.#......#.|..#....#..|...#..#...|....##....|....##....|...#..#...|..#....#..|.#......#.|..........",
+  check: "..........|........##|.......##.|......##..|#....##...|##..##....|.####.....|..##......|..........|.........." };
+function icon(n, s = 16) {
+  let d = ""; PX[n].split("|").forEach((row, y) => { for (let x = 0; x < row.length;) { if (row[x] !== "#") { x++; continue; } const a = x; while (row[x] === "#") x++; d += `M${a} ${y}h${x - a}v1h-${x - a}z`; } });
+  return `<svg viewBox="0 0 10 10" width="${s}" height="${s}" aria-hidden="true" shape-rendering="crispEdges"><path d="${d}" fill="currentColor"/></svg>`;
+}
+const G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>`;
+
+let client = "claude", state = "ask"; // ask | signed-out | done | cancelled | expired
+const hs = () => { const [, sh, c] = CLIENTS[client]; return `<div class="hs" aria-hidden="true"><span class="tb" style="--a:${c}">${sh}</span><span class="dots">${"<i></i>".repeat(7)}</span><img src="brain.png" alt=""></div>`; };
+function render() {
+  const n = esc(CLIENTS[client][0]);
+  const V = {
+    ask: `${hs()}<h1 id="h">${n} would like to use your Cognitum memory.</h1>
+<p class="lede">It can recall your memories and save the ones you ask for.</p>
+<div class="who"><span class="av" aria-hidden="true">${USER.first[0]}</span><span class="txt">Signed in as <b>${esc(USER.email)}</b> · ${esc(USER.ws)}</span><button type="button" data-do="switch">Not you? Switch account</button></div>
+<ul class="perms" aria-label="What ${n} can do">
+ <li><span class="ic">${icon("memory")}</span>See your memories and skills</li>
+ <li><span class="ic">${icon("plus")}</span>Save new ones when you ask</li>
+ <li><span class="ic">${icon("x")}</span>You can disconnect any time from your workspace</li>
+</ul>
+<div class="acts"><button class="btn" type="button" data-do="allow">Allow</button><button class="btn ghost" type="button" data-do="cancel">Cancel</button></div>`,
+    "signed-out": `${hs()}<h1 id="h">Sign in to connect ${n} to Cognitum.</h1>
+<p class="lede">Then you can choose to let ${n} use your memory.</p>
+<div class="acts"><button class="btn gbtn" type="button" data-do="google"><span class="g">${G}</span>Continue with Google</button></div>
+<p class="fine">New here? This creates your free Cognitum account. No card needed. <a href="v2-setup.html#email">Use email instead</a></p>`,
+    done: `${hs()}<h1 id="h">Done. Going back to ${n}…</h1>
+<p class="status" role="status"><span class="okm">${icon("check", 18)}</span>${n} can now use your memory.</p>
+<p class="fine">Not moving? <a href="#">Go back to ${n}</a></p>`,
+    cancelled: `${hs()}<h1 id="h">Cancelled. Nothing was shared.</h1>
+<p class="status" role="status"><span class="spin" aria-hidden="true"></span>Going back to ${n}…</p>`,
+    expired: `<h1 id="h">This link has expired. Start again from ${n}.</h1>
+<div class="note" role="alert"><span class="nm">!</span><span>Sign-in links only work for a few minutes, and only once. Nothing was shared.</span></div>
+<p class="fine">Still stuck? <a href="mailto:jo@lamlab.ai">Get help</a></p>`,
+  };
+  document.getElementById("box").innerHTML = V[state];
+  document.title = (state === "expired" ? "Link expired" : state === "signed-out" ? "Sign in" : "Allow access") + " · Cognitum";
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-do]"); if (!b) return;
+  const d = b.dataset.do;
+  if (d === "allow") { state = "done"; render(); } // then redirect to the client's redirect_uri after ~1.2 s
+  if (d === "cancel") { state = "cancelled"; render(); }
+  if (d === "google" || d === "switch") { state = "ask"; render(); } // ENGINEERING: Google OAuth, then back here
+});
+function fromHash() {
+  const m = location.hash.slice(1).match(/^(claude|chatgpt|agent)?-?(signed-out|done|cancelled|expired)?$/) || [];
+  client = m[1] || "claude"; state = m[2] || "ask";
+  render();
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+<script src="v2-proto.js"></script>
+<script>
+if (typeof Proto !== "undefined") Proto.init({ page: "Consent", onPick: () => fromHash(), groups: [
+  ["Variants", [["claude", "Claude"], ["chatgpt", "ChatGPT"], ["agent", "Coding agent (Cursor)"], ["claude-signed-out", "Signed out"], ["claude-expired", "Expired link"]]],
+  ["After a click", [["claude-done", "Allowed"], ["claude-cancelled", "Cancelled"], ["chatgpt-done", "Allowed (ChatGPT)"]]],
+] });
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Workspace · Cognitum</title>
+<title>Your workspace · Cognitum</title>
 <link rel="icon" href="brain.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -36,7 +36,7 @@ button{cursor:pointer}
 kbd{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;font:500 11px/1 var(--mono);color:var(--soft);background:var(--raise2);clip-path:var(--notch)}
 .num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
-/* title bar: brand, the repository you're in, where you are */
+/* title bar: brand, the workspace you're in, where you are */
 .top{position:sticky;top:0;z-index:25;display:flex;align-items:center;gap:14px;height:var(--top);padding:0 14px;background:var(--rail);box-shadow:0 1px 0 var(--line)}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;font:760 17px/1 var(--disp);letter-spacing:-.02em;padding-right:6px}
 .brand img{width:22px;image-rendering:pixelated}
@@ -419,14 +419,14 @@ dialog[open] .vw{animation:pick .35s var(--out)}
 @media(max-width:820px){.slist{grid-template-columns:1fr}}
 .miles .pbar{height:40px}
 .miles .pbar .r{display:flex}
-.mlist{list-style:none;margin:0;padding:4px 16px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px}
+.mlist{list-style:none;margin:0;padding:4px 16px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 20px}
 .mlist li{display:flex;align-items:flex-start;gap:10px}
 .mlist .mk{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;font:400 11px/1 var(--pix);color:var(--mute);background:var(--raise2);clip-path:var(--notch)}
 .mlist [data-done=true] .mk{background:color-mix(in srgb,var(--lilac) 18%,transparent);color:var(--lilac)}
 .mlist b{display:block;font-weight:650;font-size:14px;line-height:1.3}
 .mlist small{display:block;font-size:12.5px;color:var(--mute)}
 .mlist li:not([data-done=true]) b{color:var(--soft)}
-@media(max-width:1000px){.mlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.mlist{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.mlist{grid-template-columns:1fr}}
 
 .since,.miles{margin-top:14px;text-align:left}
@@ -443,6 +443,69 @@ html{scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
 @media (max-width:760px){#v-memory .stage{height:max(240px,calc(100dvh - var(--top) - var(--foot) - 360px))}}
 .repo-add{margin:4px 0 0;padding:9px 10px;border-top:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--soft);white-space:normal}
 .repo:has(.repo-add) .repo-menu{min-width:300px}
+
+/* v2: new-user workspace, menu, sheets, empty / loading / error states */
+.repo-menu{min-width:280px}
+.repo-menu .mh{padding:9px 10px 7px;font:400 10px/1 var(--pix);color:var(--mute)}
+.repo-menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.repo-menu a{display:flex;align-items:center;gap:10px;padding:9px 10px;font:600 13px/1 var(--sans);text-decoration:none}
+.repo-menu a:hover{background:color-mix(in srgb,var(--lilac) 14%,transparent)}
+.repo-menu button{font-family:var(--sans)}
+.repo-btn{font-family:var(--sans)}
+.rail-foot button{display:flex;align-items:center;gap:9px;padding:7px 10px;border:0;background:none;text-align:left;color:var(--soft);font-size:13px;clip-path:var(--notch)}
+.rail-foot button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#welcomeMem>*{margin:0 0 18px}
+a.btn{text-decoration:none}
+.since .x,.miles .x{order:3;display:grid;place-items:center;width:28px;height:28px;margin-right:-8px;border:0;background:none;color:var(--mute)}
+.since .x:hover,.miles .x:hover{color:var(--ink)}
+.slist .none{color:var(--mute)}
+.mlist .go{margin-top:6px}
+.mlist .go .btn{min-height:30px;font-size:12px}
+.nextl{list-style:none;margin:0;padding:4px 16px 16px;display:flex;flex-wrap:wrap;gap:10px}
+.nextl li{flex:1 1 280px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;background:var(--raise);clip-path:var(--notch)}
+.nextl b{font-weight:650;font-size:14px}
+.nextl q{color:var(--ink)}
+.nextl small{display:block;font-size:12.5px;color:var(--mute)}
+.cwrap{display:grid;gap:6px;align-content:start}
+.firstlab{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;font:400 10px/1 var(--pix);color:var(--bg);background:var(--lilac);clip-path:var(--notch)}
+.card.flash{animation:flash 1s var(--out) 3}
+@keyframes flash{0%,100%{filter:none}40%{filter:brightness(1.5) drop-shadow(0 0 0 var(--lilac))}}
+.cwrap.flash{outline:2px solid var(--lilac);outline-offset:4px;transition:outline-color 1s ease}
+.cwrap.flash.off{outline-color:transparent}
+.estate{display:grid;justify-items:start;gap:10px;margin-top:22px;padding:26px 24px;background:var(--panel);clip-path:var(--notch8);box-shadow:inset 0 0 0 1px var(--line)}
+.estate img{width:40px;image-rendering:pixelated;opacity:.9}
+.estate h2{margin:0;font:700 18px/1.25 var(--sans)}
+.estate p{margin:0;max-width:56ch;color:var(--soft);font-size:14px}
+.estate q{color:var(--ink)}
+.estate .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.vstate{display:grid;gap:14px}
+.sk{background:linear-gradient(90deg,var(--panel) 0,var(--raise2) 40%,var(--panel) 80%) 0 0/300% 100%;clip-path:var(--notch8);animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-150% 0}}
+.sk.h{height:30px;width:220px}.sk.p{height:96px}.sk.row{height:220px;display:block}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:14px}
+.skgrid .sk{aspect-ratio:5/7}
+.err{display:grid;justify-items:start;gap:12px;max-width:520px;margin:12vh auto 0;padding:28px;background:var(--panel);clip-path:var(--notch8);box-shadow:inset 0 0 0 1px var(--line)}
+.err h1{margin:0;font:720 26px/1.1 var(--disp);letter-spacing:-.02em}
+.err p{margin:0;color:var(--soft);font-size:15px}
+.err .acts{display:flex;gap:8px}
+dialog#sheet{width:min(560px,calc(100vw - 24px))}
+.sheet{position:relative;display:grid;gap:16px;padding:22px;background:var(--panel);clip-path:var(--notch8);box-shadow:inset 0 0 0 1px var(--line2)}
+.sheet h2{margin:0;padding-right:40px;font:720 22px/1.1 var(--disp);letter-spacing:-.02em}
+.sheet>p{margin:0;color:var(--soft)}
+.sheet .field{display:grid;gap:6px;font-size:13px;color:var(--soft);font-weight:600}
+.sheet input{padding:10px 12px;border:0;background:var(--bg);color:var(--ink);font-size:15px;clip-path:var(--notch);box-shadow:inset 0 0 0 1px var(--line);outline:none}
+.sheet input:focus{box-shadow:inset 0 0 0 1px var(--lilac)}
+.sheet input[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--fade)}
+.sheet .ferr{margin:0;color:var(--fade);font-size:13px}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:8px}
+.ais{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ais li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;background:var(--raise);clip-path:var(--notch)}
+.ais .agent{min-width:34px;height:26px;font-size:10px}
+.ais b{display:block;font-weight:650}
+.ais small{display:block;font-size:12.5px;color:var(--mute)}
+.ais .confirm{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--soft)}
+.ev .who-ai{font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
 </style>
 </head>
 <body>
@@ -450,11 +513,11 @@ html{scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
 <header class="top">
  <a class="brand" href="v2-landing.html" target="_top"><img src="brain.png" alt="" width="22" height="19"><span>Cognitum</span></a>
  <div class="repo">
-  <button class="repo-btn" id="repoBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="repoMenu"><span data-i="repo" data-s="16"></span><span id="repoName"></span><span data-i="down" data-s="14"></span></button>
-  <div class="repo-menu" id="repoMenu" role="listbox" aria-label="Repository" hidden></div>
+  <button class="repo-btn" id="repoBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="repoMenu"><span data-i="home" data-s="16"></span><span id="repoName"></span><span data-i="down" data-s="14"></span></button>
+  <div class="repo-menu" id="repoMenu" role="menu" aria-label="Workspace" hidden></div>
  </div>
  <div class="crumb" id="crumb"></div>
- <div class="end"><span class="tag"><i></i>Sample data</span><a href="v2-setup.html" target="_top"><span data-i="plus" data-s="14"></span>Connect agents</a></div>
+ <div class="end"><span class="tag" id="sampleTag" hidden><i></i>Sample data</span><a href="v2-setup.html#connect" target="_top"><span data-i="plus" data-s="14"></span>Connect another AI</a></div>
 </header>
 <div class="shell">
  <aside class="rail" id="rail" aria-label="Workspace">
@@ -467,34 +530,27 @@ html{scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
   </nav>
   <section class="recent" aria-labelledby="recentH"><h2 class="cap" id="recentH">Recent questions</h2><div id="threads"></div></section>
   <div class="rail-foot">
-   <a href="v2-setup.html" target="_top"><span data-i="plus" data-s="16"></span>Connect your agents</a>
+   <button type="button" data-sheet="ais"><span data-i="plus" data-s="16"></span>Connected AIs</button>
+   <a href="v2-setup.html#connect" target="_top"><span data-i="plus" data-s="16"></span>Connect another AI</a>
    <a href="v2-landing.html" target="_top"><span data-i="home" data-s="16"></span>Back to website</a>
   </div>
  </aside>
 
  <main id="main" tabindex="-1">
+  <section class="view vstate" id="v-state" hidden></section>
+
   <section class="view ask landing" id="v-ask" aria-label="Ask">
    <div class="land" id="land">
     <h1 id="askH">Ask <span id="askRepo"></span></h1>
-    <p class="sub">Answers come only from this repository’s approved memory, with the records behind each one.</p>
+    <p class="sub">Answers come only from this workspace’s approved memory, with the records behind each one.</p>
     <div class="glance" id="glance"></div>
-    <section class="panel since" aria-labelledby="sl">
-     <div class="pbar" id="sl"><span>Since your last visit</span><span class="r"><span class="tag ex"><i></i>Example data</span></span></div>
-     <ul class="slist">
-      <li><span class="tb" style="--a:#E8AE8C">CC</span><span>Claude Code used 3 of your memories</span></li>
-      <li><span class="si">+</span><span><button class="lk" type="button" data-open="MEM-072">1 new memory is waiting for you</button></span></li>
-      <li><span class="tb" style="--a:#A9C6EA">CU</span><span>Cursor used a shared memory in design&#8209;system</span></li>
-     </ul>
-    </section>
-    <section class="panel miles" aria-labelledby="ms">
-     <div class="pbar" id="ms"><span>Getting started</span><span class="n" id="milesN"></span><span class="r"><span class="tag ex"><i></i>Example data</span></span></div>
-     <ol class="mlist" id="mlist"></ol>
-    </section>
+    <div id="welcomeAsk"></div>
+    <p class="empty" id="askEmpty" hidden></p>
    </div>
    <div class="convo" id="convo" aria-live="polite"></div>
    <form class="composer" id="askForm">
-    <label class="sr" for="q">Ask this repository’s memory</label>
-    <div class="box"><span data-i="ask" data-s="16"></span><textarea id="q" rows="1" maxlength="400" placeholder="Ask about a rule or a skill" enterkeyhint="send"></textarea><button class="btn" type="submit">Ask<span data-i="send" data-s="16"></span></button></div>
+    <label class="sr" for="q">Ask this workspace’s memory</label>
+    <div class="box"><span data-i="ask" data-s="16"></span><textarea id="q" rows="1" maxlength="400" placeholder="Ask about a memory or a skill" enterkeyhint="send"></textarea><button class="btn" type="submit">Ask<span data-i="send" data-s="16"></span></button></div>
     <div class="cmeta"><span id="cmetaRepo"></span><span>Enter to ask · Shift Enter for a new line</span></div>
     <div class="prompts" id="prompts"></div>
     <div class="mrecent" id="mrecentWrap"><h2 class="cap">Recent questions</h2><div id="mthreads"></div></div>
@@ -502,36 +558,39 @@ html{scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
   </section>
 
   <section class="view" id="v-memory" aria-labelledby="memH" hidden>
-   <header class="vhead"><div><h1 id="memH">Memory</h1><p>What your agents learned here, what you approved, and what you dropped.</p></div></header>
-   <section class="panel garden" id="gardenBox" aria-label="Memory map">
+   <header class="vhead"><div><h1 id="memH">Memory</h1><p>What your AIs saved, what you kept, and what you dropped.</p></div>
+    <div class="seg" role="group" aria-label="View"><button type="button" data-mview="records" aria-pressed="true"><span data-i="cards" data-s="14"></span>Records</button><button type="button" data-mview="map" aria-pressed="false"><span data-i="activity" data-s="14"></span>Map</button></div></header>
+   <div id="welcomeMem"></div>
+   <section class="panel garden" id="gardenBox" aria-label="Memory map" hidden>
     <div class="pbar"><span>Memory map</span><span class="r">Drag to rotate · select a node to open it</span></div>
     <div class="stage"><canvas id="garden" tabindex="0" role="img"></canvas>
      <div class="legend" id="legend" role="group" aria-label="Show in the map"></div></div>
     <div class="gfoot"><p class="say" id="say" aria-live="polite"></p>
      <div class="time"><button class="play" id="play" type="button" aria-label="Replay how it grew"></button><label class="sr" for="when">Memory on this day</label><input type="range" id="when" min="0" max="100" step="1"><output id="whenOut" for="when"></output></div></div>
    </section>
-   <div class="coll">
+   <p class="empty" id="mapEmpty" hidden>Your map grows as your AIs save memories. It’s worth a look once you have a few more.</p>
+   <div class="coll" id="coll">
     <div class="chead"><div><h2>Records</h2><div class="bar" id="memBar" aria-hidden="true"></div><div class="bar-k" id="memKey"></div></div>
-     <div class="tools"><label class="find"><span data-i="search" data-s="16"></span><span class="sr">Find a memory</span><input id="memFind" type="search" placeholder="Find by id, title or topic" autocomplete="off"></label>
+     <div class="tools"><label class="find"><span data-i="search" data-s="16"></span><span class="sr">Find a memory</span><input id="memFind" type="search" placeholder="Find by number, title or topic" autocomplete="off"></label>
       <div class="seg" role="group" aria-label="Layout"><button type="button" data-layout="cards" aria-pressed="true"><span data-i="cards" data-s="14"></span>Cards</button><button type="button" data-layout="list" aria-pressed="false"><span data-i="list" data-s="14"></span>List</button></div></div></div>
     <div id="memShelves"></div>
    </div>
   </section>
 
   <section class="view" id="v-skills" aria-labelledby="sklH" hidden>
-   <header class="vhead"><div><h1 id="sklH">Skills</h1><p>Step-by-step routines any agent in this repository can run.</p></div></header>
-   <div class="chead"><div><div class="bar" id="sklBar" aria-hidden="true"></div><div class="bar-k" id="sklKey"></div></div>
-    <div class="tools"><label class="find"><span data-i="search" data-s="16"></span><span class="sr">Find a skill</span><input id="sklFind" type="search" placeholder="Find by id, title or topic" autocomplete="off"></label>
+   <header class="vhead"><div><h1 id="sklH">Skills</h1><p>Step-by-step routines any AI in this workspace can run.</p></div></header>
+   <div class="chead" id="sklHead"><div><div class="bar" id="sklBar" aria-hidden="true"></div><div class="bar-k" id="sklKey"></div></div>
+    <div class="tools"><label class="find"><span data-i="search" data-s="16"></span><span class="sr">Find a skill</span><input id="sklFind" type="search" placeholder="Find by number, title or topic" autocomplete="off"></label>
      <div class="seg" role="group" aria-label="Layout"><button type="button" data-layout="cards" aria-pressed="true"><span data-i="cards" data-s="14"></span>Cards</button><button type="button" data-layout="list" aria-pressed="false"><span data-i="list" data-s="14"></span>List</button></div></div></div>
    <div id="sklShelves"></div>
   </section>
 
   <section class="view" id="v-activity" aria-labelledby="actH" hidden>
-   <header class="vhead"><div><h1 id="actH">Activity</h1></div><span class="live"><i></i>Live sample</span></header>
+   <header class="vhead"><div><h1 id="actH">Activity</h1></div><span class="live" id="liveTag"><i></i>Live</span></header>
    <p class="sum" id="sum"></p>
-   <section class="panel" aria-label="Uses per day"><div class="pbar"><span>Uses per day</span><span class="r">Select a day to filter</span></div><div class="heat" id="heat"></div></section>
+   <section class="panel" id="heatP" aria-label="Uses per day"><div class="pbar"><span>Uses per day</span><span class="r">Select a day to filter</span></div><div class="heat" id="heat"></div></section>
    <section class="panel logp" aria-label="Event log"><div class="pbar"><span>Event log</span></div>
-    <div class="afil" id="afil" role="group" aria-label="Filter by agent"></div>
+    <div class="afil" id="afil" role="group" aria-label="Filter by AI"></div>
     <ol class="feed" id="feed"></ol>
     <button class="btn ghost more" id="more" type="button">Show older</button></section>
   </section>
@@ -547,9 +606,11 @@ html{scroll-padding-top:var(--top);scroll-padding-bottom:var(--foot)}
 </nav>
 
 <dialog id="viewer" aria-labelledby="vTitle"><div class="vw" id="vw"></div></dialog>
+<dialog id="sheet" aria-labelledby="sheetH"><div class="sheet" id="sheetBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="v2-shared.js"></script>
+<script src="v2-proto.js"></script>
 <script src="v2-workspace.js"></script>
 </body>
 </html>

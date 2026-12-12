@@ -17,7 +17,10 @@ const Cog = (() => {
     cx: { name: "Codex", short: "CX", color: "#F2EBDD" },
     cu: { name: "Cursor", short: "CU", color: "#A9C6EA" },
     gm: { name: "Gemini CLI", short: "GE", color: "#D9CB8C" },
+    cl: { name: "Claude", short: "CL", color: "#E8AE8C" },
+    gp: { name: "ChatGPT", short: "GP", color: "#A9D9C3" },
     team: { name: "Team review", short: "TM", color: "#C9B6FF" },
+    ot: { name: "Coding agent", short: ">_", color: "#A9C6EA" },
   };
   const STATES = {
     learning: { label: "Waiting", verb: "Approve or drop it", color: "#F2EBDD" },
@@ -26,14 +29,14 @@ const Cog = (() => {
     forgotten: { label: "Dropped", verb: "Dropped on purpose", color: "#FF8A3D" },
   };
 
-  /* Sample workspace. Every record is illustrative. */
+  /* Sample team workspaces ("Established team" in Prototype controls). Every record is illustrative. */
   const REPOS = {
     checkout: {
-      name: "checkout-service",
+      name: "Payments team",
       prompts: ["Why did Codex run the tests?", "How do we handle refunds?", "What needs a review?", "What did we drop?"],
       records: [
-        { id: "MEM-042", kind: "memory", title: "Run tests before every commit", topic: "tests", from: "cc", learned: "11-20", approved: "11-20", terms: "test|commit|suite|pnpm", shared: ["checkout-service", "design-system"],
-          rule: "Run the checkout-service test suite before every commit. If it fails, stop and report the failure instead of committing.",
+        { id: "MEM-042", kind: "memory", title: "Run tests before every commit", topic: "tests", from: "cc", learned: "11-20", approved: "11-20", terms: "test|commit|suite|pnpm", shared: ["Payments team", "Design team"],
+          rule: "Run the test suite before every commit. If it fails, stop and report the failure instead of committing.",
           origin: "You told Claude Code: “Don’t commit before pnpm test passes.”",
           recalls: "cx:11-22 cu:11-24 cx:11-27 cc:11-29 cx:12-01 gm:12-02 cx:12-03 cu:12-04 cc:12-05 cx:12-06 cx:12-07 cu:12-08 cx:12-08", related: ["SKL-008", "MEM-060"] },
         { id: "MEM-051", kind: "memory", title: "Keep refunds idempotent", topic: "payments", from: "team", learned: "11-24", approved: "11-24", terms: "refund|idempoten|retr",
@@ -73,7 +76,7 @@ const Cog = (() => {
           rule: "Retry a failed payment call at most 3 times, waiting 1, 2, then 4 seconds. Then stop and surface the error.",
           origin: "Codex made the same retry fix in three sessions this week." },
         { id: "MEM-072", kind: "memory", title: "Use pnpm, not npm", topic: "conventions", from: "cc", learned: "12-09", terms: "pnpm|npm|install|package|ci",
-          rule: "This repository installs packages with pnpm. Use pnpm in every command, including CI.",
+          rule: "This project installs packages with pnpm. Use pnpm in every command, including CI.",
           origin: "Claude Code fixed a CI install that ran npm ci. There is no package-lock.json here." },
         { id: "MEM-070", kind: "memory", title: "Log order IDs, never card numbers", topic: "security", from: "cc", learned: "12-09", terms: "log|card|pii|order id",
           rule: "Logs may include order IDs. They never include card numbers, not even the last four digits.",
@@ -98,7 +101,7 @@ const Cog = (() => {
       ],
     },
     design: {
-      name: "design-system",
+      name: "Design team",
       prompts: ["Which spacing rule did Cursor use?", "What did we decide about colour?", "What needs a review?", "What did we drop?"],
       records: [
         { id: "MEM-113", kind: "memory", title: "Use semantic spacing tokens", topic: "spacing", from: "cu", learned: "11-22", approved: "11-22", terms: "spac|token|pixel|px|gap|margin",
@@ -157,22 +160,27 @@ const Cog = (() => {
   }
   Object.values(REPOS).forEach(repo => repo.records.forEach(prep));
 
-  function stateAt(r, t = NOW) {
+  /* A user's own records (live: true) carry real timestamps, so they are read against the real clock. */
+  const nowFor = r => r.live ? Math.max(NOW, Date.now()) : NOW;
+  function stateAt(r, t = nowFor(r)) {
     if (t < r.t.learned) return null;
     if (r.t.forgot && t >= r.t.forgot) return "forgotten";
     if (r.t.faded && t >= r.t.faded) return "fading";
     if (r.t.approved && t >= r.t.approved) return "upheld";
     return "learning";
   }
-  const recallsAt = (r, t = NOW) => r.recallList.filter(x => x.t <= t).length;
+  const recallsAt = (r, t = nowFor(r)) => r.recallList.filter(x => x.t <= t).length;
   const tier = r => { const n = recallsAt(r); return stateAt(r) === "learning" ? 1 : n >= 10 ? 4 : n >= 5 ? 3 : n >= 1 ? 2 : 1; };
   const TIER_NAME = ["", "Fresh", "Kept", "Trusted", "Core"];
 
   function events(records) {
     const ev = [];
     for (const r of records) {
-      ev.push({ t: r.t.learned, kind: "learned", r, agent: r.from });
-      if (r.t.approved) ev.push({ t: r.t.approved, kind: "approved", r, agent: "team", you: !!r.you?.approved });
+      if (r.live) ev.push({ t: r.t.approved, kind: "saved", r, agent: r.from }); // saved in chat = approved
+      else {
+        ev.push({ t: r.t.learned, kind: "learned", r, agent: r.from });
+        if (r.t.approved) ev.push({ t: r.t.approved, kind: "approved", r, agent: "team", you: !!r.you?.approved });
+      }
       for (const x of r.recallList) ev.push({ t: x.t, kind: "recalled", r, agent: x.agent });
       if (r.t.faded) ev.push({ t: r.t.faded, kind: "faded", r, agent: "team" });
       if (r.t.kept) ev.push({ t: r.t.kept, kind: "kept", r, agent: "team", you: true });
@@ -181,9 +189,12 @@ const Cog = (() => {
     return ev.sort((a, b) => a.t - b.t);
   }
   function sentence(ev) {
-    const name = AGENTS[ev.agent].name, q = `<b>${esc(ev.r.title)}</b>`;
+    const name = AGENTS[ev.agent].name;
+    if (ev.kind === "connected") return `${name} connected to your workspace`;
+    const q = `<b>${esc(ev.r.title)}</b>`;
     return {
       learned: ev.agent === "team" ? `The team agreed ${q}` : `${name} learned ${q}`,
+      saved: `${name} saved ${q}`,
       approved: ev.you ? `You approved ${q}` : `A maintainer approved ${q}`,
       recalled: `${name} recalled ${q}`,
       faded: `${q} needs a check`,
@@ -227,6 +238,8 @@ const Cog = (() => {
     icons: ".....##.....|.....##.....|....####....|############|.##########.|..########..|...######...|..###..###..|..##....##..|.#........#.|............|............",
     tokens: "............|.####.......|.#..#####...|.#..#...####|.#..#...#..#|.####...#..#|.#..#####..#|.#..#...#..#|.####...####|.#..#.......|.####.......|............",
   };
+  /* plain-word topics for a person's own memories, drawn with the existing sigils */
+  Object.assign(SIGILS, { project: SIGILS.ops, style: SIGILS.conventions, rules: SIGILS.tests, work: SIGILS.tokens, notes: SIGILS.conventions });
   function pathOf(grid) {
     let d = "";
     grid.split("|").forEach((row, y) => {
@@ -251,17 +264,17 @@ const Cog = (() => {
     const st = stateAt(r), n = recallsAt(r), tr = tier(r), agents = [...new Set(r.recallList.map(x => x.agent))];
     const num = r.id.split("-")[1];
     const pips = [1, 2, 3, 4].map(i => `<i class="${i <= tr ? "on" : ""}"></i>`).join("");
-    const since = { learning: "Proposed " + fmt(r.t.learned), upheld: "Since " + fmt(r.t.approved), fading: "Check since " + fmt(r.t.faded), forgotten: "Dropped " + fmt(r.t.forgot) }[st];
+    const since = { learning: "Proposed " + fmt(r.t.learned), upheld: (r.live ? "Saved " : "Since ") + fmt(r.t.approved), fading: "Check since " + fmt(r.t.faded), forgotten: "Dropped " + fmt(r.t.forgot) }[st];
     const body = r.kind === "skill"
       ? `<span class="c-steps">${r.steps.map((s, i) => `<span><em>${i + 1}</em>${esc(s)}</span>`).join("")}</span>`
       : `<span class="c-stat"><span>${n ? `<b>${n}</b> use${n === 1 ? "" : "s"}` : "Not used yet"}</span><span class="c-agents">${agents.map(a => agentBadge(a)).join("")}</span></span>`;
-    return `<${tag} class="card s-${st} k-${r.kind} t${tr}" data-id="${r.id}" ${tag === "button" ? 'type="button"' : ""} style="--c:${STATES[st].color}" aria-label="${esc(r.title)}, ${STATES[st].label}${n ? ", " + n + " recalls" : ""}">
+    return `<${tag} class="card s-${st} k-${r.kind} t${tr}" data-id="${r.id}" ${tag === "button" ? 'type="button"' : ""} style="--c:${STATES[st].color}" aria-label="${esc(r.title)}, ${r.live && st === "upheld" ? "Saved" : STATES[st].label}${n ? ", " + n + " recalls" : ""}">
 <span class="c-in">
 <span class="c-top"><span class="c-no">${r.kind === "skill" ? "Skill" : "No."} ${num}</span><span class="c-tier" title="${TIER_NAME[tr]}">${pips}</span></span>
 <span class="c-art">${sigil(r.topic, r.kind === "skill" ? 36 : 48)}<span class="c-topic">${esc(r.topic)}</span></span>
 <span class="c-title">${esc(r.title)}</span>${r.shared ? `<span class="c-shared"><i></i>Shared with ${r.shared.map(esc).join(", ")}</span>` : ""}
 ${body}
-<span class="c-foot"><span class="c-state">${STATES[st].label}</span><span>${since}</span></span>
+<span class="c-foot"><span class="c-state">${r.live && st === "upheld" ? "Saved" : STATES[st].label}</span><span>${since}</span></span>
 </span>${st === "forgotten" ? '<span class="c-tape" aria-hidden="true">dropped</span>' : ""}${tr === 4 ? '<span class="c-foil" aria-hidden="true"></span>' : ""}</${tag}>`;
   }
   function tilt(root) {

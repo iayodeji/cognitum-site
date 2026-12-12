@@ -58,3 +58,7 @@
 .sealed::after{content:"";position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 90deg at 2px 2px,transparent 75%,rgba(242,235,221,.35) 0) 0 0/4px 4px;-webkit-mask:linear-gradient(105deg,transparent 30%,#000 30%,#000 38%,transparent 38%);mask:linear-gradient(105deg,transparent 30%,#000 30%,#000 38%,transparent 38%);animation:shine 4.5s linear infinite}
 @keyframes shine{0%{transform:translateX(-70%)}55%,100%{transform:translateX(90%)}}
 
+/* focus on notched controls: clip-path cuts off an outline, so the ring goes inside (lilac, then plum) */
+:is(.btn,.gbtn,.chip,.tool,.cpy,.cbtn,.atabs2 button,.msteps button,.mtabs button,.new,.mini,.tab,.repo-btn,.rail-foot a,.rail-foot button,.recent button,.mrecent button,.seg button,.play,.mem,.codein,.sheet input):focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lilac),inset 0 0 0 4px var(--bg)!important}
+.card:focus-visible{outline:none}.card:focus-visible .c-in{box-shadow:inset 0 0 0 3px var(--lilac),inset 0 0 0 5px var(--bg)!important}
+.box:focus-within,.find:focus-within{box-shadow:inset 0 0 0 2px var(--lilac)!important}
