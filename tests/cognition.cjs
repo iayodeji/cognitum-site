@@ -1,4 +1,4 @@
-// Opens the /cognition website, the setup page and every workspace view (both iterations) at phone, tablet and desktop sizes,
+// Opens the /cognition website, the setup page, every workspace view (both iterations) and the v2 design screens at phone, tablet and desktop sizes,
 // with motion on and off. Fails on script errors or anything that makes the page scroll sideways.
 const { chromium } = require('playwright');
 const path = require('node:path');
@@ -7,6 +7,10 @@ const DIR = 'file://' + path.resolve(__dirname, '../dist/cognition') + '/';
 const SIZES = [[320, 568], [360, 780], [390, 844], [820, 1180], [1024, 768], [1440, 900]];
 const VIEWS = ['conversation', 'memory', 'skills', 'activity'];
 const PAGES = ['index.html', 'setup.html', ...VIEWS.flatMap(v => [`workspace.html?view=${v}`, `workspace.html?view=${v}&repo=design`, `workspace-2.html?view=${v}`])];
+// v2 design screens: one key state per page (scripts/handoff.mjs builds v2-handoff.html from HANDOFF.md).
+const V2 = ['v2-landing.html', 'v2-setup.html', 'v2-setup.html#connect-chatgpt', 'v2-setup.html#memory', 'v2-setup.html#done', 'v2-consent.html#claude',
+  'v2-workspace.html#new-1', 'v2-workspace.html#tab-activity', 'v2-cards.html', 'v2-emails.html', 'v2-handoff.html'];
+PAGES.push(...V2);
 
 (async () => {
   const browser = await chromium.launch();

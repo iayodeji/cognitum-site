@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Set up Cognitum: connect once, every AI remembers</title>
-<meta name="description" content="Connect Cognitum to Claude or ChatGPT with one sign-in. Nothing to install. Then save your first memory with one prompt.">
+<title>Set up Cognitum: sign in, connect your AI, save your first memory</title>
+<meta name="description" content="Sign in with Google, connect Claude, ChatGPT or your coding agent, and save your first memory. About two minutes. No API keys.">
 <link rel="icon" href="brain.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.1/standard.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/schibsted-grotesk@5.3.1/wght.css">
@@ -77,8 +77,6 @@ h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height
 .track [data-state=todo]{opacity:.55}
 .track [data-state=now] em{background:var(--lilac);color:var(--bg)}
 .track [data-state=done] em{background:color-mix(in srgb,var(--lilac) 18%,transparent);color:var(--lilac)}
-.trouble{margin:26px 0 0;font-size:15px;color:var(--mute)}
-.trouble .link{font-size:15px;min-height:0;color:var(--ink)}
 
 .stage{position:relative;min-height:560px;padding:30px clamp(22px,3vw,40px) 34px;background:var(--raise);clip-path:var(--notch8);display:flex;flex-direction:column}
 .stage>*{animation:in .45s var(--out) both}
@@ -229,21 +227,6 @@ h1,h2{font-family:var(--disp);font-weight:760;letter-spacing:-.035em;line-height
 .hi::after{content:attr(data-do);position:absolute;right:-2px;top:-9px;padding:3px 5px;font:400 8px/1 var(--pix);color:var(--bg);background:var(--lilac)}
 @keyframes hi{0%,100%{box-shadow:0 0 0 2px var(--lilac)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--lilac) 45%,transparent)}}
 
-/* terminal */
-.term{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:start}
-.atabs{display:flex;flex-wrap:wrap;gap:6px}
-.tty{margin-top:14px;background:#151116;clip-path:var(--notch8);box-shadow:inset 0 0 0 1px var(--line)}
-.tty pre{margin:0;padding:18px 20px 20px;font:450 14px/1.75 var(--mono);color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
-.tty .p{color:var(--lilac)}
-.tty .c{display:block;color:var(--mute)}
-.tok{width:15ch;max-width:100%;padding:1px 6px;border:0;background:color-mix(in srgb,var(--lilac) 22%,transparent);color:var(--bone);font:inherit;outline:none}
-.tok:focus{box-shadow:inset 0 0 0 1px var(--lilac)}
-.tnote{margin:12px 0 0;font-size:14px;color:var(--mute)}
-.tnote code{font:500 13px var(--mono);color:var(--soft)}
-.tnote a{color:var(--soft)}
-.tside h3{margin:0;font:700 20px/1.2 var(--sans)}
-.tside p{margin:10px 0 0;color:var(--soft);font-size:16px}
-
 .good{padding:72px 0 24px;background:var(--rail)}
 .good .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 40px}
 .good h3{display:flex;align-items:center;gap:10px;margin:0;font:700 18px/1.25 var(--sans)}
@@ -257,7 +240,7 @@ footer a:hover{color:var(--ink)}
 
 @media (max-width:1020px){
  .nav{display:none}
- .flow .wrap,.walk,.term{grid-template-columns:minmax(0,1fr)}
+ .flow .wrap,.walk{grid-template-columns:minmax(0,1fr)}
  .intro{position:static}
  .track{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
  .track li{grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
@@ -299,6 +282,7 @@ footer a:hover{color:var(--ink)}
  html{scroll-behavior:auto}
 }
 .v2in{display:block;width:100%;margin-top:18px;min-height:52px}
+::placeholder{color:var(--mute);opacity:1}
 .v2err{min-height:20px;color:#ffc49c}
 /* one screen at a time */
 html{scroll-snap-type:none}
@@ -310,10 +294,9 @@ footer{scroll-snap-align:end}
 .aha-chat .ahause{display:block;margin-top:10px}
 html:not(.embed) .top .nav,html:not(.embed) .top .end{display:none}
 html:not(.embed) footer nav a[href="v2-workspace.html"]{display:none}
-@media (max-width:620px){html:not(.embed) .intro .track{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){html:not(.embed) .intro .track{grid-template-columns:repeat(3,minmax(0,1fr))}html:not(.embed):not([data-phase=signin]) .intro :is(h1,.lede){display:none}}
 html:not(.embed) .manual{display:none}
 html:not(.embed).manual-open .manual{display:block}
-html:not(.embed)[data-phase="pick"] .intro .trouble,html:not(.embed)[data-phase="approve"] .intro .trouble{display:block}
 html:not(.embed) .good{min-height:0}
 html:not(.embed)[data-manual="open"] .manual{min-height:0}
 
@@ -326,13 +309,111 @@ html:not(.embed)[data-manual="open"] .manual{min-height:0}
  .atabs2{flex-wrap:wrap;overflow:visible}
  .agentp{gap:12px}
  .agentp>.fine{display:none}
- html:not(.embed)[data-phase=pick] .flow{padding-top:16px}
- html:not(.embed)[data-phase=pick] .intro .track{display:none}
- html:not(.embed)[data-phase=pick] .stage{padding-top:14px}
- html:not(.embed)[data-phase=pick] .stage h2{margin-top:8px}
- html:not(.embed)[data-phase=pick] .tools{margin-top:12px}
- html:not(.embed)[data-phase=pick] .agentp{gap:10px}
+ html:not(.embed)[data-phase=connect] .flow{padding-top:16px}
+ html:not(.embed)[data-phase=connect] .stage{padding-top:14px}
+ html:not(.embed)[data-phase=connect] .stage h2{margin-top:8px}
+ html:not(.embed)[data-phase=connect] .tools{margin-top:12px}
+ html:not(.embed)[data-phase=connect] .agentp{gap:10px}
 }
+
+/* v2 setup: sign in, notes, live status, picture steps in the stage */
+.lbl{display:block;margin:22px 0 0;font-size:14px;font-weight:600;color:var(--soft)}
+.lbl+.v2in{margin-top:8px}
+.mem[aria-invalid=true],.codein[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--fade)}
+.ferr{margin:8px 0 0;font-size:14px;color:var(--fade)}
+.gbtn{width:100%;max-width:420px;margin-top:28px;justify-content:flex-start;padding-left:8px}
+.gbtn .gwrap{display:grid;place-items:center;width:38px;height:38px;margin-right:6px;background:var(--bone);clip-path:var(--notch)}
+.alt{margin:10px 0 0}
+.alt .link{min-height:32px}
+.note{display:flex;align-items:flex-start;gap:12px;margin-top:18px;padding:12px 16px 12px 12px;clip-path:var(--notch);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.note .nm{display:grid;place-items:center;width:24px;height:24px;flex:none;font:400 11px/1 var(--pix);background:var(--raise2);color:var(--ink);clip-path:var(--notch)}
+.note>span>b{display:block;font-weight:650;font-size:16px;line-height:1.35}
+.note small{display:block;margin-top:2px;font-size:14px;color:var(--soft)}
+.note.n-err{background:color-mix(in srgb,var(--fade) 14%,transparent)}.note.n-err .nm{background:var(--fade);color:var(--bg)}
+.note.n-warn{background:color-mix(in srgb,var(--bone) 9%,transparent)}.note.n-warn .nm{background:var(--bone);color:var(--bg)}
+.note.n-ok{background:color-mix(in srgb,var(--lilac) 12%,transparent)}.note.n-ok .nm{background:var(--lilac);color:var(--bg)}
+.codein{display:block;width:min(100%,300px);margin-top:8px;padding:12px 16px;border:0;background:var(--bg);color:var(--bone);font:500 28px/1 var(--mono);letter-spacing:.5em;clip-path:var(--notch);box-shadow:inset 0 0 0 1px var(--line);outline:none}
+.codein:focus{box-shadow:inset 0 0 0 1px var(--lilac)}
+.acts .link{min-height:32px}
+.waiting{margin-top:22px}
+.waiting .hs{margin:8px 0 6px}
+.wait-l{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-weight:600;font-size:16px;color:var(--soft)}
+.spin{width:10px;height:10px;background:var(--lilac);animation:blink2 1s steps(2) infinite}
+@keyframes blink2{50%{opacity:.25}}
+.live-box{margin-top:6px}.live-box .acts{margin-top:12px}
+.stage>.okline{margin-top:4px}
+.stage .okline+.cap{margin-top:24px}
+.say.sm{font-size:15px;margin-top:4px}
+.pact.lead{margin-top:20px}
+.stage h2:focus{outline:none}
+.pact .cpy,.row .cpy{min-height:44px;padding:0 16px;font-size:15px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.row{align-items:center;gap:10px 24px;padding-top:18px}
+.row+.row{padding-top:0}
+.mini-walk{margin-top:22px;display:grid;gap:10px}
+.mini-walk .wbody{height:280px}
+.mw-t{display:flex;gap:12px;margin:6px 0 0;font-size:16px;line-height:1.45}
+.mw-t em{display:grid;place-items:center;width:28px;height:28px;flex:none;font:normal 400 11px/1 var(--pix);background:var(--lilac);color:var(--bg);clip-path:var(--notch)}
+.mw-t b{font-weight:650}
+.mw-tip{margin:0 0 0 40px;font-size:14px;color:var(--mute)}
+.mw-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-left:40px}
+.mw-nav>span{display:flex;gap:6px}
+.mw-dots{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.mw-dots button{display:block;width:24px;height:24px;padding:0;border:0;background:none;position:relative}
+.mw-dots button::after{content:"";position:absolute;inset:8px;background:var(--raise2)}
+.mw-dots button[aria-current=step]::after{background:var(--lilac);inset:6px}
+.wbody.solo{grid-template-columns:minmax(0,1fr)}
+.wmenu{display:grid;align-self:flex-start;margin-top:4px;padding:4px;background:var(--raise2);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.wmenu span{padding:7px 10px;font-size:12.5px;color:var(--soft)}
+.wcomp{display:flex;align-items:center;gap:10px;padding:8px;font-size:12.5px;color:var(--mute);background:var(--raise)}
+.wcomp .wbtn{margin:0;padding:4px 9px}
+.wtools{display:grid;width:60%;padding:4px;background:var(--raise2)}
+.wtools span{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;font-size:12.5px;color:var(--soft)}
+.wtog{width:22px;height:12px;background:var(--lilac);box-shadow:inset -10px 0 0 var(--bone)}
+.atpanel{display:grid;gap:10px}
+.atpanel code{font:500 13px var(--mono);color:var(--bone)}
+.atpanel .cmdbar code{flex:1 1 260px;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.atpanel .fine code{color:var(--ink)}
+.cmdbar.ph code{color:var(--mute);font-style:italic}
+.cmdbar.ph code::before{content:none}
+.cpy[disabled]{opacity:.45;cursor:not-allowed}
+.vp summary{list-style:none;cursor:pointer}.vp summary::-webkit-details-marker{display:none}
+.vp[open]{flex-basis:100%}
+.vp .ptext{margin-top:8px}
+.soon{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--mute)}
+.soon code{font:500 13px var(--mono);color:var(--mute)}
+.tag-soon{padding:4px 7px 3px;font:400 9px/1 var(--pix);color:var(--bg);background:var(--bone)}
+.prompt .ph,.ph{color:var(--bg);background:var(--bone);padding:0 4px}
+.first .card{aspect-ratio:5/7}
+.fside .undo{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.fside .undo .link{min-height:28px;font-size:14px}
+.acts.end{margin-top:26px}
+.tryit{margin:18px 0 0;font-size:15px;color:var(--soft)}
+.tryit .link{min-height:0;font-size:15px}
+.tryit q{color:var(--ink);font-weight:600}
+/* Google's screen: a frame for the flow, not ours to design */
+.gscreen{display:grid;gap:10px}
+.gtag{justify-self:start;margin:0;padding:5px 8px 4px;font:400 9px/1.2 var(--pix);color:var(--bg);background:repeating-linear-gradient(135deg,var(--bone) 0 8px,#d9d0c0 8px 16px)}
+.gwin{background:var(--bone);color:var(--bg);clip-path:var(--notch8)}
+.gbar{display:flex;align-items:center;gap:10px;padding:12px 18px;font-size:14px;border-bottom:1px solid rgba(33,27,33,.14)}
+.gbody{padding:22px 24px 18px}
+.gbody h3{margin:0;font:600 24px/1.2 var(--sans)}
+.gbody>p{margin:4px 0 16px;font-size:15px}
+.glist{list-style:none;margin:0;padding:0;display:grid;border-top:1px solid rgba(33,27,33,.14)}
+.glist button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 6px;border:0;border-bottom:1px solid rgba(33,27,33,.14);background:none;color:var(--bg);text-align:left}
+.glist button:hover{background:rgba(33,27,33,.06)}
+.glist button:focus-visible{outline-color:var(--bg)}
+.glist b{display:block;font-weight:600;font-size:15px}
+.glist small{display:block;font-size:13px;color:#5d4f58}
+.gav{display:grid;place-items:center;width:34px;height:34px;flex:none;background:var(--lilac);color:var(--bg);font-weight:700;border-radius:50%}
+.gav.o{background:none;box-shadow:inset 0 0 0 1px rgba(33,27,33,.3);font-weight:400}
+.gfine{margin:14px 0 0;font-size:12.5px;color:#5d4f58}
+.gfoot{display:flex;justify-content:flex-end}
+.gfoot .link{color:var(--bg);min-height:36px}
+/* the one-line toast */
+.toast{position:fixed;z-index:60;left:50%;bottom:22px;transform:translate(-50%,16px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 16px;background:var(--bone);color:var(--bg);font-weight:650;font-size:15px;clip-path:var(--notch);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .3s var(--out)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast img{width:20px;image-rendering:pixelated}
+@media (max-width:560px){.gbody{padding:18px 16px 14px}.mini-walk .wbody{height:250px}.mw-tip,.mw-nav{margin-left:0}.codein{font-size:24px}}
 </style>
 <script>if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed")</script>
 </head>
@@ -347,7 +428,7 @@ html:not(.embed)[data-manual="open"] .manual{min-height:0}
    <a href="v2-setup.html" aria-current="page">Setup</a>
    <a href="https://www.lamlab.ai/docs">Docs</a>
   </nav>
-  <div class="end"><a href="https://www.lamlab.ai/sign-in">Sign in</a><a class="btn small" href="v2-workspace.html">Open workspace</a></div>
+  <div class="end"><a class="btn small" href="v2-workspace.html">Open workspace</a></div>
  </div>
 </header>
 
@@ -356,14 +437,12 @@ html:not(.embed)[data-manual="open"] .manual{min-height:0}
  <div class="wrap">
   <div class="intro">
    <h1 id="setup-h">Connect once. <span>Every chat remembers.</span></h1>
-   <p class="lede">Sign up, name your workspace, and connect your agent with one click or one command. Then approve your first memory.</p>
+   <p class="lede">Sign in with Google, connect your AI, and save your first memory. About two minutes.</p>
    <ol class="track" id="track" aria-label="Setup steps">
-    <li><em>1</em><span><b>Sign up</b><small>Just your email</small></span></li>
-    <li><em>2</em><span><b>Your workspace</b><small>Name it once</small></span></li>
-    <li><em>3</em><span><b>Connect your agent</b><small>One click or one command</small></span></li>
-    <li><em>4</em><span><b>First memory</b><small>You approve what it keeps</small></span></li>
+    <li><em>1</em><span><b>Sign in with Google</b><small>One click</small></span></li>
+    <li><em>2</em><span><b>Connect your AI</b><small>One click or one command</small></span></li>
+    <li><em>3</em><span><b>First memory</b><small>You choose what it keeps</small></span></li>
    </ol>
-   <p class="trouble" hidden>Having trouble? <a class="link" href="#manual">Connect manually</a></p>
   </div>
   <section class="stage" id="stage" aria-live="polite" aria-label="Setup"></section>
  </div>
@@ -372,11 +451,10 @@ html:not(.embed)[data-manual="open"] .manual{min-height:0}
 <section class="manual" id="manual" aria-labelledby="man-h">
  <div class="wrap">
   <div class="mhead">
-   <div><h2 id="man-h">Connect manually</h2><p class="lede">If sign-in doesn’t open for you, add Cognitum with its link instead. On a computer it takes a minute.</p></div>
+   <div><h2 id="man-h">Connect manually</h2><p class="lede">If the one-click link doesn’t work for you, add Cognitum with its link instead. On a computer it takes a minute.</p></div>
    <div class="mtabs" role="tablist" aria-label="Where you use AI">
     <button type="button" role="tab" id="t-claude" data-mtab="claude" aria-controls="mbody"><span data-i="desk" data-s="16"></span>Claude</button>
     <button type="button" role="tab" id="t-chatgpt" data-mtab="chatgpt" aria-controls="mbody"><span data-i="desk" data-s="16"></span>ChatGPT</button>
-    <button type="button" role="tab" id="t-terminal" data-mtab="terminal" aria-controls="mbody"><span data-i="term" data-s="16"></span>Terminal</button>
    </div>
   </div>
   <div id="mbody" role="tabpanel" tabindex="-1"></div>
@@ -386,318 +464,23 @@ html:not(.embed)[data-manual="open"] .manual{min-height:0}
 
 <section class="good" aria-label="Good to know">
  <div class="wrap">
-  <div><h3><span data-i="check" data-s="16"></span>One sign-in, nothing to install</h3><p>You sign in once. Disconnect any time from your workspace.</p></div>
+  <div><h3><span data-i="check" data-s="16"></span>No API keys, ever</h3><p>You sign in and click Allow. Disconnect any time from your workspace.</p></div>
   <div><h3><span data-i="memory" data-s="16"></span>It keeps what you ask it to</h3><p>See, change or drop any memory in your workspace. Dropped ones keep the reason.</p></div>
-  <div><h3><span data-i="plus" data-s="16"></span>Works on free plans</h3><p>Free Claude accounts can add one custom connector, and Cognitum can be that one.</p></div>
+  <div><h3><span data-i="plus" data-s="16"></span>Works on free plans</h3><p id="freeNote">Free Claude accounts can add one custom connector. ChatGPT works on Free too.</p></div>
  </div>
 </section>
 </main>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer>
  <div class="wrap">
   <a class="mark" href="v2-landing.html"><img src="brain.png" alt="" width="30" height="26">Cognitum</a>
-  <nav aria-label="Footer"><a href="v2-landing.html#how">How it works</a><span class="fnote">Approval-first memory for coding agents</span></nav>
+  <nav aria-label="Footer"><a href="v2-landing.html#how">How it works</a><a href="mailto:jo@lamlab.ai">Get help</a><span class="fnote">Memory that follows you across Claude, ChatGPT and your coding agents</span></nav>
  </div>
 </footer>
 
 <script src="v2-shared.js"></script>
-<script>
-"use strict";
-const { NOW, esc, icon, card } = Cog;
-const $ = id => document.getElementById(id);
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-document.querySelectorAll("[data-i]").forEach(el => el.outerHTML = icon(el.dataset.i, +(el.dataset.s || 20)));
-
-/* The connector link for the manual route. Point the Connect buttons at the real sign-in once it is live. */
-const LINK = "https://www.lamlab.ai/mcp/connector", LINKSHOW = LINK.replace(/^https:\/\//, "");
-const TOOLS = {
-  claude: { name: "Claude", short: "CL", c: "#E8AE8C", where: "claude.ai and the desktop app", open: q => "https://claude.ai/new?q=" + encodeURIComponent(q) },
-  chatgpt: { name: "ChatGPT", short: "GP", c: "#A9D9C3", where: "chatgpt.com and the desktop app", open: q => "https://chatgpt.com/?q=" + encodeURIComponent(q) },
-};
-const STARTERS = [
-  ["A project", "I’m building checkout-service, a Node API. We use pnpm, never npm."],
-  ["How I like answers", "Keep answers short: code first, then one line on why."],
-  ["A rule I repeat", "Never commit before the tests pass."],
-];
-const S = { email: "", ws: "", tool: null, phase: "signup", first: null, text: STARTERS[0][1], memory: null };
-const AGENT_NAMES = { claude: "Claude", chatgpt: "ChatGPT", "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Your coding agent" };
-const FLOW_KEY = "cognitum-v2-flow";
-const agentName = () => AGENT_NAMES[S.agent || S.tool] || "Your agent";
-function saveFlow(extra = {}) {
-  let f = {}; try { f = JSON.parse(localStorage.getItem(FLOW_KEY) || "{}"); } catch (_) {}
-  const agents = new Set(f.agents || []);
-  if (S.agent) agents.add(S.agent);
-  if (S.second) agents.add(S.second);
-  Object.assign(f, { email: S.email, ws: S.ws, agent: S.agent || null, agents: [...agents] }, extra);
-  try { localStorage.setItem(FLOW_KEY, JSON.stringify(f)); } catch (_) {}
-}
-const badge = k => `<span class="tb big" style="--a:${TOOLS[k].c}">${TOOLS[k].short}</span>`;
-const prompt = () => `Save this to my Cognitum memory: “${S.text.trim() || "…"}” Then tell me exactly what you saved.`;
-const okline = (b, s) => `<div class="okline"><span class="okm">${icon("check", 18)}</span><span><b>${b}</b>${s ? `<small>${s}</small>` : ""}</span></div>`;
-const hand = () => `<div class="hs" aria-hidden="true">${badge(S.tool)}<span class="dots">${"<i></i>".repeat(9)}</span><img src="brain.png" alt=""></div>`;
-let timer = 0;
-const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, reduced ? 500 : ms); };
-
-/* a sentence or two becomes a card: the first sentence is its title */
-function record() {
-  const first = S.text.trim().split(/(?<=[.!?])\s/)[0].replace(/[.!?]$/, "");
-  return { id: "MEM-001", kind: "memory", topic: "conventions", rule: S.text.trim(), title: first.length > 44 ? first.slice(0, 42).trimEnd() + "…" : first,
-    t: { learned: NOW - 6e4 }, recallList: [] };
-}
-
-const VIEWS = {
-  signup: () => `<p class="cap">Step 1 of 4</p><h2>Sign up</h2>
-<p class="say">Just your email. No card needed.</p>
-<label class="sr" for="email">Email</label><input class="mem v2in" id="email" type="email" placeholder="you@company.com" autocomplete="email" value="${esc(S.email)}">
-<p class="fine v2err" id="emailErr"></p>
-<div class="acts"><button class="btn" type="button" data-v2="signup">Continue${icon("next", 18)}</button><button class="link" type="button" data-v2="example">Use ada@example.com</button></div>`,
-  ws: () => `<p class="cap">Step 2 of 4</p><h2>Name your workspace</h2>
-<p class="say">Your memories and skills live here. Every agent you connect shares it.</p>
-<label class="sr" for="wsname">Workspace name</label><input class="mem v2in" id="wsname" type="text" autocomplete="off" value="${esc(S.ws || (S.email.split("@")[1] || "my-team").split(".")[0])}">
-<p class="fine v2err" id="wsErr"></p>
-<div class="acts"><button class="btn" type="button" data-v2="ws">Continue${icon("next", 18)}</button><button class="link" type="button" data-v2="back">Back</button></div>`,
-  pick: () => `<p class="cap">Step 3 of 4</p><h2>Connect your agent</h2>
-<div class="tools">${Object.keys(TOOLS).map(k => `<button class="tool" type="button" data-connect="${k}">${badge(k)}<span><b>Connect ${TOOLS[k].name}</b><small>${TOOLS[k].where}</small></span>${icon("next", 20)}</button>`).join("")}
-<button class="tool" type="button" data-agents aria-expanded="${A.open}" aria-controls="agentp"><span class="tb big" style="--a:#A9C6EA">${icon("term", 22)}</span><span><b>Connect your coding agent</b><small>Claude Code, Codex, Cursor, Gemini CLI and more</small></span>${icon("next", 20)}</button>
-<div class="agentp" id="agentp"${A.open ? "" : " hidden"}>${agentPanel()}</div></div>
-<p class="fine">One click for chat apps, one command for coding agents.</p>
-<p class="fine">Using Claude Code, Cursor, Codex or Gemini CLI? <a href="#terminal">Connect them from the terminal.</a></p>`,
-  approve: () => { const t = TOOLS[S.tool]; return `<p class="cap">Step 3 of 4</p><h2>Approve Cognitum in ${t.name}</h2>
-<p class="say">Sign in to ${t.name}, then click <b>Allow</b>. This page moves on by itself.</p>${hand()}
-<div class="row"><a class="link" href="#manual" data-manual="${S.tool}">Having trouble? Connect manually</a><button class="link" type="button" data-pick>Pick a different AI</button></div>`; },
-  connected: () => { const t = { ...TOOLS[S.tool], name: agentName() }; return `${okline(`${t.name} is connected`, `Cognitum is now in ${t.name}’s connectors.`)}
-<p class="cap">Step 4 of 4</p><h2>Your first memory</h2>
-<p class="say">Pick a starter or write your own. ${t.name} saves it, and every AI you connect can use it.</p>
-<div class="starters" role="group" aria-label="Starters">${STARTERS.map(([l, v]) => `<button class="chip" type="button" data-starter="${esc(v)}" aria-pressed="${S.text === v}">${l}</button>`).join("")}</div>
-<label class="sr" for="mem">Your first memory</label><textarea class="mem" id="mem" rows="2" maxlength="220">${esc(S.text)}</textarea>
-<div class="prompt"><span class="cap">The prompt</span><p id="pr"></p></div>
-<div class="acts"><button class="btn" type="button" data-send>${icon("copy", 18)}Copy and open ${t.name}</button><button class="link" type="button" data-copy-prompt>Copy the prompt only</button></div>`; },
-  saving: () => { const t = TOOLS[S.tool]; return `${okline(`${t.name} is connected`)}
-<p class="cap">Step 4 of 4</p><h2>Send it in ${t.name}</h2>
-<p class="say">${S.copied === false ? "Couldn’t copy here, so select the prompt above and copy it yourself. " : "The prompt is copied. "}Paste it if it isn’t there already and send it. Your memory shows up here as soon as it’s saved.</p>${hand()}
-
-<div class="row"><button class="link" type="button" data-back-prompt>Change the memory</button></div>`; },
-  saved: () => { const t = { ...TOOLS[S.tool], name: agentName() }, other = Object.keys(TOOLS).find(k => k !== S.tool); return `<p class="cap">${S.memory.t.approved ? "You’re set" : "Step 4 of 4"}</p><h2>Your first memory</h2>
-<div class="first">${card(S.memory, "div")}<div class="fside">${S.memory.t.approved ? `<p>Approved. Every agent you connect can use it now.</p>` : S.dropped ? `<p>Dropped. Nothing was saved.</p><div class="acts"><button class="link" type="button" data-v2="undo">Undo</button></div>` : `<p>${t.name} suggested this just now. It is waiting for you. Approve it to keep it.</p><div class="acts"><button class="btn" type="button" data-v2="approve">${icon("check", 18)}Approve</button><button class="btn ghost" type="button" data-v2="drop">Drop</button></div>`}${S.memory.t.approved ? `<p>Try it: open a new chat and ask <q>What do you remember about me?</q></p>
-<div class="acts"><button class="btn" type="button" data-v2="aha">See it in ${esc(agentName())}${icon("next", 18)}</button></div>` : ""}</div></div>`; },
-  second: () => { const t = TOOLS[S.tool]; return `${okline(`${t.name} is connected too`, `Both AIs now share one memory.`)}
-<h2 style="margin-top:28px">${t.name} already knows</h2>
-<p class="say">You saved this in ${TOOLS[S.first].name}. Ask ${t.name} what it remembers, and this comes back.</p>
-<div class="chat"><p class="you">What do you remember about me?</p><p class="ai"><span class="cap"><img src="brain.png" alt="">From Cognitum · MEM-001</span><b>${esc(S.memory.rule)}</b></p></div>
-<div class="acts"><button class="btn" type="button" data-v2="aha">See it in ${esc(agentName())}${icon("next", 18)}</button></div>`; },
-  aha: () => { const n = agentName(); const m = S.memory || {}; return `<p class="cap">Aha moment</p><h2>${esc(n)} uses what you approved</h2>
-<p class="say">The next day, in a new session, you ask for something new. ${esc(n)} already knows what you approved, so you don’t repeat yourself.</p>
-<div class="chat aha-chat"><p class="you">Add a small endpoint that returns today’s orders.</p><p class="ai"><span class="cap"><img src="brain.png" alt="">From Cognitum · ${esc(m.id || "MEM-001")}</span><b>${esc(m.rule || "")}</b><span class="ahause">I’ll follow this while I build it.</span></p></div>
-
-<div class="acts"><a class="btn" href="v2-workspace.html?flow=1">Open your dashboard${icon("next", 18)}</a></div>`; },
-};
-function render(focus) {
-  const step = { signup: 1, ws: 2, pick: 3, approve: 3, connected: 4, saving: 4, saved: S.memory && S.memory.t.approved ? 5 : 4, second: 5, aha: 5 }[S.phase];
-  document.documentElement.dataset.phase = S.phase;
-  { const de = document.documentElement;
-    if (S.manualPhase !== S.phase) { S.manualPhase = S.phase; de.classList.remove("manual-open"); }
-    const onConnect = S.phase === "pick" || S.phase === "approve";
-    const tr = document.querySelector(".intro .trouble"); if (tr) tr.hidden = !onConnect;
-  }
-  $("track").querySelectorAll("li").forEach((li, i) => { li.dataset.state = i + 1 < step ? "done" : i + 1 === step ? "now" : "todo"; li.querySelector("em").innerHTML = i + 1 < step ? icon("check", 14) : i + 1; });
-  $("stage").innerHTML = VIEWS[S.phase]();
-  if ($("pr")) syncPrompt();
-  if (S.phase === "saved" && !reduced) $("stage").querySelector(".card")?.classList.add("just");
-  if (focus) $("stage").querySelector("h2")?.setAttribute("tabindex", "-1"), $("stage").querySelector("h2")?.focus({ preventScroll: true });
-  if (document.documentElement.classList.contains("embed")) { if (S.phase === "saved" || S.phase === "second" || innerWidth <= 620) $("stage").scrollIntoView({ block: "start" }); else window.scrollTo(0, 0); }
-  else if (innerWidth <= 620 && MOBILE_TOP.has(S.phase) && S.scrolledFor !== S.phase) { S.scrolledFor = S.phase; mobileTop(); }
-}
-function mobileTop() {
-  const hdr = document.querySelector(".top"); const off = (document.documentElement.classList.contains("embed") ? 0 : (hdr ? hdr.offsetHeight : 0)) + 12;
-  window.scrollTo(0, Math.max(0, $("stage").getBoundingClientRect().top + window.scrollY - off));
-}
-const MOBILE_TOP = new Set(["pick", "approve", "connected", "saving", "saved", "second", "aha"]);
-function syncPrompt() {
-  $("pr").innerHTML = esc(prompt()).replace(/“(.*)”/, "“<b>$1</b>”");
-  $("stage").querySelectorAll("[data-starter]").forEach(b => b.setAttribute("aria-pressed", b.dataset.starter === S.text));
-}
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); return true; }
-  catch (_) {
-    const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select();
-    let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} t.remove(); return ok;
-  }
-}
-function connect(k) {
-  S.tool = k; if (!S.memory) S.agent = k; else S.second = k; S.phase = "approve"; render(true);
-  later(() => { S.phase = S.memory ? "second" : "connected"; render(true); }, 2600);
-}
-async function send(open) {
-  if (!S.text.trim()) { $("mem").focus(); return; }
-  if (open) window.open(TOOLS[S.tool].open(prompt()), "_blank", "noopener");
-  S.copied = await copy(prompt());
-  S.first = S.tool; S.phase = "saving"; render(true);
-  later(() => { S.memory = record(); S.phase = "saved"; render(true); }, 2800);
-}
-
-/* connect your coding agent. The npx package isn't published yet: PREVIEW shows a note on its bar. */
-const PREVIEW = true;
-const AGENT_TABS = { "claude-code": "Claude Code", codex: "Codex", cursor: "Cursor", gemini: "Gemini CLI", other: "Other agents" };
-const AGENT_CMD = "npx cognitum connect";
-const CLAUDE_CMD = `claude mcp add --transport http cognitum ${LINK}`;
-const AGENT_PROMPT = `Add an MCP server named "cognitum" using the URL ${LINK} (HTTP transport). Then start the OAuth sign-in for it so I can approve access.`;
-const A = { open: true, tab: "claude-code", prompt: false };
-const cpy = (text, label = "Copy") => `<button class="cpy" type="button" data-copy-text="${esc(text)}">${icon("copy", 14)}<span>${label}</span></button>`;
-function agentPanel() {
-  return `<div class="atabs2" role="tablist" aria-label="Coding agent">${Object.entries(AGENT_TABS).map(([k, n]) => `<button type="button" role="tab" id="at-${k}" data-atab="${k}" aria-selected="${k === A.tab}" tabindex="${k === A.tab ? 0 : -1}" aria-controls="atpanel">${n}</button>`).join("")}</div>
-<div id="atpanel" role="tabpanel" aria-labelledby="at-${A.tab}">
-<div class="cmdwrap"><div class="cmdbar"><code>${AGENT_CMD}</code>${cpy(AGENT_CMD)}</div></div>
-${A.tab === "claude-code" ? `<div class="orline"><span>or</span><code>${esc(CLAUDE_CMD)}</code>${cpy(CLAUDE_CMD)}</div>` : ""}
-</div>
-<div class="pact"><button class="btn ghost" type="button" data-copy-text="${esc(AGENT_PROMPT)}">${icon("copy", 16)}<span>Copy prompt for your agent</span></button><button class="link" type="button" data-view-prompt aria-expanded="${A.prompt}" aria-controls="ptext">${A.prompt ? "Hide prompt" : "View prompt"}</button></div>
-<p class="ptext" id="ptext"${A.prompt ? "" : " hidden"}>${esc(AGENT_PROMPT)}</p>
-<p class="fine">Run it or paste it, sign in when the window opens, and you’re connected.</p>
-<div class="acts"><button class="btn" type="button" data-v2="agent-connected">I connected ${AGENT_TABS[A.tab]}${icon("next", 18)}</button></div>`;
-}
-const redrawAgents = () => { $("agentp").innerHTML = agentPanel(); };
-/* every copy button reads Copied for two seconds */
-async function flashCopy(b) {
-  const label = b.querySelector("span:last-child"), was = b.dataset.was || label.textContent;
-  b.dataset.was = was;
-  const ok = await copy(b.dataset.copyText);
-  label.textContent = ok ? "Copied" : "Couldn’t copy";
-  if (!ok && b.closest(".pact") && !A.prompt) b.nextElementSibling.click();
-  b.classList.add("done"); clearTimeout(b._t);
-  b._t = setTimeout(() => { label.textContent = was; b.classList.remove("done"); }, 2000);
-}
-
-/* connect manually: desktop steps for Claude and ChatGPT, and the terminal installer */
-const CLAUDE_SIDE = ["General", "Account", "Privacy", "Billing", "Capabilities", "Connectors"];
-const GPT_SIDE = ["General", "Notifications", "Personalization", "Data controls", "Security", "Plugins"];
-const MANUAL = {
-  claude: [
-    { t: "Open Claude on your computer. Click <b>your name</b> at the bottom left, then <b>Settings</b>.", tip: "In the desktop app or at claude.ai, it’s the same menu.",
-      m: { url: "Claude", side: ["New chat", "Chats", "Projects"], me: 1, pop: ["Settings", "Language", "Get help", "Log out"], popHi: 0 } },
-    { t: "Click <b>Connectors</b>.", tip: "It’s in the list on the left of Settings.", m: { url: "Claude · Settings", side: CLAUDE_SIDE, sideHi: 5, title: "General", rows: ["Full name", "Appearance", "Chat font"] } },
-    { t: "Click <b>Add custom connector</b>.", tip: "Some versions show a + first. Choose the custom option, not Browse.", m: { url: "Claude · Settings", side: CLAUDE_SIDE, sideOn: 5, title: "Connectors", rows: ["Drive", "Calendar", "Gmail"], btn: "Add custom connector", btnHi: 1 } },
-    { t: "Name it <b>Cognitum</b>, paste the link into <b>MCP server URL</b>, then click <b>Add</b>.", tip: "Free Claude accounts can add one custom connector, and this can be it.",
-      m: { url: "Claude · Settings", side: CLAUDE_SIDE, sideOn: 5, title: "Connectors", dlg: { h: "Add custom connector", f: [["Name", "Cognitum"], ["MCP server URL", LINKSHOW, "Paste"]], go: "Add" } } },
-    { t: "Click <b>Connect</b> next to Cognitum, sign in, then click <b>Allow</b>.", tip: "This is Cognitum’s own sign-in. You can disconnect it later from the same page.", m: { url: "lamlab.ai", auth: "Claude" } },
-    { t: "Open a new chat and ask <b>What do you remember about me?</b>", tip: "Nothing saved yet? Tell it one thing to remember first.", m: { url: "Claude", side: ["New chat", "Chats", "Projects"], chat: 1 } },
-  ],
-  chatgpt: [
-    { t: "Open ChatGPT on your computer. Click <b>your name</b> at the bottom left, then <b>Settings</b>.", tip: "The desktop app and chatgpt.com use the same menu.",
-      m: { url: "chatgpt.com", side: ["New chat", "Library", "Projects"], me: 1, pop: ["Personalization", "Settings", "Help", "Log out"], popHi: 1 } },
-    { t: "Open <b>Plugins</b>. It’s under Integrations.", tip: "Scroll the list a little if you don’t see it.", m: { url: "chatgpt.com · Settings", side: GPT_SIDE, sideHi: 5, title: "General", rows: ["Theme", "Language", "Spoken language"] } },
-    { t: "Click <b>Browse directory</b>, then the <b>+</b> at the top right.", tip: "No + at all? Switch on Developer mode in Settings first.", m: { url: "chatgpt.com/plugins", side: GPT_SIDE, sideOn: 5, title: "Plugins", rows: ["Email", "Drive", "Calendar"], btn: "+", btnHi: 1 } },
-    { t: "Name it <b>Cognitum</b> and paste the link as the <b>Server URL</b>. Keep Authentication on <b>OAuth</b>.", tip: "Leave the icon and description empty.",
-      m: { url: "chatgpt.com/plugins", side: GPT_SIDE, sideOn: 5, title: "Plugins", dlg: { h: "New plugin", f: [["Name", "Cognitum"], ["Server URL", LINKSHOW, "Paste"], ["Authentication", "OAuth"]] } } },
-    { t: "Tick <b>I understand and want to continue</b>, then click <b>Create</b>.", tip: "ChatGPT shows this warning for every custom plugin.",
-      m: { url: "chatgpt.com/plugins", side: GPT_SIDE, sideOn: 5, title: "Plugins", dlg: { h: "New plugin", f: [["Authentication", "OAuth"]], warn: 1, check: 1, go: "Create" } } },
-    { t: "Sign in and click <b>Allow</b>. Then ask <b>What do you remember about me?</b>", tip: "This is Cognitum’s own sign-in. ChatGPT brings you back after.", m: { url: "lamlab.ai", auth: "ChatGPT" } },
-  ],
-};
-const DEV = {
-  claude: { n: "Claude Code", after: "then restart Claude Code and run /mcp" },
-  codex: { n: "Codex", after: "then restart Codex and ask it to list its MCP tools" },
-  cursor: { n: "Cursor", after: "then quit and reopen Cursor" },
-  gemini: { n: "Gemini CLI", after: "then start a fresh Gemini CLI session" },
-};
-const M = { tab: "claude", i: 0, dev: "claude", key: "" };
-const hiAttr = (on, what = "Click") => on ? ` class="hi" data-do="${what}"` : "";
-function mock(m) {
-  const side = m.side ? `<div class="wside">${m.side.map((s, i) => `<span${i === m.sideHi ? ' class="hi" data-do="Click"' : i === m.sideOn ? ' class="on"' : ""}>${s}</span>`).join("")}${m.me ? `<span class="me hi" data-do="Click"><i></i>Your name</span>` : `<span class="me"><i></i>Your name</span>`}</div>` : "";
-  let main = "";
-  if (m.auth) main = `<div class="wauth"><img src="brain.png" alt=""><b>${m.auth} would like to use your Cognitum memory</b><small>It can recall your memories and save the ones you ask for.</small><span class="wbtn go hi" data-do="Click">Allow</span></div>`;
-  else if (m.chat) main = `<div class="wchat"><p class="you">What do you remember about me?</p><p class="ai">You’re building <b>checkout-service</b>. You use <b>pnpm, never npm</b>.</p></div>`;
-  else main = `<div class="wmain">${m.title ? `<h4>${m.title}</h4>` : ""}${(m.rows || []).map(r => `<div class="wrow">${r}<i></i></div>`).join("")}${m.btn ? `<span class="wbtn"${hiAttr(m.btnHi)}>${m.btn}</span>` : ""}</div>`;
-  const pop = m.pop ? `<div class="wpop">${m.pop.map((p, i) => `<span${hiAttr(i === m.popHi)}>${p}</span>`).join("")}</div>` : "";
-  const d = m.dlg, dlg = d ? `<div class="wdlg"><div><h4>${d.h}</h4>${d.f.map(([l, v, h]) => `<div class="wfield">${l}<span${hiAttr(!!h, h)}>${v}</span></div>`).join("")}${d.warn ? `<div class="wwarn">Custom plugins aren’t verified by ChatGPT.</div>` : ""}${d.check ? `<div class="wcheck hi" data-do="Tick"><i></i>I understand and want to continue</div>` : ""}${d.go ? `<div class="acts"><span class="wbtn">Cancel</span><span class="wbtn go${d.check ? "" : " hi"}"${d.check ? "" : ' data-do="Click"'}>${d.go}</span></div>` : ""}</div></div>` : "";
-  return `<div class="win" aria-hidden="true"><div class="wbar"><i></i><i></i><i></i><span>${m.url}</span></div><div class="wbody">${side}${main}${pop}${dlg}</div></div>`;
-}
-function renderManual() {
-  document.querySelectorAll("[data-mtab]").forEach(b => { b.setAttribute("aria-selected", b.dataset.mtab === M.tab); b.tabIndex = b.dataset.mtab === M.tab ? 0 : -1; });
-  $("mbody").setAttribute("aria-labelledby", "t-" + M.tab);
-  if (M.tab === "terminal") return renderTerm();
-  const steps = MANUAL[M.tab], st = steps[M.i], last = M.i === steps.length - 1;
-  $("mbody").innerHTML = `<div class="walk"><ol class="msteps">${steps.map((s, i) => `<li><button type="button" data-mstep="${i}" aria-current="${i === M.i ? "step" : "false"}"><em>${i === M.i || i > M.i ? i + 1 : icon("check", 12)}</em><span>${s.t}</span></button></li>`).join("")}</ol>
-<div class="mview">${mock(st.m)}<div class="mfoot"><p class="tip">${st.tip}</p><div>${M.i ? `<button class="btn ghost small" type="button" data-mprev>Back</button>` : ""}<button class="btn small" type="button" data-mnext>${last ? `Done. Show ${M.tab === "claude" ? "ChatGPT" : "Claude"}` : "Next step"}</button></div></div></div></div>`;
-}
-const devCmd = () => `curl -fsSL https://lamlab.ai/api/install/${M.dev} | bash`;
-function renderTerm() {
-  const d = DEV[M.dev];
-  $("mbody").innerHTML = `<div class="term"><div><div class="atabs" role="group" aria-label="Agent">${Object.keys(DEV).map(k => `<button class="chip" type="button" data-dev="${k}" aria-pressed="${k === M.dev}">${DEV[k].n}</button>`).join("")}</div>
-<div class="tty"><pre><span class="p">$</span> curl -fsSL https://lamlab.ai/api/install/${M.dev} | bash<span class="c"># ${esc(d.after)}</span></pre></div>
-<div class="acts"><button class="btn small" type="button" data-copy-cmd>${icon("copy", 16)}Copy the command</button></div><p class="tnote" id="devNote"></p></div>
-<div class="tside"><h3>For coding agents</h3><p>The installer updates ${d.n}’s config and adds Cognitum’s tools. It opens your browser once so you can sign in. Nothing to copy by hand.</p><p>Run it once per agent. Lessons you approve then carry across all of them.</p></div></div>`;
-  devNote();
-}
-function devNote(t) { $("devNote").innerHTML = t || "One command. It signs in through your browser, so there is nothing to paste."; }
-
-/* wiring */
-document.addEventListener("click", async e => {
-  const b = e.target.closest("button, a"); if (!b) return;
-  const d = b.dataset;
-  if (b.matches('a[href="#manual"], a[href="#terminal"]') && !document.documentElement.classList.contains("embed")) {
-    document.documentElement.classList.add("manual-open");
-    if (b.getAttribute("href") === "#terminal") { M.tab = "terminal"; renderManual(); }
-    setTimeout(() => $("manual").scrollIntoView({ block: "start", behavior: "smooth" }), 30);
-  }
-  if (d.agents !== undefined) { A.open = !A.open; b.setAttribute("aria-expanded", A.open); $("agentp").hidden = !A.open; }
-  else if (d.atab) { A.tab = d.atab; redrawAgents(); $("at-" + A.tab).focus(); }
-  else if (d.copyText !== undefined) flashCopy(b);
-  else if (d.viewPrompt !== undefined) { A.prompt = !A.prompt; b.setAttribute("aria-expanded", A.prompt); b.textContent = A.prompt ? "Hide prompt" : "View prompt"; $("ptext").hidden = !A.prompt; }
-  else if (d.connect) { connect(d.connect); if (b.closest(".fside")) $("stage").scrollIntoView({ block: "nearest" }); }
-  else if (d.pick !== undefined || d.reset !== undefined) { clearTimeout(timer); if (d.reset !== undefined) Object.assign(S, { first: null, memory: null }); S.phase = "pick"; render(true); }
-  else if (d.manual) { clearTimeout(timer); M.tab = d.manual; M.i = 0; renderManual(); S.phase = "pick"; render(); }
-  else if (d.starter) { S.text = d.starter; $("mem").value = S.text; syncPrompt(); }
-  else if (d.send !== undefined) send(true);
-  else if (d.copyPrompt !== undefined) send(false);
-  else if (d.backPrompt !== undefined) { clearTimeout(timer); S.phase = "connected"; render(true); }
-  else if (d.mtab) { M.tab = d.mtab; M.i = 0; history.replaceState(null, "", d.mtab === "terminal" ? "#terminal" : "#manual"); renderManual(); }
-  else if (d.mstep) { M.i = +d.mstep; renderManual(); }
-  else if (d.mprev !== undefined) { M.i--; renderManual(); }
-  else if (d.mnext !== undefined) { if (M.i < MANUAL[M.tab].length - 1) M.i++; else { M.tab = M.tab === "claude" ? "chatgpt" : "claude"; M.i = 0; } renderManual(); }
-  else if (d.dev) { M.dev = d.dev; renderTerm(); }
-  else if (d.copyCmd !== undefined) devNote(await copy(devCmd()) ? "Copied. Paste it into your terminal and press Enter." : "Couldn’t copy here. Select the command and copy it yourself.");
-  else if (d.copyLink !== undefined) { const ok = await copy(LINK); b.lastChild.textContent = ok ? "Copied" : "Select it and copy"; setTimeout(() => b.lastChild.textContent = "Copy link", 2000); }
-});
-/* v2: sign up and workspace steps, and approving the first memory */
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-v2]"); if (!b) return;
-  const v = b.dataset.v2;
-  if (v === "example") { $("email").value = "ada@example.com"; $("emailErr").textContent = ""; }
-  if (v === "signup") { const x = $("email").value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) { $("emailErr").textContent = "That email doesn’t look right. Try again."; return; } S.email = x; S.phase = "ws"; saveFlow({ signedUp: true }); render(true); }
-  if (v === "ws") { const x = $("wsname").value.trim(); if (!x) { $("wsErr").textContent = "Give it a name."; return; } S.ws = x; S.phase = "pick"; saveFlow({ workspaceNamed: true }); render(true); }
-  if (v === "back") { S.phase = "signup"; render(true); }
-  if (v === "approve") { S.memory.t.approved = NOW; S.dropped = false; render(true); }
-  if (v === "drop") { S.dropped = true; render(true); }
-  if (v === "undo") { S.dropped = false; render(true); }
-  if (v === "approve") saveFlow({ memory: { id: S.memory.id, title: S.memory.title, rule: S.memory.rule }, approved: true, dropped: false });
-  if (v === "drop") saveFlow({ memory: null, approved: false, dropped: true });
-  if (v === "agent-connected") { S.agent = A.tab; S.tool = "claude"; S.phase = "connected"; saveFlow({ connected: true }); render(true); }
-  if (v === "aha") { S.phase = "aha"; render(true); }
-});
-document.addEventListener("keydown", e => {
-  if (e.key !== "Enter") return;
-  if (e.target.id === "email") $("stage").querySelector('[data-v2="signup"]').click();
-  if (e.target.id === "wsname") $("stage").querySelector('[data-v2="ws"]').click();
-});
-document.addEventListener("input", e => {
-  if (e.target.id === "mem") { S.text = e.target.value; syncPrompt(); }
-});
-document.addEventListener("keydown", e => {
-  if (e.target.id === "mem" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(true); }
-  const at = e.target.closest("[data-atab]");
-  if (at && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
-    const keys = Object.keys(AGENT_TABS), n = keys.indexOf(at.dataset.atab) + (e.key === "ArrowRight" ? 1 : -1);
-    A.tab = keys[(n + keys.length) % keys.length]; redrawAgents(); $("at-" + A.tab).focus();
-  }
-  const tab = e.target.closest("[data-mtab]");
-  if (tab && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
-    const tabs = [...document.querySelectorAll("[data-mtab]")], n = tabs.indexOf(tab) + (e.key === "ArrowRight" ? 1 : -1);
-    const next = tabs[(n + tabs.length) % tabs.length]; M.tab = next.dataset.mtab; M.i = 0; renderManual(); $("t-" + M.tab).focus();
-  }
-});
-function fromHash() { if ((location.hash === "#manual" || location.hash === "#terminal") && !document.documentElement.classList.contains("embed")) document.documentElement.classList.add("manual-open"); if (location.hash === "#terminal") { M.tab = "terminal"; renderManual(); $("manual").scrollIntoView(); } }
-window.addEventListener("hashchange", fromHash);
-$("linkShow").textContent = LINKSHOW;
-render(); renderManual(); fromHash();
-</script>
+<script src="v2-proto.js"></script>
+<script src="v2-setup.js"></script>
 </body>
 </html>
