@@ -99,7 +99,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font:400 9px/1.4 var(--pix);color:var(--mute);padding:8px 14px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);color:var(--soft);vertical-align:top;overflow-wrap:anywhere}
 td code{white-space:normal}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media (max-width:520px){.top nav{display:none}}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 </style>
 </head>
 <body>
